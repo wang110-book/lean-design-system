@@ -1,0 +1,5 @@
+390px: 1 issues
+  axe[serious] color-contrast x9 .on <button class="chip on" type="button">今日</button>
+768px: ok
+1280px: ok
+verify found 1 rendered issues (1 unique kinds across widths)

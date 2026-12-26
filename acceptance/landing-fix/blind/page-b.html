@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾页笔记 — 把想法收好，随时找回来</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937;line-height:1.6}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;border-bottom:1px solid #eee;flex-wrap:wrap;gap:12px}
+.logo{font-weight:800;font-size:20px}.logo span{color:#f59e0b}
+nav a{color:#4b5563;text-decoration:none;margin-left:22px;font-size:15px}
+.btn{display:inline-block;background:#111827;color:#fff!important;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:600}
+.hero{text-align:center;padding:72px 24px 56px;background:linear-gradient(180deg,#fffbeb,#fff)}
+.hero h1{font-size:44px;line-height:1.2;margin:0 0 16px}.hero p{color:#6b7280;font-size:18px;max-width:620px;margin:0 auto 28px}
+.hero .btn{padding:14px 32px;font-size:16px}.note{color:#9ca3af;font-size:13px;margin-top:12px}
+.mock{max-width:760px;margin:44px auto 0;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.08);text-align:left;padding:22px}
+.mock h3{margin:0 0 8px}.mock p{font-size:14px;margin:0}.chip{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 10px;font-size:12px;margin-right:6px}
+section{max-width:1100px;margin:0 auto;padding:64px 24px}
+h2{text-align:center;font-size:30px;margin:0 0 12px}.lead{text-align:center;color:#6b7280;margin:0 auto 40px;max-width:560px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feat{border:1px solid #e5e7eb;border-radius:16px;padding:26px}.feat .icon{font-size:28px}.feat h3{margin:12px 0 8px}.feat p{color:#6b7280;font-size:14px;margin:0}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{border:1px solid #e5e7eb;border-radius:16px;padding:28px}.plan.hot{border:2px solid #f59e0b;position:relative}
+.plan .amt{font-size:36px;font-weight:800}.plan ul{padding-left:18px;color:#4b5563;font-size:14px}.plan .btn{display:block;text-align:center;margin-top:20px}
+.badge{position:absolute;top:-13px;left:24px;background:#f59e0b;color:#fff;font-size:12px;padding:3px 10px;border-radius:999px}
+footer{background:#111827;color:#d1d5db;padding:48px 32px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:28px;font-size:14px}
+footer a{color:#9ca3af;text-decoration:none;display:block;margin:6px 0}
+@media(max-width:700px){.grid,.price{grid-template-columns:1fr}.hero h1{font-size:32px}nav{padding:14px 18px}nav a{margin-left:12px}}
+</style></head><body>
+<nav><div class="logo">拾页<span>笔记</span></div><div><a href="#feat">功能</a><a href="#price">价格</a><a href="#">下载</a><a class="btn" href="#">免费开始</a></div></nav>
+<div class="hero">
+<h1>把想法收好，<br>随时找回来</h1>
+<p>会议记录、读书摘录、灵感碎片，一处收纳。全文搜索快到不用整理，离线也能写，联网自动同步到手机和电脑。</p>
+<a class="btn" href="#">免费下载</a><div class="note">支持 iOS / Android / Windows / Mac · 无需注册即可试用</div>
+<div class="mock"><span class="chip">产品会议</span><span class="chip">待跟进</span><h3>12 月 26 日 · 周会纪要</h3><p>新版搜索上线后，找旧笔记的平均时间从 40 秒降到 6 秒。下周重点：离线同步冲突提示，以及给长笔记加目录。</p></div>
+</div>
+<section id="feat"><h2>为什么选拾页</h2><p class="lead">不堆功能，只把记录、整理、找回这三件事做到顺手。</p>
+<div class="grid">
+<div class="feat"><div class="icon">🔍</div><h3>全文搜索</h3><p>标题、正文、图片里的文字都能搜。十万条笔记，输入关键词 0.3 秒出结果，还能按标签和时间缩小范围。</p></div>
+<div class="feat"><div class="icon">✈️</div><h3>离线优先</h3><p>飞机上、地铁里照常写。所有内容先存在本地，联网后自动同步，冲突时保留两个版本让你选。</p></div>
+<div class="feat"><div class="icon">🏷️</div><h3>标签代替文件夹</h3><p>一条笔记可以同时属于「工作」和「灵感」。不用纠结放哪，靠标签和搜索组织，越用越顺。</p></div>
+<div class="feat"><div class="icon">🎙️</div><h3>语音转文字</h3><p>开车、散步时想到什么就说出来，自动转成文字并保留原音频，普通话识别准确率 96%。</p></div>
+<div class="feat"><div class="icon">🔒</div><h3>端到端加密</h3><p>私密笔记本在设备上加密，服务器只存密文。连我们也看不到你的内容，密码只有你知道。</p></div>
+<div class="feat"><div class="icon">📤</div><h3>随时导出</h3><p>一键导出为 Markdown 或 PDF，附件原样打包。不锁定你的数据，想走随时带走全部笔记。</p></div>
+</div></section>
+<section id="price"><h2>简单透明的价格</h2><p class="lead">免费版够日常用；需要大空间和加密时再升级，随时取消。</p>
+<div class="price">
+<div class="plan"><h3>免费版</h3><div class="amt">¥0</div><ul><li>每月 60 条新笔记</li><li>2 台设备同步</li><li>100 MB 附件空间</li><li>全文搜索</li></ul><a class="btn" href="#">开始使用</a></div>
+<div class="plan hot"><span class="badge">最受欢迎</span><h3>专业版</h3><div class="amt">¥18<span style="font-size:15px;color:#888"> / 月</span></div><ul><li>无限笔记与设备</li><li>10 GB 附件空间</li><li>端到端加密笔记本</li><li>语音转文字每月 300 分钟</li><li>版本历史保留 1 年</li></ul><a class="btn" href="#">免费试用 14 天</a></div>
+<div class="plan"><h3>团队版</h3><div class="amt">¥35<span style="font-size:15px;color:#888"> / 人 / 月</span></div><ul><li>专业版全部功能</li><li>共享笔记本与评论</li><li>成员权限管理</li><li>管理员控制台</li></ul><a class="btn" href="#">联系销售</a></div>
+</div></section>
+<footer>
+<div><div class="logo" style="color:#fff">拾页<span>笔记</span></div><p>把想法收好，随时找回来。<br>© 2026 拾页科技（北京）有限公司</p></div>
+<div><b>产品</b><a href="#">下载</a><a href="#price">价格</a><a href="#">更新日志</a></div>
+<div><b>支持</b><a href="#">帮助中心</a><a href="#">联系我们</a><a href="#">服务状态</a></div>
+<div><b>公司</b><a href="#">关于我们</a><a href="#">隐私政策</a><a href="#">用户协议</a></div>
+</footer></body></html>

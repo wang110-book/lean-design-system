@@ -1,0 +1,8 @@
+390px: 2 issues
+  touch target 78x18px below 44px: a "完成身份验证"
+  axe[serious] color-contrast x1 .plan-pill <span class="plan-pill">专业版</span>
+768px: ok
+1280px: 2 issues
+  touch target 78x18px below 24px: a "完成身份验证"
+  axe[serious] color-contrast x5 .plan-pill <span class="plan-pill">专业版</span>
+verify found 4 rendered issues (4 unique kinds across widths)

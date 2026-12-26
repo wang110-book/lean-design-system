@@ -1,0 +1,6 @@
+390px: 2 issues
+  overflow: aside "衡衡数\n    \n      总" spans 0..694px, viewport 390px
+  overflow: main "运营数据看板\n        2" spans 0..694px, viewport 390px
+768px: ok
+1280px: ok
+verify found 2 rendered issues (2 unique kinds across widths)

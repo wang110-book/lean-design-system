@@ -1,0 +1,542 @@
+{
+ "round": 2,
+ "total": 53,
+ "passed": 53,
+ "valid_total": 27,
+ "valid_passed": 27,
+ "tracebacks": 0,
+ "hangs": 0,
+ "failures": [],
+ "results": [
+  {
+   "name": "normal-dashboard",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.44,
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "normal-landing",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.27,
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "normal-settings",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.25,
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "normal-dark",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.66,
+   "out": "390px: ok\n768px: ok\n1280px: ok\n390px dark: ok\nverify passed\n"
+  },
+  {
+   "name": "normal-rtl",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.19,
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "normal-long-form",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.28,
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "chrome-sleep",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 25.15,
+   "out": "390px: 1 issues\n  render timed out (25s per width, 75s total), page may hang\n768px: skipped, earlier width timed out\n1280px: skipped, earlier width timed out\nverify found 1 rendered issues (1 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "chrome-daemon",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 25.15,
+   "out": "390px: 1 issues\n  render timed out (25s per width, 75s total), page may hang\n768px: skipped, earlier width timed out\n1280px: skipped, earlier width timed out\nverify found 1 rendered issues (1 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "chrome-flood",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.5,
+   "out": "390px: 1 issues\n  probe did not run\n768px: 1 issues\n  probe did not run\n1280px: 1 issues\n  probe did not run\nverify found 3 rendered issues (1 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "chrome-crash",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.2,
+   "out": "390px: 1 issues\n  probe did not run\n768px: 1 issues\n  probe did not run\n1280px: 1 issues\n  probe did not run\nverify found 3 rendered issues (1 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "chrome-garbage",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.17,
+   "out": "390px: 1 issues\n  probe did not run\n768px: 1 issues\n  probe did not run\n1280px: 1 issues\n  probe did not run\nverify found 3 rendered issues (1 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "chrome-slow-drip",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 75.15,
+   "out": "390px: 1 issues\n  probe did not run\n768px: 1 issues\n  render timed out (25s per width, 75s total), page may hang\n1280px: skipped, earlier width timed out\nverify found 2 rendered issues (2 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "verify-huge-25mb-comment",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "verify: file over 8MB, too large for smoke check\n"
+  },
+  {
+   "name": "verify-30k-elements",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 49.18,
+   "out": "390px: 1 issues\n  only first 10000 of 30019 elements checked, tail unchecked, split the page or reduce DOM\n768px: 1 issues\n  only first 10000 of 30019 elements checked, tail unchecked, split the page or reduce DOM\n1280px: 1 issues\n  only first 10000 of 30019 elements checked, tail unchecked, split the page or reduce DOM\nverify found 3 rendered issues (1 unique kinds across widths)\n"
+  },
+  {
+   "name": "master-1.9mb-line",
+   "expect": "clean",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.23,
+   "out": "## Color\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "name": "master-nul-invalid-utf8",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "master: file looks binary, not a MASTER.md\n"
+  },
+  {
+   "name": "verify-symlink-loop",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "out": "verify: not a file: /tmp/stab-r2-7kqxd07v/loop.html\n"
+  },
+  {
+   "name": "verify-css-import-cycle-fifo",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.25,
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\nwarning: local subresource(s) are not regular files and were not loaded during verify: fifo.css\n"
+  },
+  {
+   "name": "verify-file-mutates",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "out": "390px: ok\n768px: ok\n1280px: ok\nwarning: file changed during verify, results are for the earlier version, re-run verify\nverify found 1 rendered issues (0 unique kinds across widths)\n"
+  },
+  {
+   "name": "query-500",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.36,
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard dashboard das"
+  },
+  {
+   "name": "query-501plus",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "query too long, cap 500 characters\n"
+  },
+  {
+   "name": "query-emoji-only",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.3,
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** 🎉🎉🎉\n**Source:** ux-guidelines.csv | **Found:** 0 results\n\nNo matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back."
+  },
+  {
+   "name": "query-punct-only",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.28,
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** !!!???\n**Source:** ux-guidelines.csv | **Found:** 0 results\n\nNo matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back."
+  },
+  {
+   "name": "args-5000",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "out": "usage: design.py registries [keyword]\n"
+  },
+  {
+   "name": "arg-100kb",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "out": "query too long, cap 500 characters\n"
+  },
+  {
+   "name": "reference-cjk-2char",
+   "expect": "clean",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "out": "### 5. Layout & Responsive (HIGH)\n\n- `viewport-meta` - width=device-width initial-scale=1 (never disable zoom)\n- `mobile-first` - Design mobile-first, then scale up to tablet and desktop\n- `breakpoint-consistency` - Use systematic breakpoints (e.g. 375 / 768 / 1024 / 1440)\n- `readable-font-size` - Minimum 16px body text on mobile (avoids iOS auto-zoom)\n- `line-length-control` - Mobile 35–60 chars "
+  },
+  {
+   "name": "registries-regex-chars",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nno registry matched '.*[a-z]+$', run without a keyword to list all six. Licence keywords: mit, paid, commons clause.\n"
+  },
+  {
+   "name": "system-dials-boundary",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.62,
+   "out": "## Design System: Demo\n\n### Design Dials\n- **Variance:** 1/10 — Centered / Minimal\n- **Motion:** 10/10 — Complex\n- **Density:** 10/10 — Dense / Dashboard\n\n### Pattern\n- **Name:** App Shell (Sidebar + Filterable Data Table + Detail Panel)\n- **Conversion Focus:** Internal application workflow — optimize for scan speed, keyboard navigation, and data density rather than marketing conversion.\n- **CTA P"
+  },
+  {
+   "name": "system-dial-0",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "density must be 1-10\n"
+  },
+  {
+   "name": "system-dial-11",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "density must be 1-10\n"
+  },
+  {
+   "name": "search-json-parseable",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.31,
+   "out": "{\n  \"domain\": \"ux\",\n  \"query\": \"dashboard layout\",\n  \"file\": \"ux-guidelines.csv\",\n  \"count\": 3,\n  \"results\": [\n    {\n      \"Category\": \"Layout\",\n      \"Issue\": \"Fixed Positioning\",\n      \"Platform\": \"Web\",\n      \"Description\": \"Fixed elements can overlap or be inaccessible\",\n      \"Do\": \"Account for safe areas and other fixed elements\",\n      \"Don't\": \"Stack multiple fixed elements carelessly\",\n  "
+  },
+  {
+   "name": "search-json-parses",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "out": ""
+  },
+  {
+   "name": "tokens-dtcg",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.59,
+   "out": "{\n  \"$schema\": \"https://design-tokens.org/schema.json\",\n  \"$description\": \"Design tokens for Demo (light mode).\",\n  \"color\": {\n    \"primary\": {\n      \"$value\": \"#2563EB\",\n      \"$type\": \"color\"\n    },\n    \"on-primary\": {\n      \"$value\": \"#FFFFFF\",\n      \"$type\": \"color\"\n    },\n    \"secondary\": {\n      \"$value\": \"#3B82F6\",\n      \"$type\": \"color\"\n    },\n    \"on-secondary\": {\n      \"$value\": \"#000000"
+  },
+  {
+   "name": "tokens-dtcg-parses",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "out": ""
+  },
+  {
+   "name": "search-n-cap",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.29,
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout spacing color\n**Source:** ux-guidelines.csv | **Found:** 5 results\n\n### Result 1\n- **Category:** Touch\n- **Issue:** Touch Spacing\n- **Platform:** Mobile\n- **Description:** Adjacent touch targets need adequate spacing\n- **Do:** Minimum 8px gap between touch targets\n- **Don't:** Tightly packed clickable elements\n- **Code Examp"
+  },
+  {
+   "name": "search-n-cap-count",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "out": ""
+  },
+  {
+   "name": "env-pythonsafepath",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-virtual_env",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.1,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-columns",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.1,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-no_color",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-term",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-ci",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-pythondontwritebytecode",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-warnings-error-all",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.71,
+   "out": "OK: validated 12 domain files, 23 stack files, and ui-reasoning.csv\nlocal references ok\n"
+  },
+  {
+   "name": "env-warnings-error-master-missing",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "master: not a file: /tmp/stab-r2-7kqxd07v/nope.md\n"
+  },
+  {
+   "name": "persist-umask000",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 2.17,
+   "out": "written: /tmp/stab-r2-7kqxd07v/proj/design-system/demo/MASTER.md\nwritten: /tmp/stab-r2-7kqxd07v/proj/design-system/demo/pages/home.md\nwritten: /tmp/stab-r2-7kqxd07v/proj/design-system/demo/tokens.css\nwritten: /tmp/stab-r2-7kqxd07v/proj/design-system/demo/tokens.json\nToken files written beside MASTER.md, read them from disk.\nRead MASTER.md once. Generator gives no match confidence: if the pattern o"
+  },
+  {
+   "name": "persist-modes-600",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "out": "['0o600', '0o600', '0o600', '0o600', '0o600']"
+  },
+  {
+   "name": "persist-repeat-idempotent",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 2.0,
+   "out": "NOT written: files already exist. Read the existing MASTER.md first, back up hand edits, then pass --force only if you mean to overwrite MASTER, page overrides and tokens together.\nexisting MASTER belongs to project: Demo\n"
+  },
+  {
+   "name": "persist-21-pages",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "at most 20 --page flags per persist, split the run\n"
+  },
+  {
+   "name": "persist-21-pages-nowrite",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "out": ""
+  },
+  {
+   "name": "persist-output-is-file",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "out": "--output-dir is not an existing directory: /tmp/stab-r2-7kqxd07v/page-dashboard.html\n"
+  },
+  {
+   "name": "concurrent-verify-search-x6",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 5.3,
+   "out": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "name": "verify-repeat-x3-deterministic",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "out": "{(0, '49fbf69f1237260d2cabf0a1f2b7e56ca952983306c322d69e062a6d51a60144')}"
+  }
+ ]
+}

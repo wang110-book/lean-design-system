@@ -1,0 +1,7 @@
+390px: 2 issues
+  touch target 37x66px below 44px: a "功能"
+  touch target 37x66px below 44px: a "价格"
+768px: 1 issues
+  touch target 118x32px below 44px: a "栖栖云协作"
+1280px: ok
+verify found 3 rendered issues (3 unique kinds across widths)

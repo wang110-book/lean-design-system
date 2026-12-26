@@ -1,0 +1,5 @@
+390px: 1 issues
+  axe[serious] scrollable-region-focusable x1 .table-wrap <div class="table-wrap">
+768px: ok
+1280px: ok
+verify found 1 rendered issues (1 unique kinds across widths)

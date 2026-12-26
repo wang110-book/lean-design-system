@@ -1,0 +1,247 @@
+{
+ "total": 40,
+ "passed": 40,
+ "failures": [],
+ "checks": [
+  {
+   "clause": "C5-valid-100%",
+   "name": "verify-normal-dashboard",
+   "ok": true,
+   "detail": "exit=0 1.5s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "verify-normal-landing",
+   "ok": true,
+   "detail": "exit=0 1.4s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "verify-normal-settings",
+   "ok": true,
+   "detail": "exit=0 1.3s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "verify-normal-dark",
+   "ok": true,
+   "detail": "exit=0 1.7s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "verify-normal-rtl",
+   "ok": true,
+   "detail": "exit=0 1.2s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "verify-normal-long-form",
+   "ok": true,
+   "detail": "exit=0 1.4s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "search-ux",
+   "ok": true,
+   "detail": "exit=0 0.3s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "search-color",
+   "ok": true,
+   "detail": "exit=0 0.3s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "search-stack",
+   "ok": true,
+   "detail": "exit=0 0.3s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "system",
+   "ok": true,
+   "detail": "exit=0 0.6s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "system-zh",
+   "ok": true,
+   "detail": "exit=0 0.6s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "registries",
+   "ok": true,
+   "detail": "exit=0 0.1s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "reference",
+   "ok": true,
+   "detail": "exit=0 0.1s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "validate",
+   "ok": true,
+   "detail": "exit=0 0.5s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "env-pythonpath",
+   "ok": true,
+   "detail": "exit=0 0.3s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "env-inspect",
+   "ok": true,
+   "detail": "exit=0 0.1s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "env-warnings",
+   "ok": true,
+   "detail": "exit=0 0.6s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "locale-c",
+   "ok": true,
+   "detail": "exit=0 1.4s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "persist-multi",
+   "ok": true,
+   "detail": "exit=0 2.2s"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "master-section",
+   "ok": true,
+   "detail": "exit=0"
+  },
+  {
+   "clause": "C5-valid-100%",
+   "name": "valid-rate",
+   "ok": true,
+   "detail": "20/20"
+  },
+  {
+   "clause": "C4-zero-false-alarm",
+   "name": "normal-pages-6",
+   "ok": true,
+   "detail": "dashboard/landing/settings/dark/rtl/long-form all exit 0"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "no-args",
+   "ok": true,
+   "detail": "exit=2"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "bad-cmd",
+   "ok": true,
+   "detail": "exit=2"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "search-no-domain",
+   "ok": true,
+   "detail": "exit=1"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "verify-missing",
+   "ok": true,
+   "detail": "exit=2"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "master-missing",
+   "ok": true,
+   "detail": "exit=2"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "bad-flag",
+   "ok": true,
+   "detail": "exit=2"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "dup-flag",
+   "ok": true,
+   "detail": "exit=2"
+  },
+  {
+   "clause": "C1-no-traceback",
+   "name": "empty-query",
+   "ok": true,
+   "detail": "exit=2"
+  },
+  {
+   "clause": "C2-no-hang",
+   "name": "fifo-verify",
+   "ok": true,
+   "detail": "exit=2 0.1s"
+  },
+  {
+   "clause": "C2-no-hang",
+   "name": "chrome-sleep-timeout-exit2",
+   "ok": true,
+   "detail": "exit=2 25.1s"
+  },
+  {
+   "clause": "C2-no-hang",
+   "name": "inspect-open-stdin",
+   "ok": true,
+   "detail": "exit=0"
+  },
+  {
+   "clause": "C3-determinism",
+   "name": "search",
+   "ok": true,
+   "detail": "1 distinct"
+  },
+  {
+   "clause": "C3-determinism",
+   "name": "system",
+   "ok": true,
+   "detail": "1 distinct"
+  },
+  {
+   "clause": "C3-determinism",
+   "name": "verify",
+   "ok": true,
+   "detail": "1 distinct"
+  },
+  {
+   "clause": "C6-no-silent-wrong",
+   "name": "bad-page-exit1",
+   "ok": true,
+   "detail": "exit=1"
+  },
+  {
+   "clause": "C6-no-silent-wrong",
+   "name": "nonsense-search-not-success",
+   "ok": true,
+   "detail": "exit=1"
+  },
+  {
+   "clause": "C6-no-silent-wrong",
+   "name": "json-parses-with-results",
+   "ok": true,
+   "detail": "exit=0"
+  },
+  {
+   "clause": "C6-no-silent-wrong",
+   "name": "persist-files-and-marker",
+   "ok": true,
+   "detail": "7 files marker=True"
+  }
+ ]
+}

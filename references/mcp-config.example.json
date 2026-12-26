@@ -1,0 +1,1 @@
+{"mcpServers":{"lean-design-system":{"args":["-I","-X","utf8","/path/to/lean-design-system/scripts/mcp_server.py"],"command":"python3"}}}

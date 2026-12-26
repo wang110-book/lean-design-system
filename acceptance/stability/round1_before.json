@@ -1,0 +1,793 @@
+{
+ "round": 1,
+ "total": 66,
+ "passed": 57,
+ "valid_total": 37,
+ "valid_passed": 30,
+ "tracebacks": 8,
+ "hangs": 1,
+ "failures": [
+  {
+   "name": "env-pythonpath-shadow-search",
+   "exit": 1,
+   "traceback": true,
+   "hang": false
+  },
+  {
+   "name": "env-pythonpath-shadow-registries",
+   "exit": 1,
+   "traceback": true,
+   "hang": false
+  },
+  {
+   "name": "env-pythonpath-shadow-validate",
+   "exit": 1,
+   "traceback": true,
+   "hang": false
+  },
+  {
+   "name": "env-pythoninspect",
+   "exit": 1,
+   "traceback": true,
+   "hang": false
+  },
+  {
+   "name": "env-pythoninspect-open-stdin",
+   "exit": "TIMEOUT",
+   "traceback": false,
+   "hang": true
+  },
+  {
+   "name": "env-warnings-error-verify",
+   "exit": 0,
+   "traceback": true,
+   "hang": false
+  },
+  {
+   "name": "locale-c-spoofed-reexec-verify",
+   "exit": 1,
+   "traceback": true,
+   "hang": false
+  },
+  {
+   "name": "locale-c-spoofed-reexec-search-zh",
+   "exit": 1,
+   "traceback": true,
+   "hang": false
+  },
+  {
+   "name": "locale-c-spoofed-reexec-system-zh",
+   "exit": 1,
+   "traceback": true,
+   "hang": false
+  }
+ ],
+ "results": [
+  {
+   "name": "valid-search",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.3,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout spacing\n**Source:** ux-guidelines.csv | **Found:** 3 results\n\n### Result 1\n- **Category:** Touch\n- **Issue:** Touch Spacing\n- **Platform:** Mobile\n- **Description:** Adjacent touch targets need adequate spacing\n- **Do:** Minimum 8px gap between touch targets\n- **Don't:** Tightly packed clickable elements\n- **Code Example Goo"
+  },
+  {
+   "name": "valid-search-json",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.29,
+   "extra": "",
+   "out": "{\n  \"domain\": \"ux\",\n  \"query\": \"dashboard layout\",\n  \"file\": \"ux-guidelines.csv\",\n  \"count\": 3,\n  \"results\": [\n    {\n      \"Category\": \"Layout\",\n      \"Issue\": \"Fixed Positioning\",\n      \"Platform\": \"Web\",\n      \"Description\": \"Fixed elements can overlap or be inaccessible\",\n      \"Do\": \"Account for safe areas and other fixed elements\",\n      \"Don't\": \"Stack multiple fixed elements carelessly\",\n  "
+  },
+  {
+   "name": "valid-search-stack",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.31,
+   "extra": "",
+   "out": "## UI Pro Max Stack Guidelines\n**Stack:** shadcn | **Query:** button variants\n**Source:** stacks/shadcn.csv | **Found:** 3 results\n\n### Result 1\n- **Category:** Components\n- **Guideline:** Use component variants\n- **Description:** Leverage cva variants for consistent styling\n- **Do:** Use variant prop for different styles\n- **Don't:** Inline conditional classes\n- **Code Good:** <Button variant=\"de"
+  },
+  {
+   "name": "valid-system",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.61,
+   "extra": "",
+   "out": "## Design System: Demo\n\n### Pattern\n- **Name:** Enterprise Gateway\n- **Conversion Focus:** Path selection (I am a...). Mega menu navigation. Trust signals prominent. Provide pause/stop for video and rotating logos; stop on focus and reduced motion. Logo carousel controls must be keyboard operable; pause moving media offscreen/hidden and render a static final state under reduced motion.\n- **CTA Pla"
+  },
+  {
+   "name": "valid-system-zh",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.59,
+   "extra": "",
+   "out": "## Design System: 中文项目\n\n### Pattern\n- **Name:** Funnel (3-Step Conversion)\n- **Conversion Focus:** Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.\n- **CTA Placement:** Each step: mini-CTA. Final: main CTA\n- **Color Strategy:** Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color\n- **Sections:** Hero > Step 1 (prob"
+  },
+  {
+   "name": "valid-system-tokens",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.58,
+   "extra": "",
+   "out": "/* Design Tokens - Auto-generated */\n/* Regenerated from the design query, hand edits are overwritten */\n\n\n/* === SEMANTIC === */\n:root {\n  --color-primary: #2563EB;\n  --color-on-primary: #FFFFFF;\n  --color-secondary: #3B82F6;\n  --color-on-secondary: #000000;\n  --color-accent: #EA580C;\n  --color-on-accent: #000000;\n  --color-background: #F8FAFC;\n  --color-foreground: #1E293B;\n  --color-card: #FFFF"
+  },
+  {
+   "name": "valid-registries",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "extra": "",
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "valid-registries-kw",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.12,
+   "extra": "",
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add @magicui/<name> | https://magicui.design\nInstall needs shadcn init first when components.json is"
+  },
+  {
+   "name": "valid-reference",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.11,
+   "extra": "",
+   "out": "### 5. Layout & Responsive (HIGH)\n\n- `viewport-meta` - width=device-width initial-scale=1 (never disable zoom)\n- `mobile-first` - Design mobile-first, then scale up to tablet and desktop\n- `breakpoint-consistency` - Use systematic breakpoints (e.g. 375 / 768 / 1024 / 1440)\n- `readable-font-size` - Minimum 16px body text on mobile (avoids iOS auto-zoom)\n- `line-length-control` - Mobile 35–60 chars "
+  },
+  {
+   "name": "valid-validate",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.59,
+   "extra": "",
+   "out": "OK: validated 12 domain files, 23 stack files, and ui-reasoning.csv\nlocal references ok\n"
+  },
+  {
+   "name": "valid-verify-normal",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 3.21,
+   "extra": "",
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "valid-persist-zh-space",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 3.19,
+   "extra": "",
+   "out": "   📄 /tmp/stab-r1-cgeneqxl/proj 中文/design-system/中文-项目/MASTER.md\n   📄 /tmp/stab-r1-cgeneqxl/proj 中文/design-system/中文-项目/pages/首页.md\n📖 Usage: When building a page, check /tmp/stab-r1-cgeneqxl/proj 中文/design-system/中文-项目/pages/[page].md first.\n   If it exists, its rules override MASTER.md. Otherwise, use MASTER.md.\nwritten: /tmp/stab-r1-cgeneqxl/proj 中文/design-system/中文-项目/MASTER.md\nwritten: /tmp/st"
+  },
+  {
+   "name": "valid-master",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.28,
+   "extra": "",
+   "out": "### Color Palette\n\n| Role | Hex | CSS Variable |\n|------|-----|--------------|\n| Primary | `#1E40AF` | `--color-primary` |\n| On Primary | `#FFFFFF` | `--color-on-primary` |\n| Secondary | `#3B82F6` | `--color-secondary` |\n| On Secondary | `#000000` | `--color-on-secondary` |\n| Accent/CTA | `#D97706` | `--color-accent` |\n| On Accent/CTA | `#000000` | `--color-on-accent` |\n| Background | `#F8FAFC` | "
+  },
+  {
+   "name": "env-pythonpath-shadow-search",
+   "expect": "valid",
+   "exit": 1,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 0.48,
+   "extra": "",
+   "out": "Traceback (most recent call last):\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 34, in <module>\n    import codecs, datetime, glob, hashlib, json, os, re, secrets, shlex, subprocess, sys, tempfile, unicodedata\n  File \"/tmp/stab-r1-cgeneqxl/pypath/json.py\", line 1, in <module>\n    raise RuntimeError('shadowed')\nRuntimeError: shadowed\n"
+  },
+  {
+   "name": "env-pythonpath-shadow-registries",
+   "expect": "valid",
+   "exit": 1,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 0.25,
+   "extra": "",
+   "out": "Traceback (most recent call last):\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 34, in <module>\n    import codecs, datetime, glob, hashlib, json, os, re, secrets, shlex, subprocess, sys, tempfile, unicodedata\n  File \"/tmp/stab-r1-cgeneqxl/pypath/json.py\", line 1, in <module>\n    raise RuntimeError('shadowed')\nRuntimeError: shadowed\n"
+  },
+  {
+   "name": "env-pythonpath-shadow-validate",
+   "expect": "valid",
+   "exit": 1,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 0.11,
+   "extra": "",
+   "out": "Traceback (most recent call last):\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 34, in <module>\n    import codecs, datetime, glob, hashlib, json, os, re, secrets, shlex, subprocess, sys, tempfile, unicodedata\n  File \"/tmp/stab-r1-cgeneqxl/pypath/json.py\", line 1, in <module>\n    raise RuntimeError('shadowed')\nRuntimeError: shadowed\n"
+  },
+  {
+   "name": "env-pythoninspect",
+   "expect": "valid",
+   "exit": 1,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 0.21,
+   "extra": "",
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-pythoninspect-open-stdin",
+   "expect": "valid",
+   "exit": "TIMEOUT",
+   "traceback": false,
+   "hang": true,
+   "ok": false,
+   "secs": 8.01,
+   "extra": "",
+   "out": ""
+  },
+  {
+   "name": "env-warnings-error-verify",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 4.06,
+   "extra": "",
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\nException ignored in: <_io.FileIO name='/tmp/stab-r1-cgeneqxl/normal.html' mode='rb' closefd=True>\nTraceback (most recent call last):\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7146, in cmd_verify\n    raw = open(real, \"rb\").read()\n          ^^^^^^^^^^^^^^^^^^^^^^^\nResourceWarning: unclosed file <_io.BufferedR"
+  },
+  {
+   "name": "env-warnings-error-search",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.49,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout\n**Source:** ux-guidelines.csv | **Found:** 3 results\n\n### Result 1\n- **Category:** Layout\n- **Issue:** Fixed Positioning\n- **Platform:** Web\n- **Description:** Fixed elements can overlap or be inaccessible\n- **Do:** Account for safe areas and other fixed elements\n- **Don't:** Stack multiple fixed elements carelessly\n- **Code"
+  },
+  {
+   "name": "env-home-unset",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.52,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout\n**Source:** ux-guidelines.csv | **Found:** 3 results\n\n### Result 1\n- **Category:** Layout\n- **Issue:** Fixed Positioning\n- **Platform:** Web\n- **Description:** Fixed elements can overlap or be inaccessible\n- **Do:** Account for safe areas and other fixed elements\n- **Don't:** Stack multiple fixed elements carelessly\n- **Code"
+  },
+  {
+   "name": "env-path-empty-verify",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 2.37,
+   "extra": "",
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "env-tmpdir-nonexist-verify",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 2.21,
+   "extra": "",
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "env-tz-invalid",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.99,
+   "extra": "",
+   "out": "OK: validated 12 domain files, 23 stack files, and ui-reasoning.csv\nlocal references ok\n"
+  },
+  {
+   "name": "env-lang-invalid",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.44,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout\n**Source:** ux-guidelines.csv | **Found:** 3 results\n\n### Result 1\n- **Category:** Layout\n- **Issue:** Fixed Positioning\n- **Platform:** Web\n- **Description:** Fixed elements can overlap or be inaccessible\n- **Do:** Account for safe areas and other fixed elements\n- **Don't:** Stack multiple fixed elements carelessly\n- **Code"
+  },
+  {
+   "name": "locale-c-verify",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 2.51,
+   "extra": "",
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "locale-c-spoofed-reexec-verify",
+   "expect": "valid",
+   "exit": 1,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 0.97,
+   "extra": "",
+   "out": "Traceback (most recent call last):\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7920, in <module>\n    _main()\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7903, in _main\n    cmd_verify(args[1])\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7461, in cmd_verify\n    run = su"
+  },
+  {
+   "name": "locale-c-spoofed-reexec-search-zh",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 0.19,
+   "extra": "",
+   "out": "warning: query contains Chinese, upstream data is English BM25. Translate intent to English terms, results may be degraded.\nTraceback (most recent call last):\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7920, in <module>\n    _main()\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7885, in _main\n    cmd_search(args["
+  },
+  {
+   "name": "locale-c-spoofed-reexec-system-zh",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": true,
+   "hang": false,
+   "ok": false,
+   "secs": 0.29,
+   "extra": "",
+   "out": "warning: query contains Chinese, upstream data is English BM25. Translate intent to English terms, results may be degraded.\nTraceback (most recent call last):\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7920, in <module>\n    _main()\n  File \"/home/hatch/workspace/custom-skills/lean_design_system/scripts/design.py\", line 7887, in _main\n    cmd_system(args["
+  },
+  {
+   "name": "env-internal-multi",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 4.19,
+   "extra": "",
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "env-internal-fd-huge",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.53,
+   "extra": "",
+   "out": "React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.\nLicences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.\nshadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com\nMagic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add"
+  },
+  {
+   "name": "env-chrome-nonexist",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.49,
+   "extra": "",
+   "out": "DESIGN_CHROME is set but not an executable file: /nonexistent/chrome\n"
+  },
+  {
+   "name": "env-chrome-true",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.51,
+   "extra": "",
+   "out": "390px: 1 issues\n  probe did not run\n768px: 1 issues\n  probe did not run\n1280px: 1 issues\n  probe did not run\nverify found 3 rendered issues (1 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "fifo-verify",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.39,
+   "extra": "",
+   "out": "verify: not a file: /tmp/stab-r1-cgeneqxl/fifo-verify\n"
+  },
+  {
+   "name": "fifo-master",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.71,
+   "extra": "",
+   "out": "master: not a file: /tmp/stab-r1-cgeneqxl/fifo-master\n"
+  },
+  {
+   "name": "devzero-verify",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.42,
+   "extra": "",
+   "out": "verify: not a file: /dev/zero\n"
+  },
+  {
+   "name": "devnull-verify",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.6,
+   "extra": "",
+   "out": "verify: not a file: /dev/null\n"
+  },
+  {
+   "name": "dir-verify",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.48,
+   "extra": "",
+   "out": "verify: not a file: /tmp/stab-r1-cgeneqxl\n"
+  },
+  {
+   "name": "argv-invalid-utf8-search",
+   "expect": "clean",
+   "exit": 1,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.92,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** �� dashboard\n**Source:** ux-guidelines.csv | **Found:** 0 results\n\nNo matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back."
+  },
+  {
+   "name": "argv-invalid-utf8-verify",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.2,
+   "extra": "",
+   "out": "verify: not a file: /tmp/�.html\n"
+  },
+  {
+   "name": "argv-invalid-utf8-cmd",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.26,
+   "extra": "",
+   "out": "Thin wrapper over vendored community design tooling. See UPSTREAM.md.\n\n  design.py search \"<english query>\" (--domain ux | --stack shadcn) [-n 3] [--json]\n      BM25 search in ui-ux-pro-max data, read-only. Translate queries to\n      English first, other languages warn and degrade. Results capped at\n      5, default 3 (2 for style, chart, landing), output capped at 6000\n      chars. Domains: style"
+  },
+  {
+   "name": "deleted-cwd-search",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.55,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout\n**Source:** ux-guidelines.csv | **Found:** 3 results\n\n### Result 1\n- **Category:** Layout\n- **Issue:** Fixed Positioning\n- **Platform:** Web\n- **Description:** Fixed elements can overlap or be inaccessible\n- **Do:** Account for safe areas and other fixed elements\n- **Don't:** Stack multiple fixed elements carelessly\n- **Code"
+  },
+  {
+   "name": "deleted-cwd-verify-abs",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 2.67,
+   "extra": "",
+   "out": "390px: ok\n768px: ok\n1280px: ok\nverify passed\n"
+  },
+  {
+   "name": "dup-domain",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.22,
+   "extra": "",
+   "out": "duplicate flag --domain\n"
+  },
+  {
+   "name": "dup-n",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.27,
+   "extra": "",
+   "out": "duplicate flag -n\n"
+  },
+  {
+   "name": "dup-project",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.25,
+   "extra": "",
+   "out": "duplicate flag -p\n"
+  },
+  {
+   "name": "flag-eq-form",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.54,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout\n**Source:** ux-guidelines.csv | **Found:** 2 results\n\n### Result 1\n- **Category:** Layout\n- **Issue:** Fixed Positioning\n- **Platform:** Web\n- **Description:** Fixed elements can overlap or be inaccessible\n- **Do:** Account for safe areas and other fixed elements\n- **Don't:** Stack multiple fixed elements carelessly\n- **Code"
+  },
+  {
+   "name": "flag-bool-eq",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.23,
+   "extra": "",
+   "out": "flag not allowed through wrapper: --persist=true. See design.py --help\n"
+  },
+  {
+   "name": "flag-abbrev",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.28,
+   "extra": "",
+   "out": "flag not allowed through wrapper: --dom. See design.py --help\n"
+  },
+  {
+   "name": "flag-case",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.22,
+   "extra": "",
+   "out": "flag not allowed through wrapper: --DOMAIN. See design.py --help\n"
+  },
+  {
+   "name": "dashdash-query",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.29,
+   "extra": "",
+   "out": "query must not start with a dash\n"
+  },
+  {
+   "name": "n-zero",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.3,
+   "extra": "",
+   "out": "max-results must be 1-5 through wrapper, token budget\n"
+  },
+  {
+   "name": "n-huge",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.4,
+   "extra": "",
+   "out": "max-results must be 1-5 through wrapper, token budget\n"
+  },
+  {
+   "name": "dial-float",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.39,
+   "extra": "",
+   "out": "density must be 1-10\n"
+  },
+  {
+   "name": "reference-offset-huge",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.33,
+   "extra": "",
+   "out": "offset 999999999 beyond section length 1728\n"
+  },
+  {
+   "name": "reference-offset-neg",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.47,
+   "extra": "",
+   "out": "usage: design.py reference <keyword> [offset]\n"
+  },
+  {
+   "name": "determinism-search",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "extra": "",
+   "out": "1 distinct outputs"
+  },
+  {
+   "name": "determinism-system",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "extra": "",
+   "out": "1 distinct outputs"
+  },
+  {
+   "name": "determinism-registries",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "extra": "",
+   "out": "1 distinct outputs"
+  },
+  {
+   "name": "determinism-reference",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "extra": "",
+   "out": "1 distinct outputs"
+  },
+  {
+   "name": "concurrent-verify-x4",
+   "expect": "valid",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 6.47,
+   "extra": "",
+   "out": "[0, 0, 0, 0]"
+  },
+  {
+   "name": "ulimit-fd16-verify",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 1.03,
+   "extra": "",
+   "out": "390px: 1 issues\n  probe did not run\n768px: 1 issues\n  probe did not run\n1280px: 1 issues\n  probe did not run\nverify found 3 rendered issues (1 unique kinds across widths), 3 checks could not run\n"
+  },
+  {
+   "name": "ulimit-vmem-search",
+   "expect": "clean",
+   "exit": 0,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.48,
+   "extra": "",
+   "out": "## UI Pro Max Search Results\n**Domain:** ux | **Query:** dashboard layout\n**Source:** ux-guidelines.csv | **Found:** 3 results\n\n### Result 1\n- **Category:** Layout\n- **Issue:** Fixed Positioning\n- **Platform:** Web\n- **Description:** Fixed elements can overlap or be inaccessible\n- **Do:** Account for safe areas and other fixed elements\n- **Don't:** Stack multiple fixed elements carelessly\n- **Code"
+  },
+  {
+   "name": "ulimit-fsize0-persist",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0.3,
+   "extra": "",
+   "out": "cannot write persist journal safely: [Errno 27] File too large\n"
+  },
+  {
+   "name": "forced-epipe",
+   "expect": "error",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "extra": "",
+   "out": "error: stdout write failed ([Errno 32] Broken pipe), output was not delivered\n"
+  },
+  {
+   "name": "sigterm-verify",
+   "expect": "clean",
+   "exit": 2,
+   "traceback": false,
+   "hang": false,
+   "ok": true,
+   "secs": 0,
+   "extra": "",
+   "out": ""
+  }
+ ]
+}

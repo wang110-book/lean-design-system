@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拾页笔记 — 把想法收好，随时找回来</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.6}
+a{color:inherit}:focus-visible{outline:3px solid #1E3A5F;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #E4E7EB;gap:16px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:700;letter-spacing:.04em}.logo i{font-style:normal;color:#059669}
+nav .links{display:flex;gap:28px;align-items:center;font-size:15px}nav .links a{text-decoration:none;color:#334155;padding:10px 8px}
+nav .links a:hover{color:#1E3A5F}
+.btn{display:inline-flex;align-items:center;min-height:44px;background:#1E3A5F;color:#fff!important;padding:0 22px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+.btn:hover{background:#162C49}.btn.green{background:#047857}.btn.green:hover{background:#065F46}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:72px 0 64px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.18em;color:#047857;margin-bottom:16px}
+h1{font-size:44px;line-height:1.25;margin:0 0 20px;letter-spacing:.01em}
+.hero p{font-size:17px;color:#475569;margin:0 0 32px;max-width:30em}
+.cta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.cta .btn{min-height:52px;padding:0 30px;font-size:16px}
+.cta .note{font-size:13px;color:#64748B}
+.note-card{background:#fff;border:1px solid #E4E7EB;border-radius:12px;padding:26px 28px;box-shadow:0 16px 40px rgba(15,23,42,.07)}
+.note-card .meta{display:flex;justify-content:space-between;font-size:12px;color:#64748B;border-bottom:1px solid #F1F3F5;padding-bottom:12px;margin-bottom:14px}
+.note-card h2{font-size:19px;margin:0 0 10px}.note-card p{font-size:14.5px;color:#334155;margin:0 0 14px}
+.chip{display:inline-block;font-size:12px;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;padding:2px 10px;border-radius:999px;margin-right:6px}
+.found{margin-top:16px;background:#F1F5FD;border-radius:8px;padding:12px 14px;font-size:13px;color:#1E3A5F}
+section.block{padding:56px 0;border-top:1px solid #E4E7EB}
+section.block>h2{font-size:28px;margin:0 0 8px}section.block>.lead{color:#475569;margin:0 0 36px;font-size:16px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
+.feat{display:flex;gap:18px;padding:22px 0;border-top:1px solid #E4E7EB}
+.feat .no{font-size:13px;font-weight:700;color:#047857;padding-top:4px;font-variant-numeric:tabular-nums}
+.feat h3{font-size:16.5px;margin:0 0 6px}.feat p{margin:0;font-size:14.5px;color:#475569}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.price{background:#fff;border:1px solid #E4E7EB;border-radius:12px;padding:28px}
+.price.hot{border:2px solid #1E3A5F;position:relative}
+.price .tag{position:absolute;top:-13px;left:24px;background:#1E3A5F;color:#fff;font-size:12px;padding:2px 12px;border-radius:999px}
+.price h3{margin:0 0 4px;font-size:16px}.price .amt{font-size:34px;font-weight:700;margin:10px 0 2px}.price .amt small{font-size:14px;color:#64748B;font-weight:400}
+.price ul{list-style:none;padding:0;margin:18px 0 24px;font-size:14.5px;color:#334155}
+.price li{padding:7px 0 7px 24px;position:relative;border-top:1px solid #F1F3F5}
+.price li::before{content:"✓";position:absolute;left:2px;color:#047857;font-weight:700}
+.price .btn{width:100%;justify-content:center}.price .btn.ghost{background:#fff;color:#1E3A5F!important;border:1px solid #94A3B8}
+footer{border-top:1px solid #E4E7EB;padding:32px 0 44px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px;color:#64748B}
+footer a{color:#475569;text-decoration:none;margin-left:10px;padding:10px 14px;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;gap:36px;padding:44px 0 48px}h1{font-size:33px}.feats{grid-template-columns:1fr}.prices{grid-template-columns:1fr}nav .links{gap:16px}nav .links a.hide{display:none}}
+</style></head><body><div class="wrap">
+<nav><div class="logo">拾页<i>笔记</i></div><div class="links"><a class="hide" href="#feat">功能</a><a class="hide" href="#price">价格</a><a href="#">登录</a><a class="btn" href="#">免费开始</a></div></nav>
+<header class="hero"><div>
+<div class="eyebrow">为中文写作者而做</div>
+<h1>把想法收好，<br>随时找回来。</h1>
+<p>会议记录、读书摘抄、随手一句话——拾页把散落的文字收进同一个地方，靠语义搜索而不是文件夹，半年后也能一句话找回来。</p>
+<div class="cta"><a class="btn green" href="#">免费开始使用</a><span class="note">无需绑卡 · 2 分钟导入旧笔记</span></div>
+</div>
+<div class="note-card"><div class="meta"><span>读书笔记</span><span>3 月 12 日 21:40</span></div>
+<h2>《置身事内》第三章摘抄</h2>
+<p>地方政府的行为逻辑，要放在财政分权的框架里理解：土地出让既是收入来源，也是招商引资的工具，两件事其实是同一件事。</p>
+<span class="chip">财政</span><span class="chip">读书</span><span class="chip">待整理</span>
+<div class="found">搜索「土地财政为什么重要」→ 0.4 秒找到这条，以及相关的 6 条笔记</div></div>
+</header>
+<section class="block" id="feat"><h2>少整理，多记录</h2><p class="lead">不用先想好分类，写下来就行，剩下的交给拾页。</p>
+<div class="feats">
+<div class="feat"><span class="no">01</span><div><h3>语义搜索</h3><p>记不清原话也没关系，用自己的话描述，相关笔记按意思排出来。</p></div></div>
+<div class="feat"><span class="no">02</span><div><h3>随手速记</h3><p>全局快捷键唤出小窗，写完即走，不打断手头的事。</p></div></div>
+<div class="feat"><span class="no">03</span><div><h3>网页摘录</h3><p>一键保存正文与出处，广告和弹窗自动去掉，只留文字。</p></div></div>
+<div class="feat"><span class="no">04</span><div><h3>双向链接</h3><p>提到旧笔记自动连上，慢慢长成你自己的知识网。</p></div></div>
+<div class="feat"><span class="no">05</span><div><h3>离线可用</h3><p>飞机上、高铁上照样写，联网后自动同步，不丢字。</p></div></div>
+<div class="feat"><span class="no">06</span><div><h3>数据归你</h3><p>随时导出 Markdown 全文，没有锁定，换工具也带得走。</p></div></div>
+</div></section>
+<section class="block" id="price"><h2>价格</h2><p class="lead">免费版够日常用，专业版解锁语义搜索与无限摘录。</p>
+<div class="prices">
+<div class="price"><h3>免费版</h3><div class="amt">¥0</div><ul><li>每月 200 条笔记</li><li>关键词搜索</li><li>双端同步</li><li>Markdown 导出</li></ul><a class="btn ghost" href="#">免费开始</a></div>
+<div class="price hot"><span class="tag">最多人选</span><h3>专业版</h3><div class="amt">¥18<small> / 月，年付</small></div><ul><li>无限笔记与摘录</li><li>语义搜索</li><li>双向链接图谱</li><li>历史版本 1 年</li></ul><a class="btn" href="#">开始 14 天试用</a></div>
+<div class="price"><h3>团队版</h3><div class="amt">¥39<small> / 人 / 月</small></div><ul><li>共享知识库</li><li>权限与评论</li><li>管理员控制台</li><li>优先支持</li></ul><a class="btn ghost" href="#">联系销售</a></div>
+</div></section>
+<footer><span>© 2026 拾页笔记 · 让记录回到记录本身</span><span><a href="#">隐私</a><a href="#">条款</a><a href="#">更新日志</a><a href="#">联系我们</a></span></footer>
+</div></body></html>

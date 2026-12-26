@@ -1,0 +1,4 @@
+390px: ok
+768px: ok
+1280px: ok
+verify passed

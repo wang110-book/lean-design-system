@@ -1,0 +1,7 @@
+390px: 2 issues
+  overflow: aside "数衡策数据\n运营总览用户增长订单" spans 0..574px, viewport 390px
+  overflow: main "运营总览2026 年 12 月 " spans 0..574px, viewport 390px
+768px: 1 issues
+  overflow: main "运营总览2026 年 12 月 " spans 224..838px, viewport 768px
+1280px: ok
+verify found 3 rendered issues (3 unique kinds across widths)

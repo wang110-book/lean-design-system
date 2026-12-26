@@ -1,0 +1,25 @@
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** chart table 格
+**Source:** ux-guidelines.csv | **Found:** 2 results
+
+### Result 1
+- **Category:** Responsive
+- **Issue:** Table Handling
+- **Platform:** Web
+- **Description:** Tables can overflow on mobile
+- **Do:** Use horizontal scroll or card layout
+- **Don't:** Wide tables breaking layout
+- **Code Example Good:** overflow-x-auto wrapper
+- **Code Example Bad:** Table overflows viewport
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Maps
+- **Issue:** Map Text Alternative
+- **Platform:** Web
+- **Description:** An interactive web map canvas is invisible to screen readers; the map region needs a name, a text summary of what it shows and a list or table of the key features
+- **Do:** Label the map container as a region, add a short text summary of the map's key insight, and offer a feature list or table that follows the active filters
+- **Don't:** Leave the map as an unlabeled canvas or a div with no text equivalent
+- **Code Example Good:** <div id='map' role='region' aria-label='Flood extent map'></div><p>3 districts flooded since 12 May</p><table>...</table>
+- **Code Example Bad:** <div id='map'></div>
+- **Severity:** Critical

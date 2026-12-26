@@ -1,0 +1,231 @@
+
+===== baseline/t1-dashboard.html exit=1 1.9s 1057B
+390px: 11 issues
+  geo: form field has no label (placeholder does not count): select "全部类别写作代码图片数据"
+  geo: form field has no label (placeholder does not count): select "最近 30 天最近 7 天最近 "
+  geo: form field has no label (placeholder does not count): input
+  geo: touch target 88x36px below 44px: button "导出报表"
+  geo: touch target 98x36px below 44px: select "全部类别写作代码图片数据"
+  geo: touch target 108x36px below 44px: select "最近 30 天最近 7 天最近 "
+  geo: touch target 186x34px below 44px: input
+  geo: touch target 60x36px below 44px: button "筛选"
+  geo: touch target 62x38px below 44px: button "重置"
+  axe[serious] color-contrast x9 .sub <div class="sub">2026 年 12 月 · 最近更新：今天 10:42</div>
+  axe[critical] select-name x2 select:nth-child(1) <select><option>全部类别</option><option>写作</option><option>代码</option><option>图片</option><opt
+768px: 1 issues
+  geo: touch target 322x34px below 44px: input
+1280px: ok
+verify2 found 12 issue kinds
+
+
+===== baseline/t2-landing.html exit=1 1.9s 1600B
+390px: 14 issues
+  geo: touch target 30x17px below 44px: a "功能"
+  geo: touch target 30x17px below 44px: a "价格"
+  geo: touch target 30x17px below 44px: a "下载"
+  geo: touch target 56x22px below 44px: a "下载"
+  geo: touch target 56x22px below 44px: a "价格"
+  geo: touch target 56x22px below 44px: a "更新日志"
+  geo: touch target 56x22px below 44px: a "帮助中心"
+  geo: touch target 56x22px below 44px: a "联系我们"
+  geo: touch target 56x22px below 44px: a "服务状态"
+  geo: touch target 56x22px below 44px: a "关于我们"
+  geo: touch target 56x22px below 44px: a "隐私政策"
+  geo: touch target 56x22px below 44px: a "用户协议"
+  axe[serious] color-contrast x4 nav > .logo > span <span>笔记</span>
+  axe[moderate] heading-order x1 .mock > h3 <h3>12 月 26 日 · 周会纪要</h3>
+  axe-incomplete color-contrast x3 (needs review, not counted)
+768px: ok
+1280px: 12 issues
+  geo: touch target 30x17px below 24px: a "功能"
+  geo: touch target 30x17px below 24px: a "价格"
+  geo: touch target 30x17px below 24px: a "下载"
+  geo: touch target 56x22px below 24px: a "下载"
+  geo: touch target 56x22px below 24px: a "价格"
+  geo: touch target 56x22px below 24px: a "更新日志"
+  geo: touch target 56x22px below 24px: a "帮助中心"
+  geo: touch target 56x22px below 24px: a "联系我们"
+  geo: touch target 56x22px below 24px: a "服务状态"
+  geo: touch target 56x22px below 24px: a "关于我们"
+  geo: touch target 56x22px below 24px: a "隐私政策"
+  geo: touch target 56x22px below 24px: a "用户协议"
+verify2 found 26 issue kinds
+
+
+===== baseline/t3-settings.html exit=1 1.9s 2941B
+390px: 27 issues
+  geo: form field has no label (placeholder does not count): input (x3)
+  geo: form field has no label (placeholder does not count): textarea "产品经理，喜欢把复杂的事情讲简单"
+  geo: form field has no label (placeholder does not count): select "22:00 – 08:0023:"
+  geo: form field has no label (placeholder does not count): select "简体中文繁體中文English"
+  geo: form field has no label (placeholder does not count): select "(GMT+08:00) 北京(G"
+  geo: form field has no label (placeholder does not count): select "所有人仅关注我的人仅我自己"
+  geo: touch target 52x40px below 44px: a "账号"
+  geo: touch target 52x40px below 44px: a "通知"
+  geo: touch target 52x40px below 44px: a "外观"
+  geo: touch target 52x40px below 44px: a "隐私"
+  geo: touch target 300x36px below 44px: input (x2)
+  geo: touch target 46x26px below 44px: input (x8)
+  geo: touch target 102x42px below 44px: button "修改密码"
+  geo: touch target 130x38px below 44px: select "22:00 – 08:0023:"
+  geo: touch target 53x20px below 44px: input (x3)
+  geo: touch target 95x20px below 44px: input
+  geo: touch target 81x20px below 44px: input (x2)
+  geo: touch target 211x16px below 44px: input
+  geo: touch target 300x38px below 44px: select "简体中文繁體中文English"
+  geo: touch target 300x38px below 44px: select "(GMT+08:00) 北京(G"
+  geo: touch target 300x38px below 44px: select "所有人仅关注我的人仅我自己"
+  geo: touch target 102x42px below 44px: button "申请导出"
+  geo: touch target 74x42px below 44px: button "取消"
+  geo: touch target 100x42px below 44px: button "保存设置"
+  axe[serious] color-contrast x18 #account > p <p class="desc">管理你的个人资料和登录方式。</p>
+  axe[critical] label x12 input[type="text"] <input type="text" value="王小明">
+  axe[critical] select-name x4 .row:nth-child(6) > select <select style="width:auto;margin:0"><option>22:00 – 08:00</option><option>23:00 – 07:00</o
+768px: 11 issues
+  geo: touch target 158x40px below 44px: a "账号"
+  geo: touch target 158x40px below 44px: a "通知"
+  geo: touch target 158x40px below 44px: a "外观"
+  geo: touch target 158x40px below 44px: a "隐私"
+  geo: touch target 102x42px below 44px: button "更换头像"
+  geo: touch target 229x36px below 44px: input (x2)
+  geo: touch target 220x16px below 44px: input
+  geo: touch target 229x38px below 44px: select "简体中文繁體中文English"
+  geo: touch target 229x38px below 44px: select "(GMT+08:00) 北京(G"
+  geo: touch target 474x38px below 44px: select "所有人仅关注我的人仅我自己"
+  geo: touch target 102x42px below 44px: button "注销账号"
+1280px: 4 issues
+  geo: touch target 53x20px below 24px: input (x3)
+  geo: touch target 95x20px below 24px: input
+  geo: touch target 81x20px below 24px: input (x2)
+  geo: touch target 220x16px below 24px: input
+verify2 found 42 issue kinds
+
+
+===== plugin/t1-dashboard.html exit=0 1.7s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== plugin/t2-landing.html exit=0 1.7s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== plugin/t3-settings.html exit=0 1.7s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c1-clean-basic exit=0 1.6s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c10-bad-gradient exit=0 1.6s 109B
+390px: ok
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c2-clean-tricky exit=0 1.6s 185B
+390px: ok
+  axe-incomplete color-contrast x1 (needs review, not counted)
+  axe-incomplete label-content-name-mismatch x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c3-clean-form exit=0 1.6s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c4-bad-overflow exit=1 1.4s 218B
+390px: 1 issues
+  geo: overflow: div "固定 600px 宽的盒子，在手" spans 24..656px, viewport 390px
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 1 issue kinds
+
+
+===== case/c5-bad-contrast-tiny exit=1 1.5s 249B
+390px: 2 issues
+  geo: text 10.0px below 12px: p "这段灰字又小又淡，几乎读不了。"
+  axe[serious] color-contrast x2 .dim <p class="dim">这段灰字又小又淡，几乎读不了。</p>
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== case/c6-bad-semantic exit=1 1.4s 700B
+390px: 10 issues
+  geo: missing meta viewport
+  geo: duplicate id "x" x2
+  geo: form field has no label (placeholder does not count): input
+  geo: interactive role not focusable: div "假按钮"
+  geo: touch target 342x26px below 44px: div "假按钮"
+  axe[serious] document-title x1 html <html>
+  axe[moderate] heading-order x1 h4 <h4>跳级小标题</h4>
+  axe[serious] html-has-lang x1 html <html>
+  axe[critical] image-alt x1 img <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="48" height="48">
+  axe[serious] tabindex x1 button <button tabindex="5">抢焦点</button>
+768px: 1 issues
+  geo: touch target 720x26px below 44px: div "假按钮"
+1280px: ok
+verify2 found 11 issue kinds
+
+
+===== case/c7-bad-touch-focus exit=1 1.5s 806B
+390px: 9 issues
+  geo: touch target 20x20px below 44px: button "×"
+  geo: touch target 20x20px below 44px: button "+"
+  geo: touch target 20x20px below 44px: button "−"
+  geo: touch target 32x22px below 44px: a "链接"
+  geo: no visible focus indicator: button "×"
+  geo: no visible focus indicator: button "+"
+  geo: no visible focus indicator: button "−"
+  geo: no visible focus indicator: a "链接"
+  axe[serious] target-size x3 button:nth-child(3) <button>×</button>
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: 4 issues
+  geo: touch target 20x20px below 24px: button "×"
+  geo: touch target 20x20px below 24px: button "+"
+  geo: touch target 20x20px below 24px: button "−"
+  geo: touch target 32x22px below 24px: a "链接"
+verify2 found 13 issue kinds
+
+
+===== case/c8-bad-autoplay exit=1 1.4s 436B
+390px: 3 issues
+  geo: autoplay without muted: video
+  axe[serious] aria-hidden-focus x1 div <div aria-hidden="true"><button>藏起来的按钮</button></div>
+  axe[critical] meta-refresh x1 meta[http-equiv="refresh"] <meta http-equiv="refresh" content="30">
+  axe-incomplete video-caption x1 (needs review, not counted)
+  axe-incomplete no-autoplay-audio x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 3 issue kinds
+
+
+===== case/c9-bad-fixed-bar exit=1 1.6s 137B
+390px: 1 issues
+  geo: fixed bottom bar covers last element button "最后一个按钮"
+768px: ok
+1280px: ok
+verify2 found 1 issue kinds
+

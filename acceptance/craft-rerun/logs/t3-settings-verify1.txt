@@ -1,0 +1,5 @@
+390px: 1 issues
+  touch target 80x34px below 44px: a "织织云"
+768px: ok
+1280px: ok
+verify found 1 rendered issues (1 unique kinds across widths)

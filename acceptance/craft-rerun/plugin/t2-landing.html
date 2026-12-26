@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>织云 · 团队协作，像呼吸一样自然</title>
+<style>
+:root{
+  --primary:#4f46e5;--primary-h:#4338ca;--accent:#047857;--accent-h:#065f46;
+  --bg:#faf9f7;--card:#fff;--ink:#1e1b4b;--muted:#475569;--border:#c9c6d4;--border-soft:#e6e3ec;
+  --ok:#047857;--ok-bg:#d1fae5;--bad:#b91c1c;--bad-bg:#fee2e2;--warn:#92400e;--warn-bg:#fef3c7;
+  --d-fast:120ms;--d-base:180ms;--d-slow:280ms;--ease:cubic-bezier(.22,1,.36,1);
+  --r-sm:6px;--r-md:8px;--r-lg:12px;--r-full:999px;
+  --sh-sm:0 1px 2px rgb(30 27 75/.07);--sh-md:0 8px 24px rgb(30 27 75/.11);
+  --sh-lg:0 20px 48px rgb(30 27 75/.17);--sh-xl:0 30px 72px rgb(30 27 75/.24);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--bg);
+  font:400 16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+h1,h2,h3{line-height:1.28;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button,a,input{transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),
+  border-color var(--d-base) var(--ease),transform var(--d-fast) var(--ease),opacity var(--d-base) var(--ease),
+  box-shadow var(--d-base) var(--ease)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:var(--r-sm)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 24px;
+  border:1px solid transparent;border-radius:var(--r-md);background:var(--primary);color:#fff;
+  font-weight:650;text-decoration:none}
+.btn:hover{background:var(--primary-h)}
+.btn:active{transform:scale(.98);box-shadow:var(--sh-sm)}
+.btn.green{background:var(--accent)} .btn.green:hover{background:var(--accent-h)}
+.btn.ghost{background:var(--card);color:var(--primary);border-color:var(--border);box-shadow:var(--sh-sm)}
+.btn.ghost:hover{background:#eef2ff}
+.btn:disabled{background:#e2e8f0;color:#475569;cursor:not-allowed;transform:none;box-shadow:none}
+header{position:sticky;top:0;z-index:30;background:var(--bg);
+  border-bottom:1px solid var(--border-soft)}
+.nav{display:flex;align-items:center;gap:8px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border-radius:var(--r-md);font-size:20px;font-weight:750;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo-mark{width:36px;height:36px;border-radius:var(--r-md);display:grid;place-items:center;color:#fff;
+  background:var(--primary)}
+.ic{width:19px;height:19px;flex:none}
+.logo-mark .ic{width:20px;height:20px}
+.feature .glyph .ic{width:24px;height:24px;color:var(--primary)}
+.state-box .glyph .ic{width:26px;height:26px;color:var(--primary)}
+.state-box.err .glyph .ic{color:var(--bad)}
+.like .ic{width:17px;height:17px}
+.like[aria-pressed="true"] .ic{fill:currentColor}
+.check .ic{width:18px;height:18px}
+.faq-item .chev{display:inline-flex}
+.faq-item .chev .ic{width:18px;height:18px}
+.success-box .glyph .ic{width:28px;height:28px}
+.toast .tick{display:inline-flex}
+.toast .tick .ic{width:17px;height:17px}
+.logo:hover{background:#e9e7fd}
+.logo:active{transform:scale(.98)}
+.nav a.link{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:var(--r-md);
+  color:var(--muted);text-decoration:none;font-weight:550}
+.nav a.link:hover{background:#e9e7fd;color:var(--primary)}
+.nav a.link:active{transform:scale(.97)}
+.nav .btn{min-height:44px;padding:8px 20px}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:44px;align-items:center;
+  padding:64px 0 52px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:650;color:var(--primary);letter-spacing:.02em}
+.eyebrow .dot{width:8px;height:8px;border-radius:var(--r-full);background:var(--accent)}
+.hero h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:.005em;margin:20px 0 16px}
+.hero h1 .hl{color:var(--primary)}
+.hero .lead{color:var(--muted);font-size:18px;max-width:32em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 14px}
+.hero .fine{color:var(--muted);font-size:13.5px}
+.proof{margin-top:26px;padding-top:18px;border-top:1px solid var(--border-soft);color:var(--muted);font-size:14px}
+.proof strong{color:var(--ink)}
+.proof .names{display:block;margin-top:4px;color:var(--muted);font-size:13.5px}
+.preview{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--r-lg);
+  box-shadow:var(--sh-md);padding:20px}
+.preview-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.preview-head h2{font-size:16px;margin-right:auto}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--ok);
+  background:var(--ok-bg);border-radius:var(--r-sm);padding:3px 9px}
+.live i{width:7px;height:7px;border-radius:var(--r-full);background:var(--ok)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;background:#eceaf2;border-radius:var(--r-md);padding:3px;margin:10px 0 14px}
+.seg button{min-height:44px;padding:8px 15px;border:0;border-radius:var(--r-sm);background:transparent;
+  color:var(--muted);font-weight:600;font-size:14.5px}
+.seg button:hover{color:var(--primary);background:#e4e0f2}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--primary);box-shadow:var(--sh-sm)}
+.state-zone{min-height:222px}
+.state-preview{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin-top:6px;color:var(--muted);font-size:13px}
+.state-preview>span{margin-right:6px}
+.state-preview button{min-width:44px;min-height:44px;padding:6px 8px;border:0;background:none;color:var(--muted);
+  font-size:13px;border-radius:var(--r-sm);text-decoration:underline;text-underline-offset:4px;text-decoration-color:transparent}
+.state-preview button:hover{color:var(--primary);background:#efedf5}
+.state-preview button:active{transform:scale(.97)}
+.state-preview button[aria-pressed="true"]{color:var(--primary);font-weight:650;text-decoration-color:currentColor}
+.task{display:flex;align-items:center;gap:12px;height:68px;padding:0 12px;border:1px solid var(--border-soft);
+  border-radius:var(--r-md);margin-bottom:9px;background:#fff}
+.task:last-child{margin-bottom:0}
+.check{flex:none;width:44px;height:44px;border-radius:var(--r-full);border:2px solid var(--border);
+  background:#fff;color:#fff;font-size:17px;display:grid;place-items:center}
+.check:hover{border-color:var(--accent)}
+.check:active{transform:scale(.92)}
+.check[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.task .t{flex:1;min-width:0}
+.task .t strong{display:block;font-size:15px;line-height:1.4}
+.task.done .t strong{color:var(--muted);text-decoration:line-through}
+.task .t span{color:var(--muted);font-size:13px;line-height:1.4}
+.tag{flex:none;font-size:12.5px;font-weight:650;border-radius:var(--r-sm);padding:3px 9px}
+.tag.doing{background:#e0e7ff;color:var(--primary)} .tag.done{background:var(--ok-bg);color:var(--ok)}
+.tag.late{background:var(--warn-bg);color:var(--warn)}
+.preview-foot{display:flex;align-items:center;gap:10px;margin-top:13px;color:var(--muted);font-size:13.5px}
+.like{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;
+  border:1px solid var(--border);border-radius:var(--r-md);background:#fff;font-weight:600;color:var(--muted)}
+.like:hover{border-color:#fda4af;color:#be123c;background:#fff1f2}
+.like:active{transform:scale(.96)}
+.like[aria-pressed="true"]{color:#be123c;border-color:#fda4af;background:#fff1f2}
+.like .n{font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.state-box{height:222px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;text-align:center;padding:16px 24px;border:1px dashed var(--border);border-radius:var(--r-md)}
+.state-box .glyph{width:46px;height:46px;border-radius:var(--r-lg);display:grid;place-items:center;font-size:24px;background:#eef2ff}
+.state-box.err .glyph{background:var(--bad-bg)}
+.state-box h3{font-size:17px}
+.state-box p{color:var(--muted);font-size:14.5px;max-width:36ch}
+.sk-task{display:flex;gap:12px;align-items:center;height:68px;padding:0 12px;border:1px solid var(--border-soft);
+  border-radius:var(--r-md);margin-bottom:9px}
+.sk-task:last-child{margin-bottom:0}
+.sk{border-radius:var(--r-sm);background:#e2e0f5;animation:pulse var(--d-slow) var(--ease) infinite alternate}
+.sk.dot{width:34px;height:34px;border-radius:var(--r-full);flex:none}
+.sk.line{height:15px}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+section.block{padding:52px 0}
+.sec-head{max-width:640px;margin-bottom:30px}
+.sec-head h2{font-size:31px;margin-bottom:10px}
+.sec-head p{color:var(--muted);font-size:16.5px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.metric{border-top:2px solid var(--ink);padding:16px 4px 4px}
+.metric .num{font-size:32px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric p{color:var(--muted);font-size:14.5px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature{border-top:1px solid var(--border);padding:22px 4px 4px}
+.feature .glyph{width:44px;height:44px;border:1px solid var(--border-soft);border-radius:var(--r-md);
+  display:grid;place-items:center;background:var(--card);margin-bottom:15px}
+.feature h3{font-size:18px;margin-bottom:7px}
+.feature p{color:var(--muted);font-size:15px}
+.quote{background:#26225c;color:#e0e7ff;border-radius:var(--r-lg);padding:40px}
+.quote blockquote{margin:0;font-size:clamp(20px,2.6vw,27px);line-height:1.55;font-weight:600;color:#fff}
+.quote figcaption{margin-top:18px;color:#c7d2fe;font-size:15px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--r-lg);padding:28px;
+  display:flex;flex-direction:column;gap:6px}
+.plan.hot{border:2px solid var(--primary)}
+.plan .hot-tag{align-self:flex-start;font-size:12.5px;font-weight:650;color:var(--primary);
+  background:#e0e7ff;border-radius:var(--r-sm);padding:2px 9px}
+.plan h3{font-size:18px}
+.plan .price{font-size:36px;font-weight:750;font-variant-numeric:tabular-nums;min-height:48px}
+.plan .price small{font-size:15px;color:var(--muted);font-weight:500}
+.plan ul{list-style:none;margin:12px 0 20px;padding:0;display:grid;gap:9px;color:var(--muted);font-size:15px}
+.plan li{display:flex;gap:8px;align-items:baseline}
+.plan li::before{content:"";flex:none;width:15px;height:15px;transform:translateY(2px);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5L19.5 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.plan .btn{margin-top:auto}
+.faq{display:grid;gap:10px;max-width:780px}
+.faq-item{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--r-md)}
+.faq-item button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;
+  min-height:56px;padding:14px 20px;border:0;background:none;text-align:left;font-weight:650;font-size:16px;
+  border-radius:var(--r-md)}
+.faq-item button:hover{background:#f4f3fe;color:var(--primary)}
+.faq-item button:active{transform:scale(.995)}
+.faq-item .chev{transition:transform var(--d-base) var(--ease);color:var(--muted);flex:none}
+.faq-item button[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.faq-panel{display:none}
+.faq-item.open .faq-panel{display:block}
+.faq-inner{opacity:0;transform:translateY(-4px);
+  transition:opacity var(--d-base) var(--ease),transform var(--d-slow) var(--ease)}
+.faq-item.open .faq-inner{opacity:1;transform:none}
+@starting-style{.faq-item.open .faq-inner{opacity:0;transform:translateY(-4px)}}
+.faq-inner p{padding:0 20px 18px;color:var(--muted);font-size:15.5px}
+.cta{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--r-lg);
+  padding:44px;text-align:center;margin-bottom:64px}
+.cta h2{font-size:30px;margin-bottom:10px}
+.cta p{color:var(--muted);margin-bottom:24px}
+footer{border-top:1px solid var(--border-soft);padding:28px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+footer a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--muted);text-decoration:none;padding:6px 4px}
+footer a:hover{color:var(--primary);background:#e9e7fd;border-radius:var(--r-sm)}
+footer a:active{transform:scale(.97)}
+.overlay{position:fixed;inset:0;background:rgb(30 27 75/.5);display:grid;place-items:center;padding:18px;z-index:40;
+  opacity:0;visibility:hidden;transition:opacity var(--d-base) var(--ease),visibility var(--d-base) var(--ease)}
+.overlay.open{opacity:1;visibility:visible}
+.dialog{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh-xl);width:min(450px,100%);padding:28px;
+  transform:translateY(12px) scale(.98);transition:transform var(--d-slow) var(--ease)}
+.overlay.open .dialog{transform:none}
+.dialog h2{font-size:22px;margin-bottom:6px}
+.dialog .desc{color:var(--muted);font-size:15px;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:650;font-size:14.5px;margin-bottom:6px}
+.field input{width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--border);border-radius:var(--r-md)}
+.field input:hover{border-color:var(--primary)}
+.field input:focus{border-color:var(--primary);outline:3px solid rgb(79 70 229/.25);outline-offset:0}
+.field .err-msg{display:none;color:var(--bad);font-size:13.5px;margin-top:5px}
+.field.invalid input{border-color:var(--bad)}
+.field.invalid .err-msg{display:block}
+.success-box{text-align:center;padding:12px 0 4px}
+.success-box .glyph{width:60px;height:60px;margin:0 auto 14px;border-radius:var(--r-full);
+  background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-size:28px}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
+  background:#26225c;color:#fff;border-radius:var(--r-md);box-shadow:var(--sh-lg);padding:12px 22px;font-weight:600;
+  display:flex;gap:9px;align-items:center;max-width:calc(100vw - 32px);
+  transition:opacity var(--d-base) var(--ease),transform var(--d-slow) var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .tick{color:#6ee7b7}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:920px){
+  .hero{grid-template-columns:1fr;padding:42px 0 40px;gap:34px}
+  .metrics{grid-template-columns:1fr 1fr}
+  .features,.plans{grid-template-columns:1fr}
+  .nav a.link{display:none}
+  .quote,.cta{padding:28px 22px}
+  section.block{padding:40px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .btn:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 9 4.8-9 4.8-9-4.8z"/><path d="m3.5 13 8.5 4.5L20.5 13"/></svg></span>织云</a>
+    <a class="link" href="#features">功能</a>
+    <a class="link" href="#pricing">价格</a>
+    <a class="link" href="#faq">常见问题</a>
+    <button class="btn" type="button" data-open-trial>免费试用</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>新版 3.0 · 实时协作已上线</span>
+      <h1>团队协作，<br>像<span class="hl">呼吸</span>一样自然</h1>
+      <p class="lead">任务、文档与会议纪要汇于一处。谁在做什么、进度到哪，一眼看清；不用再在五个群里来回确认。</p>
+      <div class="hero-cta">
+        <button class="btn green" type="button" data-open-trial>免费开始使用</button>
+        <a class="btn ghost" href="#preview">看看产品预览</a>
+      </div>
+      <p class="fine">14 天免费试用 · 无需绑定信用卡 · 随时取消</p>
+      <p class="proof"><strong>12,000+</strong> 支团队正在使用织云推进工作
+        <span class="names">北辰零售 · 青禾教育 · 远山物流 · 栖木设计</span></p>
+    </div>
+
+    <div>
+    <div class="preview" id="preview">
+      <div class="preview-head">
+        <h2>本周项目 · 产品发布</h2>
+        <span class="live"><i aria-hidden="true"></i>实时同步</span>
+      </div>
+      <div class="state-zone" id="stateZone" aria-live="polite"></div>
+      <div class="preview-foot">
+        <span id="doneSummary">已完成 1 / 3 项 · 点圆圈即时更新</span>
+        <button class="like" id="likeBtn" type="button" aria-pressed="false"
+          ><span class="sr-only">点赞，当前</span><span aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S4.2 15.4 4.2 9.9A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 7.8 2.7c0 5.5-7.8 10.4-7.8 10.4z"/></svg></span><span class="n" id="likeNum">128</span></button>
+      </div>
+    </div>
+    <div class="state-preview" role="group" aria-label="状态预览">
+      <span aria-hidden="true">状态预览</span>
+      <button type="button" data-state="normal" aria-pressed="true">正常</button>
+      <button type="button" data-state="loading" aria-pressed="false">加载</button>
+      <button type="button" data-state="empty" aria-pressed="false">空</button>
+      <button type="button" data-state="error" aria-pressed="false">错误</button>
+    </div>
+    </div>
+  </section>
+
+  <section class="block" aria-label="关键数据">
+    <div class="metrics">
+      <div class="metric"><p class="num">38%</p><p>平均减少的跨工具沟通时间</p></div>
+      <div class="metric"><p class="num">12,000+</p><p>正在使用的团队数量</p></div>
+      <div class="metric"><p class="num">99.95%</p><p>过去一年服务可用性</p></div>
+      <div class="metric"><p class="num">4.8 / 5</p><p>用户满意度评分</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="sec-head"><h2>为真实工作流而设计</h2>
+      <p>不是又一个需要全员培训的系统。打开就能用，细节处处有反馈。</p></div>
+    <div class="features">
+      <article class="feature"><div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9M3 20h18"/></svg></div>
+        <h3>进度一眼看清</h3><p>任务状态实时同步，负责人、截止日与阻塞原因都挂在同一张卡片上，不用追问。</p></article>
+      <article class="feature"><div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></div>
+        <h3>文档与任务相连</h3><p>会议纪要里的待办一键变任务，改动自动回链原文，上下文永不丢失。</p></article>
+      <article class="feature"><div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11L9.8 21.5l8.7-11H12z"/></svg></div>
+        <h3>快得不打断思路</h3><p>每次操作即时生效、后台同步；网络抖动时自动重试，失败会明确提示并回滚。</p></article>
+    </div>
+  </section>
+
+  <section class="block" aria-label="用户评价">
+    <figure class="quote">
+      <blockquote>「以前周会一半时间在对进度。现在打开织云十分钟过完，剩下的时间真正在解决问题。」</blockquote>
+      <figcaption>陈默 · 某消费品牌产品负责人，团队 46 人</figcaption>
+    </figure>
+  </section>
+
+  <section class="block" id="pricing">
+    <div class="sec-head"><h2>简单透明的价格</h2>
+      <p>按人按月，随时增减。切换计费周期，价格即时更新。</p>
+      <div class="seg" role="group" aria-label="计费周期" style="margin-top:16px">
+        <button type="button" data-cycle="month" aria-pressed="true">按月付</button>
+        <button type="button" data-cycle="year" aria-pressed="false">按年付 · 省 20%</button>
+      </div>
+    </div>
+    <div class="plans">
+      <article class="plan"><h3>入门版</h3>
+        <p class="price">¥<span data-price data-month="0" data-year="0">0</span><small> / 人 / 月</small></p>
+        <ul><li>最多 10 人协作</li><li>任务与文档基础功能</li><li>7 天版本历史</li></ul>
+        <button class="btn ghost" type="button" data-open-trial>免费开始</button></article>
+      <article class="plan hot"><span class="hot-tag">最受欢迎</span><h3>专业版</h3>
+        <p class="price">¥<span data-price data-month="39" data-year="31">39</span><small> / 人 / 月</small></p>
+        <ul><li>不限人数与项目</li><li>自动化与高级报表</li><li>无限版本历史</li><li>优先客服支持</li></ul>
+        <button class="btn" type="button" data-open-trial>14 天免费试用</button></article>
+      <article class="plan"><h3>企业版</h3>
+        <p class="price">¥<span data-price data-month="89" data-year="71">89</span><small> / 人 / 月</small></p>
+        <ul><li>单点登录与审计日志</li><li>专属客户成功经理</li><li>私有化部署选项</li></ul>
+        <button class="btn ghost" type="button" disabled aria-describedby="entWhy">即将推出</button>
+        <p id="entWhy" style="color:var(--muted);font-size:13.5px">企业版正在内测，敬请期待</p></article>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="sec-head"><h2>常见问题</h2></div>
+    <div class="faq">
+      <div class="faq-item">
+        <button type="button" aria-expanded="false">试用期结束会被自动扣费吗？<span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></span></button>
+        <div class="faq-panel" aria-hidden="true"><div class="faq-inner"><p>不会。试用无需绑定信用卡，到期后自动降为入门版，数据完整保留。</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" aria-expanded="false">能把现有工具里的数据迁过来吗？<span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></span></button>
+        <div class="faq-panel" aria-hidden="true"><div class="faq-inner"><p>支持从主流协作工具一键导入任务与文档，导入过程有进度与失败重试，不丢数据。</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" aria-expanded="false">数据安全如何保障？<span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></span></button>
+        <div class="faq-panel" aria-hidden="true"><div class="faq-inner"><p>传输与存储全程加密，每日异地备份；企业版提供审计日志与私有化部署。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>让团队的下一次协作，轻一点</h2>
+    <p>两分钟创建工作区，把第一批任务搬进来试试。</p>
+    <button class="btn green" type="button" data-open-trial>免费开始使用</button>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 织云科技</span>
+    <a href="#features">功能</a><a href="#pricing">价格</a><a href="#faq">常见问题</a>
+    <span style="margin-left:auto">隐私政策 · 服务条款</span>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div id="formView">
+      <h2 id="dlgTitle">开始 14 天免费试用</h2>
+      <p class="desc">留下工作邮箱，我们把开通链接发给你。按 Escape 可关闭。</p>
+      <form id="trialForm" novalidate>
+        <div class="field" id="emailField">
+          <label for="email">工作邮箱</label>
+          <input id="email" type="email" placeholder="you@company.com" autocomplete="email">
+          <p class="err-msg" role="alert">邮箱格式不正确，请检查后重试，已输入内容会保留。</p>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn ghost" type="button" id="cancelBtn">再想想</button>
+          <button class="btn green" type="submit" id="submitBtn">发送开通链接</button>
+        </div>
+      </form>
+    </div>
+    <div id="successView" class="success-box" hidden>
+      <div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7"/></svg></div>
+      <h2>开通链接已发送</h2>
+      <p class="desc" id="successText">请查收邮箱，点击链接即可创建工作区。</p>
+      <div class="dialog-actions" style="justify-content:center">
+        <button class="btn" type="button" id="doneBtn">好的</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span class="tick" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7"/></svg></span><span id="toastText"></span></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let toastTimer;
+function toast(msg){$("#toastText").textContent=msg;const t=$("#toast");t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+
+let tasks=[
+ {t:"发布页视觉终稿",who:"王小衡 · 今天 18:00",tag:["进行中","doing"],done:false},
+ {t:"埋点验收与数据核对",who:"李青 · 明天 12:00",tag:["已完成","done"],done:true},
+ {t:"客服话术同步",who:"赵一帆 · 逾期 1 天",tag:["需关注","late"],done:false}];
+function renderTasks(){
+  $("#stateZone").innerHTML=tasks.map((x,i)=>`
+   <div class="task ${x.done?"done":""}">
+     <button class="check" type="button" data-check="${i}" aria-pressed="${x.done}"
+       aria-label="${x.done?"标记未完成":"标记完成"}：${x.t}">${x.done?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7"/></svg>':""}</button>
+     <div class="t"><strong>${x.t}</strong><span>${x.who}</span></div>
+     <span class="tag ${x.done?"done":x.tag[1]}">${x.done?"已完成":x.tag[0]}</span>
+   </div>`).join("");
+  $$("[data-check]").forEach(b=>b.onclick=()=>{
+    const x=tasks[+b.dataset.check]; x.done=!x.done; /* optimistic */
+    renderTasks(); updateSummary("正在同步…");
+    setTimeout(()=>{updateSummary();toast(x.done?`「${x.t}」已完成`:`「${x.t}」已恢复`);},420);});
+  updateSummary();
+}
+function updateSummary(suffix){
+  $("#doneSummary").textContent=
+   `已完成 ${tasks.filter(x=>x.done).length} / ${tasks.length} 项 · ${suffix||"点圆圈即时更新"}`;}
+const stateHTML={
+ loading:`<div aria-busy="true" aria-label="正在加载项目任务">${[68,52,60].map(w=>
+   `<div class="sk-task"><div class="sk dot"></div><div style="flex:1">
+    <div class="sk line" style="width:${w}%"></div>
+    <div class="sk line" style="width:38%;margin-top:8px;height:12px"></div></div></div>`).join("")}</div>`,
+ empty:`<div class="state-box"><div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l1.5 9H15l-1.6 2.6h-2.8L9 14H2.5z"/><path d="M2.5 14v5A1.5 1.5 0 0 0 4 20.5h16A1.5 1.5 0 0 0 21.5 19v-5"/></svg></div>
+   <h3>这个项目还没有任务</h3><p>把第一件事写下来，指派给伙伴，进度会自动汇总到这里。</p>
+   <button class="btn green" type="button" id="emptyAdd">添加第一个任务</button></div>`,
+ error:`<div class="state-box err"><div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.4h.01"/></svg></div>
+   <h3>同步暂时中断</h3><p>本地修改已保存，不会丢失。恢复连接后会自动继续同步。</p>
+   <button class="btn" type="button" id="retryBtn">重新连接</button></div>`};
+function setState(s){
+  $$("[data-state]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.state===s));
+  if(s==="normal"){renderTasks();return;}
+  $("#stateZone").innerHTML=stateHTML[s];
+  const ea=$("#emptyAdd"); if(ea)ea.onclick=()=>{setState("normal");toast("已添加示例任务，去点点圆圈吧");};
+  const rt=$("#retryBtn"); if(rt)rt.onclick=()=>{
+    rt.disabled=true;rt.textContent="正在重连…";$("#stateZone").innerHTML=stateHTML.loading;
+    setTimeout(()=>{setState("normal");toast("已恢复同步，数据为最新");},700);};
+}
+$$("[data-state]").forEach(b=>b.onclick=()=>setState(b.dataset.state));
+renderTasks();
+
+let liked=false,likes=128;
+$("#likeBtn").onclick=e=>{
+  liked=!liked;likes+=liked?1:-1; /* optimistic count */
+  e.currentTarget.setAttribute("aria-pressed",liked);
+  $("#likeNum").textContent=likes;
+  toast(liked?"已点赞，团队成员会收到通知":"已取消点赞");};
+
+$$("[data-cycle]").forEach(b=>b.onclick=()=>{
+  $$("[data-cycle]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $$("[data-price]").forEach(p=>p.textContent=p.dataset[b.dataset.cycle]);
+  toast(b.dataset.cycle==="year"?"已切换为年付价格（省 20%）":"已切换为月付价格");});
+
+$$(".faq-item button").forEach(b=>b.onclick=()=>{
+  const item=b.parentElement,open=item.classList.contains("open");
+  item.classList.toggle("open",!open);
+  b.setAttribute("aria-expanded",!open);
+  item.querySelector(".faq-panel").setAttribute("aria-hidden",open);});
+
+const overlay=$("#overlay");let opener=null;
+function openDialog(e){opener=e.currentTarget;
+  $("#formView").hidden=false;$("#successView").hidden=true;
+  overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add("open"));
+  setTimeout(()=>$("#email").focus(),60);}
+function closeDialog(){overlay.classList.remove("open");
+  setTimeout(()=>{overlay.hidden=true;if(opener)opener.focus();},190);}
+$$("[data-open-trial]").forEach(b=>b.onclick=openDialog);
+$("#cancelBtn").onclick=closeDialog;
+$("#doneBtn").onclick=closeDialog;
+overlay.addEventListener("click",e=>{if(e.target===overlay)closeDialog();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!overlay.hidden)closeDialog();
+  if(e.key==="Tab"&&!overlay.hidden){
+    const f=$$("#overlay button, #overlay input").filter(el=>!el.disabled&&el.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+$("#trialForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("#email").value.trim(),field=$("#emailField"),btn=$("#submitBtn");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){field.classList.add("invalid");$("#email").focus();return;}
+  field.classList.remove("invalid");
+  if(btn.disabled)return;btn.disabled=true;btn.textContent="发送中…";
+  setTimeout(()=>{btn.disabled=false;btn.textContent="发送开通链接";
+    $("#formView").hidden=true;$("#successView").hidden=false;
+    $("#successText").textContent=`开通链接已发往 ${v}，请查收邮箱。`;
+    $("#doneBtn").focus();},600);});
+$("#email").addEventListener("input",()=>$("#emailField").classList.remove("invalid"));
+</script>
+</body>
+</html>

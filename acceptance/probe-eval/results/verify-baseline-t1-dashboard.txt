@@ -1,0 +1,52 @@
+390px: 18 issues
+  div.sub "2026 年 12 月 · 最近更新：今天 10" contrast 3.54:1 below 4.5:1
+  button "导出报表" touch target 88x36px below 44px
+  div.label "本月总调用次数" contrast 3.54:1 below 4.5:1
+  div.up "↑ 18.2% 较上月" contrast 3.30:1 below 4.5:1
+  div.label "活跃工具" contrast 3.54:1 below 4.5:1
+  div.up "↑ 新增 3 个" contrast 3.30:1 below 4.5:1
+  div.label "累计节省时间" contrast 3.54:1 below 4.5:1
+  div.up "↑ 6.1 小时" contrast 3.30:1 below 4.5:1
+  div.label "失败率" contrast 3.54:1 below 4.5:1
+  select "全部类别写作代码图片数据" touch target 98x36px below 44px
+  select "全部类别写作代码图片数据" form field has no label
+  select "最近 30 天最近 7 天最近 90 天" touch target 108x36px below 44px
+  select "最近 30 天最近 7 天最近 90 天" form field has no label
+  input touch target 171x34px below 44px
+  input form field has no label
+  button "筛选" touch target 60x36px below 44px
+  button.ghost "重置" touch target 62x38px below 44px
+  p "共 23 个工具，当前显示前 7 个。数据每天凌" contrast 2.63:1 below 4.5:1
+768px: 18 issues
+  div.sub "2026 年 12 月 · 最近更新：今天 10" contrast 3.54:1 below 4.5:1
+  button "导出报表" touch target 88x36px below 44px
+  div.label "本月总调用次数" contrast 3.54:1 below 4.5:1
+  div.up "↑ 18.2% 较上月" contrast 3.30:1 below 4.5:1
+  div.label "活跃工具" contrast 3.54:1 below 4.5:1
+  div.up "↑ 新增 3 个" contrast 3.30:1 below 4.5:1
+  div.label "累计节省时间" contrast 3.54:1 below 4.5:1
+  div.up "↑ 6.1 小时" contrast 3.30:1 below 4.5:1
+  div.label "失败率" contrast 3.54:1 below 4.5:1
+  select "全部类别写作代码图片数据" touch target 98x36px below 44px
+  select "全部类别写作代码图片数据" form field has no label
+  select "最近 30 天最近 7 天最近 90 天" touch target 108x36px below 44px
+  select "最近 30 天最近 7 天最近 90 天" form field has no label
+  input touch target 322x34px below 44px
+  input form field has no label
+  button "筛选" touch target 60x36px below 44px
+  button.ghost "重置" touch target 62x38px below 44px
+  p "共 23 个工具，当前显示前 7 个。数据每天凌" contrast 2.63:1 below 4.5:1
+1280px: 12 issues
+  div.sub "2026 年 12 月 · 最近更新：今天 10" contrast 3.54:1 below 4.5:1
+  div.label "本月总调用次数" contrast 3.54:1 below 4.5:1
+  div.up "↑ 18.2% 较上月" contrast 3.30:1 below 4.5:1
+  div.label "活跃工具" contrast 3.54:1 below 4.5:1
+  div.up "↑ 新增 3 个" contrast 3.30:1 below 4.5:1
+  div.label "累计节省时间" contrast 3.54:1 below 4.5:1
+  div.up "↑ 6.1 小时" contrast 3.30:1 below 4.5:1
+  div.label "失败率" contrast 3.54:1 below 4.5:1
+  select "全部类别写作代码图片数据" form field has no label
+  select "最近 30 天最近 7 天最近 90 天" form field has no label
+  input form field has no label
+  p "共 23 个工具，当前显示前 7 个。数据每天凌" contrast 2.63:1 below 4.5:1
+verify found 48 rendered issues (19 unique kinds across widths)

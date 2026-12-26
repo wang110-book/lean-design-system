@@ -1,0 +1,5 @@
+translated query: dashboard 运营 analytics 指标 chart
+warning: query still contains unmapped Chinese, upstream data is English BM25. Translate the remaining terms to English and retry, results may be degraded.
+warning: white text on Accent/CTA #D97706 contrast 3.2:1 is below 4.5:1, use On Accent/CTA #000000 on it or darken Accent/CTA.
+warning: Border #DBEAFE on Background #F8FAFC contrast 1.17:1 is barely visible, darken it for input and card edges.
+warning: pattern 'Enterprise Gateway' is a marketing pattern but the query sounds like an app/tool, check it fits before applying; style and palette may still be usable. For dashboards retry with --density 9 or 10.

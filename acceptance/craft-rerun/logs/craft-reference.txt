@@ -1,0 +1,23 @@
+# Craft Guide — commercial-grade feel for personal tools
+
+Local synthesis for the craft layer (ACCEPTANCE.md section E). It does
+not replace upstream data: query it first, use this file for the
+workflow and the one token scale. Community pattern sources, named
+for provenance only, no text copied: ui-ux-pro-max ux/motion data
+(vendored, MIT), Material 3 motion and elevation, Apple HIG feedback
+and loading, Radix/shadcn component state conventions, W3C DTCG
+token types. Linear/Raycast are the feel class named in ACCEPTANCE,
+not a source to imitate pixel-wise.
+
+Upstream queries that actually return craft data (verified
+2026-12-26; there is no `motion` domain, `gsap` reads motion.csv):
+
+- `$DESIGN search "active states press feedback" --domain ux`
+- `$DESIGN search "reduced motion animation" --domain ux`
+- `$DESIGN search "empty states loading indicators" --domain ux`
+- `$DESIGN search "content jumping layout shift" --domain ux`
+- `$DESIGN search "hover micro-interaction subtle" --domain gsap`
+- `$DESIGN search "shadow elevation layers" --domain style`
+
+One search per task at most; the scale below is the default when no
+expressive motion was asked for.

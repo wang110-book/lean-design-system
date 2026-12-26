@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>个人工具使用统计</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F8FAFC;color:#1E3A8A;line-height:1.6}
+a{color:inherit}:focus-visible{outline:3px solid #1E40AF;outline-offset:2px}
+.shell{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100vh}
+aside{background:#0F2450;color:#DBEAFE;padding:24px 16px}aside .logo{font-size:17px;font-weight:700;color:#fff;padding:0 8px 20px;letter-spacing:.02em}
+aside nav a{display:flex;gap:10px;align-items:center;padding:11px 10px;border-radius:8px;text-decoration:none;font-size:14px;color:#BFDBFE;min-height:44px}
+aside nav a.on{background:#1E40AF;color:#fff}aside nav a:hover{background:#1E3A8A;color:#fff}
+aside svg{width:17px;height:17px;flex:none}aside .foot{margin-top:32px;padding:14px 10px;border-top:1px solid #2A4A8A;font-size:12px;color:#93C5FD;line-height:1.7}
+main{min-width:0;padding:28px 32px 48px;max-width:1180px;width:100%;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:24px;margin:0;line-height:1.3}.sub{color:#475569;font-size:13px;margin-top:4px}
+.btn{background:#1E40AF;color:#fff;border:0;border-radius:8px;padding:0 18px;min-height:44px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#1E3A8A}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #C7D8F5;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.kpi{padding:18px 20px}.kpi+.kpi{border-left:1px solid #E9EEF6}
+.kpi .label{font-size:13px;color:#475569}.kpi .num{font-size:30px;font-weight:700;line-height:1.25;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:13px}.up{color:#15803D}.down{color:#B91C1C}.amber{color:#B45309}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar label{font-size:13px;color:#475569}
+select,input[type=search]{min-height:44px;padding:0 12px;border:1px solid #94A9CC;border-radius:8px;font-size:14px;background:#fff;color:#1E3A8A;font-family:inherit}
+.toolbar .grow{flex:1}.ghost{background:#fff;color:#1E40AF;border:1px solid #94A9CC}
+.panel{background:#fff;border:1px solid #C7D8F5;border-radius:12px;overflow:hidden}
+.panel h2{font-size:16px;margin:0;padding:16px 20px 4px}.panel .hint{font-size:13px;color:#475569;padding:0 20px 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:#475569;font-weight:600;padding:10px 20px;border-top:1px solid #E9EEF6;border-bottom:1px solid #E9EEF6;background:#F8FAFC}
+td{padding:13px 20px;border-bottom:1px solid #EFF3FA;vertical-align:middle}tr:last-child td{border-bottom:0}tbody tr:hover{background:#F5F8FF}
+.name{font-weight:600}.cat{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#E9EEF6;color:#1E40AF}
+.cat.warn{background:#FEF3C7;color:#92400E}.num2{font-variant-numeric:tabular-nums;text-align:right}th.num2{text-align:right}
+.barwrap{display:flex;align-items:center;gap:10px;min-width:150px}.bar{flex:1;height:6px;background:#E9EEF6;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#1E40AF;border-radius:3px}.bar i.amberb{background:#D97706}
+.barwrap span{font-size:13px;color:#475569;width:38px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}aside{min-width:0}aside{padding:14px 16px}aside .logo{padding:0 4px 10px}aside nav{display:flex;gap:2px}aside nav a{flex:1 1 0;min-width:0;justify-content:center;padding:11px 2px;font-size:13px;white-space:nowrap}aside nav svg{display:none}aside .foot{display:none}
+.toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:10px 8px}.toolbar .grow{display:none}.toolbar select,.toolbar input{width:100%;min-width:0}#q{grid-column:2/4}.toolbar .btn{padding:0 14px}
+main{padding:20px 16px 40px}.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid #E9EEF6}
+.hide{display:none}td,th{padding:12px 14px}.barwrap{min-width:96px}}
+</style></head><body><div class="shell">
+<aside><div class="logo">工具台</div><nav aria-label="主导航">
+<a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>使用统计</a>
+<a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>我的工具</a>
+<a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>自动化</a>
+<a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>运行日志</a>
+<a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>账号设置</a></nav>
+<div class="foot">数据更新于今天 09:41<br>统计口径：本机全部工具</div></aside>
+<main>
+<div class="head"><div><h1>个人工具使用统计</h1><div class="sub">最近 30 天 · 共 12 个工具 · 与上一个 30 天对比</div></div><button class="btn" type="button">导出报告</button></div>
+<section class="kpis" aria-label="关键指标">
+<div class="kpi"><div class="label">总调用次数</div><div class="num">18,426</div><div class="delta up">▲ 12.4% 较上期</div></div>
+<div class="kpi"><div class="label">活跃天数</div><div class="num">27 天</div><div class="delta up">▲ 3 天</div></div>
+<div class="kpi"><div class="label">平均耗时</div><div class="num">1.8 秒</div><div class="delta down">▼ 变慢 0.3 秒</div></div>
+<div class="kpi"><div class="label">失败率</div><div class="num">0.6%</div><div class="delta amber">112 次失败待看</div></div>
+</section>
+<div class="toolbar">
+<label for="cat">类别</label><select id="cat"><option>全部类别</option><option>开发</option><option>写作</option><option>数据</option></select>
+<label for="range">时间</label><select id="range"><option>最近 30 天</option><option>最近 7 天</option><option>最近 90 天</option></select>
+<span class="grow"></span><label for="q">搜索</label><input id="q" type="search" placeholder="工具名称">
+<button class="btn ghost" type="button">筛选</button></div>
+<section class="panel"><h2>工具排行</h2><div class="hint">按调用次数排序，占比为占总调用的份额</div>
+<table><thead><tr><th scope="col">工具</th><th scope="col" class="hide">类别</th><th scope="col" class="num2">调用次数</th><th scope="col">占比</th><th scope="col" class="num2 hide">失败</th></tr></thead><tbody>
+<tr><td class="name">代码助手</td><td class="hide"><span class="cat">开发</span></td><td class="num2">6,214</td><td><div class="barwrap"><div class="bar"><i style="width:100%"></i></div><span>33.7%</span></div></td><td class="num2 hide">21</td></tr>
+<tr><td class="name">笔记同步</td><td class="hide"><span class="cat">写作</span></td><td class="num2">4,108</td><td><div class="barwrap"><div class="bar"><i style="width:66%"></i></div><span>22.3%</span></div></td><td class="num2 hide">8</td></tr>
+<tr><td class="name">截图识别</td><td class="hide"><span class="cat">数据</span></td><td class="num2">2,930</td><td><div class="barwrap"><div class="bar"><i style="width:47%"></i></div><span>15.9%</span></div></td><td class="num2 hide">34</td></tr>
+<tr><td class="name">文件整理</td><td class="hide"><span class="cat">效率</span></td><td class="num2">1,862</td><td><div class="barwrap"><div class="bar"><i style="width:30%"></i></div><span>10.1%</span></div></td><td class="num2 hide">5</td></tr>
+<tr><td class="name">网页摘录</td><td class="hide"><span class="cat">写作</span></td><td class="num2">1,407</td><td><div class="barwrap"><div class="bar"><i style="width:23%"></i></div><span>7.6%</span></div></td><td class="num2 hide">12</td></tr>
+<tr><td class="name">定时提醒</td><td class="hide"><span class="cat">效率</span></td><td class="num2">986</td><td><div class="barwrap"><div class="bar"><i style="width:16%"></i></div><span>5.4%</span></div></td><td class="num2 hide">2</td></tr>
+<tr><td class="name">旧版导入</td><td class="hide"><span class="cat warn">待停用</span></td><td class="num2">919</td><td><div class="barwrap"><div class="bar"><i class="amberb" style="width:15%"></i></div><span>5.0%</span></div></td><td class="num2 hide">30</td></tr>
+</tbody></table></section>
+</main></div></body></html>

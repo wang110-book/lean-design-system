@@ -1,0 +1,2 @@
+warning: white text on Accent/CTA #D97706 contrast 3.2:1 is below 4.5:1, use On Accent/CTA #000000 on it or darken Accent/CTA.
+warning: Border #DBEAFE on Background #F8FAFC (1.17:1) and Card #FFFFFF (1.22:1) contrast is barely visible, darken it for input and card edges.

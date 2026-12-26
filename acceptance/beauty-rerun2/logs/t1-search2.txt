@@ -1,0 +1,14 @@
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** filter sort
+**Source:** ux-guidelines.csv | **Found:** 1 results
+
+### Result 1
+- **Category:** Layout
+- **Issue:** Chip Collection Reflow
+- **Platform:** All
+- **Description:** Filter chips and editable value collections must preserve labels when space or text size changes
+- **Do:** Wrap the collection or use an operable +n disclosure for hidden overflow values
+- **Don't:** Force all chips into one clipped row or hide overflow values
+- **Code Example Good:** <div class='chip-list'>{chips}</div> with flex-wrap
+- **Code Example Bad:** <div class='chip-list' style='height:32px;overflow:hidden'>
+- **Severity:** High

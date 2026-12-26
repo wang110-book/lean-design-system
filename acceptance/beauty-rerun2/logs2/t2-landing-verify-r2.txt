@@ -1,0 +1,5 @@
+390px: 1 issues
+  axe[serious] color-contrast x3 .feature:nth-child(3) > .no.serif <span class="no serif">01</span>
+768px: ok
+1280px: ok
+verify found 1 rendered issues (1 unique kinds across widths)

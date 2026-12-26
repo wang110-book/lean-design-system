@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>设置</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:#F4F7F7;color:#1E293B;line-height:1.6}
+a{color:inherit}:focus-visible{outline:3px solid #115E59;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:36px 24px 64px}
+h1{color:#0F172A;font-size:26px;margin:0 0 6px}.sub{color:#475569;font-size:14px;margin-bottom:28px}
+.layout{display:grid;grid-template-columns:196px 1fr;gap:28px;align-items:start}
+nav{background:#fff;border:1px solid #DCE6E4;border-radius:12px;padding:8px;position:sticky;top:24px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;border-radius:8px;font-size:14.5px;color:#334155}
+nav a:hover{background:#F0FDFA}nav a.on{background:#E6F4F1;color:#0F766E;font-weight:700}
+section{background:#fff;border:1px solid #DCE6E4;border-radius:12px;padding:26px 28px;margin-bottom:20px}
+section h2{color:#0F172A;font-size:17px;margin:0 0 4px}section .desc{color:#475569;font-size:13.5px;margin:0 0 8px}
+.field{padding:16px 0;border-top:1px solid #E6F7F3}.field:first-of-type{border-top:0}
+label.lab{display:block;font-size:14.5px;font-weight:600;margin-bottom:6px}
+.help{font-size:13px;color:#475569;margin-top:6px}
+input[type=text],input[type=email],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #B9CFCB;border-radius:8px;font-size:14.5px;font-family:inherit;color:#1E293B;background:#fff}
+textarea{min-height:88px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-top:1px solid #E6F7F3}
+.row b{font-size:14.5px;display:block}.row small{color:#475569;font-size:13px;display:block;margin-top:2px}
+.switch{flex:none;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.switch input{color:#fff;appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:999px;background:#475569;margin:0;cursor:pointer;position:relative;transition:background .2s;flex:none}.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.switch input:checked{background:#115E59}.switch input:checked::after{transform:translateX(22px)}
+.switch .track{display:none}
+
+
+.switch input:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.radios label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #B9CFCB;border-radius:8px;font-size:14.5px;cursor:pointer}
+.radios input{width:18px;height:18px;accent-color:#334155}
+input[type=range]{width:100%;min-height:44px;accent-color:#334155}
+.rangeval{font-size:13px;color:#475569}
+.btn{background:#0F766E;color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 24px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:#115E59}
+.danger{border-color:#FECACA} .danger h2{color:#991B1B}
+.btn-danger{background:#fff;color:#B91C1C;border:1px solid #DC2626;border-radius:8px;min-height:44px;padding:0 20px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-danger:hover{background:#FEF2F2}
+.btn,.btn-danger{white-space:nowrap;flex:none}.row>*{min-width:0}
+.savebar{display:flex;justify-content:flex-end;gap:12px;align-items:center}
+.savebar .hint{font-size:13px;color:#475569;margin-right:auto}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{position:static;display:flex;overflow-x:auto}nav a{white-space:nowrap}.grid2{grid-template-columns:1fr}section{padding:22px 20px}.wrap{padding:24px 16px 48px}}
+</style></head><body><div class="wrap">
+<h1>设置</h1><div class="sub">账号 wanghao · 上次保存于昨天 22:14</div>
+<div class="layout">
+<nav aria-label="设置分类"><a class="on" href="#account">账号</a><a href="#notify">通知</a><a href="#look">外观</a><a href="#privacy">隐私</a></nav>
+<div>
+<section id="account"><h2>账号</h2><p class="desc">这些信息会显示在你的公开主页上。</p>
+<div class="row" style="border-top:0"><div style="display:flex;gap:14px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:#0F766E;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex:none">王</span><div><b>头像</b><small>支持 JPG / PNG，不超过 2 MB</small></div></div><button class="btn-danger" style="color:#0F766E;border-color:#99C9C2" type="button">更换头像</button></div>
+<div class="grid2">
+<div class="field"><label class="lab" for="name">显示名称</label><input id="name" type="text" value="王浩"></div>
+<div class="field"><label class="lab" for="mail">邮箱</label><input id="mail" type="email" value="wanghao@example.com"><div class="help">用于登录与找回密码，修改后需验证。</div></div>
+</div>
+<div class="field"><label class="lab" for="bio">个人简介</label><textarea id="bio">做工具的人。关注中文排版与个人知识管理，偶尔写点代码之外的东西。</textarea><div class="help">最多 160 字，还可输入 118 字。</div></div>
+</section>
+<section id="notify"><h2>通知</h2><p class="desc">选择你想收到的提醒，其余的我们不会打扰。</p>
+<div class="row"><div><b>评论与回复</b><small>有人回复你的笔记时通知</small></div><label class="switch"><input type="checkbox" checked aria-label="评论与回复通知"><span class="track"></span></label></div>
+<div class="row"><div><b>每周摘要</b><small>周一早上汇总上周的新内容</small></div><label class="switch"><input type="checkbox" checked aria-label="每周摘要"><span class="track"></span></label></div>
+<div class="row"><div><b>产品更新</b><small>新功能上线时发一封邮件</small></div><label class="switch"><input type="checkbox" aria-label="产品更新通知"><span class="track"></span></label></div>
+<div class="row"><div><b>短信提醒</b><small>仅用于安全验证，不发营销短信</small></div><label class="switch"><input type="checkbox" aria-label="短信提醒"><span class="track"></span></label></div>
+</section>
+<section id="look"><h2>外观</h2><p class="desc">立即生效，不需要保存。</p>
+<div class="field"><span class="lab" id="theme-lab">主题</span><div class="radios" role="radiogroup" aria-labelledby="theme-lab">
+<label><input type="radio" name="theme" checked>浅色</label><label><input type="radio" name="theme">深色</label><label><input type="radio" name="theme">跟随系统</label></div></div>
+<div class="field"><label class="lab" for="fs">正文字号</label><input id="fs" type="range" min="14" max="20" value="16"><div class="rangeval">当前 16px · 预览：中文正文行高约 1.6 倍时最易读。</div></div>
+<div class="field"><label class="lab" for="lang">界面语言</label><select id="lang"><option>简体中文</option><option>繁體中文</option><option>English</option></select></div>
+</section>
+<section id="privacy" class="danger"><h2>隐私与危险操作</h2><p class="desc">导出或删除你的全部数据。删除不可恢复，请先导出备份。</p>
+<div class="row"><div><b>导出全部数据</b><small>Markdown + 附件打包，约 3 分钟生成</small></div><button class="btn" type="button">开始导出</button></div>
+<div class="row"><div><b>删除账号</b><small>笔记、评论与同步记录将一并删除</small></div><button class="btn-danger" type="button">删除账号…</button></div>
+</section>
+<div class="savebar"><span class="hint">有 2 处修改未保存</span><button class="btn" type="button">保存更改</button></div>
+</div></div></div></body></html>

@@ -1,0 +1,26 @@
+{
+ "Q": {
+  "task": "t1",
+  "kind": "baseline"
+ },
+ "R": {
+  "task": "t2",
+  "kind": "baseline"
+ },
+ "S": {
+  "task": "t3",
+  "kind": "plugin"
+ },
+ "T": {
+  "task": "t3",
+  "kind": "baseline"
+ },
+ "U": {
+  "task": "t2",
+  "kind": "plugin"
+ },
+ "V": {
+  "task": "t1",
+  "kind": "plugin"
+ }
+}

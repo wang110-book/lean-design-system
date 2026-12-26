@@ -1,0 +1,22 @@
+## UI Pro Max Search Results
+**Domain:** landing | **Query:** landing page hero typography
+**Source:** landing.csv | **Found:** 2 results
+
+### Result 1
+- **Pattern ID:** pricing-page-cta
+- **Pattern Name:** Pricing Page + CTA
+- **Keywords:** pricing, plans, tiers, comparison, cta
+- **Section Order:** Hero (pricing headline) > Price comparison cards > Feature comparison table > FAQ section > Final CTA
+- **Primary CTA Placement:** Each card: CTA button. Sticky CTA in nav
+- **Color Strategy:** Free: Grey, Starter: Blue, Pro: Green/Gold, Enterprise: Dark. Cards: 1px border, shadow
+- **Conversion Optimization:** Highlight the plan that matches the intended audience and show actual annual savings transparently. Use FAQs to address concerns.
+
+### Result 2
+- **Pattern ID:** minimal-single-column
+- **Pattern Name:** Minimal Single Column
+- **Aliases:** Minimal & Direct
+- **Keywords:** minimal, simple, direct, minimal & direct, minimal-direct, single-column, clean
+- **Section Order:** Hero headline > Short description > Benefit bullets (3 max) > CTA > Footer
+- **Primary CTA Placement:** Center, large CTA button
+- **Color Strategy:** Minimalist: Brand + white #FFFFFF + accent. Verify CTA label text against its button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.
+- **Conversion Optimization:** Single CTA focus. Large typography. Lots of whitespace. No nav clutter. Mobile-first.

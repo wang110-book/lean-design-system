@@ -1,0 +1,42 @@
+{
+ "c1-clean-basic": {
+  "expect": "pass",
+  "why": "clean"
+ },
+ "c2-clean-tricky": {
+  "expect": "pass",
+  "why": "clean: inline links, label-wrapped checkbox, decorative img, clip bleed, gradient text"
+ },
+ "c3-clean-form": {
+  "expect": "pass",
+  "why": "clean: fieldset/table/landmarks"
+ },
+ "c4-bad-overflow": {
+  "expect": "fail",
+  "why": "600px fixed box + unbreakable long word at 390px"
+ },
+ "c5-bad-contrast-tiny": {
+  "expect": "fail",
+  "why": "low contrast + 10px text"
+ },
+ "c6-bad-semantic": {
+  "expect": "fail",
+  "why": "no lang/title/viewport, img no alt, unlabeled input, heading skip, dup id, positive tabindex, unfocusable role=button"
+ },
+ "c7-bad-touch-focus": {
+  "expect": "fail",
+  "why": "20px unlabeled icon buttons, outline:none"
+ },
+ "c8-bad-autoplay": {
+  "expect": "fail",
+  "why": "meta refresh, unmuted autoplay, aria-hidden focusable"
+ },
+ "c9-bad-fixed-bar": {
+  "expect": "fail",
+  "why": "fixed bottom bar covers last element, sticky header covers anchor target"
+ },
+ "c10-bad-gradient": {
+  "expect": "fail",
+  "why": "gradient text fading to near-white, faint placeholder, faint pseudo text"
+ }
+}

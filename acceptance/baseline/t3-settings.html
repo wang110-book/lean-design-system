@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设置</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#222}
+.wrap{max-width:920px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 20px}
+.layout{display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:start}
+nav{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px}
+nav a{display:block;padding:10px 12px;color:#374151;text-decoration:none;border-radius:8px;font-size:14px}
+nav a.on{background:#eef2ff;color:#2563eb;font-weight:600}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;margin-bottom:20px}
+h2{font-size:17px;margin:0 0 4px}.desc{color:#888;font-size:13px;margin:0 0 18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #f0f0f0}
+.row:first-of-type{border-top:0}
+.row b{font-size:14px;display:block}.row small{color:#888}
+label{font-size:14px}
+input[type=text],input[type=email],select,textarea{width:100%;padding:9px 11px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin-top:6px;font-family:inherit}
+.field{margin-bottom:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.switch{position:relative;width:46px;height:26px;flex:none}.switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#d1d5db;border-radius:99px;transition:.2s}
+.switch i:after{content:"";position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s}
+.switch input:checked+i{background:#2563eb}.switch input:checked+i:after{left:23px}
+.radio{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+input[type=range]{width:220px}
+.btns{display:flex;gap:12px;justify-content:flex-end}
+button{padding:10px 22px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-size:14px}
+button.ghost{background:#fff;color:#374151;border:1px solid #d1d5db}
+button.danger{background:#fff;color:#dc2626;border:1px solid #fecaca}
+.avatar{width:56px;height:56px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+@media(max-width:700px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto}.grid2{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>设置</h1>
+<div class="layout">
+<nav><a class="on" href="#account">账号</a><a href="#notify">通知</a><a href="#look">外观</a><a href="#privacy">隐私</a></nav>
+<div>
+<section id="account"><h2>账号</h2><p class="desc">管理你的个人资料和登录方式。</p>
+<div class="row"><div style="display:flex;gap:14px;align-items:center"><div class="avatar">王</div><div><b>头像</b><small>支持 JPG / PNG，不超过 2 MB</small></div></div><button class="ghost">更换头像</button></div>
+<div class="grid2">
+<div class="field"><label>昵称</label><input type="text" value="王小明"></div>
+<div class="field"><label>邮箱</label><input type="email" value="wangxm@example.com"></div>
+</div>
+<div class="field"><label>个人简介</label><textarea rows="3">产品经理，喜欢把复杂的事情讲简单。平时记录读书笔记和产品观察。</textarea></div>
+<div class="row"><div><b>两步验证</b><small>登录时除密码外再输入动态验证码</small></div><label class="switch"><input type="checkbox" checked><i></i></label></div>
+<div class="row"><div><b>登录密码</b><small>上次修改于 2026 年 9 月 14 日</small></div><button class="ghost">修改密码</button></div>
+</section>
+
+<section id="notify"><h2>通知</h2><p class="desc">选择哪些动态会提醒你，以及通过什么方式。</p>
+<div class="row"><div><b>评论与回复</b><small>有人回复你的笔记或评论时</small></div><label class="switch"><input type="checkbox" checked><i></i></label></div>
+<div class="row"><div><b>点赞</b><small>有人赞了你的内容时</small></div><label class="switch"><input type="checkbox"><i></i></label></div>
+<div class="row"><div><b>每周摘要邮件</b><small>每周一早上发送上周动态汇总</small></div><label class="switch"><input type="checkbox" checked><i></i></label></div>
+<div class="row"><div><b>免打扰时段</b><small>该时段内不推送通知</small></div><select style="width:auto;margin:0"><option>22:00 – 08:00</option><option>23:00 – 07:00</option><option>不启用</option></select></div>
+<div class="field"><label>推送频率</label><div class="radio"><label><input type="radio" name="freq" checked> 实时</label><label><input type="radio" name="freq"> 每小时汇总</label><label><input type="radio" name="freq"> 每天汇总</label></div></div>
+</section>
+
+<section id="look"><h2>外观</h2><p class="desc">调整界面主题、字号和语言。</p>
+<div class="field"><label>主题</label><div class="radio"><label><input type="radio" name="theme" checked> 跟随系统</label><label><input type="radio" name="theme"> 浅色</label><label><input type="radio" name="theme"> 深色</label></div></div>
+<div class="row"><div><b>正文字号</b><small>当前：16 px</small></div><input type="range" min="13" max="20" value="16"></div>
+<div class="row"><div><b>紧凑列表</b><small>列表行高更小，一屏显示更多内容</small></div><label class="switch"><input type="checkbox"><i></i></label></div>
+<div class="grid2">
+<div class="field"><label>界面语言</label><select><option>简体中文</option><option>繁體中文</option><option>English</option></select></div>
+<div class="field"><label>时区</label><select><option>(GMT+08:00) 北京</option><option>(GMT+09:00) 东京</option><option>(GMT+00:00) 伦敦</option></select></div>
+</div>
+</section>
+
+<section id="privacy"><h2>隐私</h2><p class="desc">控制谁能看到你的内容，以及数据如何被使用。</p>
+<div class="row"><div><b>公开主页</b><small>关闭后只有你自己能看到主页</small></div><label class="switch"><input type="checkbox" checked><i></i></label></div>
+<div class="row"><div><b>允许搜索引擎收录</b><small>公开笔记可能出现在搜索结果中</small></div><label class="switch"><input type="checkbox"><i></i></label></div>
+<div class="row"><div><b>个性化推荐</b><small>根据你的阅读习惯推荐内容</small></div><label class="switch"><input type="checkbox" checked><i></i></label></div>
+<div class="field"><label>谁可以评论我的笔记</label><select><option>所有人</option><option>仅关注我的人</option><option>仅我自己</option></select></div>
+<div class="row"><div><b>导出我的数据</b><small>打包下载全部笔记与账号数据</small></div><button class="ghost">申请导出</button></div>
+<div class="row"><div><b style="color:#dc2626">注销账号</b><small>注销后 30 天内可恢复，之后永久删除</small></div><button class="danger">注销账号</button></div>
+</section>
+
+<div class="btns"><button class="ghost">取消</button><button>保存设置</button></div>
+</div></div></div></body></html>

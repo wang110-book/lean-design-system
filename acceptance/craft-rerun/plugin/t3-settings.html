@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号设置 · 织云</title>
+<style>
+:root{
+  --primary:#2563eb;--primary-h:#1d4ed8;--accent:#c2410c;
+  --bg:#f6f7f9;--card:#fff;--ink:#1e293b;--muted:#475569;--border:#bcc7d6;--border-soft:#e1e7ef;
+  --ok:#047857;--ok-bg:#d1fae5;--bad:#b91c1c;--bad-bg:#fee2e2;--warn:#92400e;--warn-bg:#fef3c7;
+  --d-fast:120ms;--d-base:180ms;--d-slow:280ms;--ease:cubic-bezier(.22,1,.36,1);
+  --r-sm:6px;--r-md:8px;--r-lg:10px;--r-full:999px;
+  --pad-panel:28px;--row-pad:16px;--field-gap:18px;--tab-h:48px;
+  --sh-sm:0 1px 2px rgb(30 41 59/.07);--sh-md:0 8px 24px rgb(30 41 59/.11);
+  --sh-lg:0 18px 44px rgb(30 41 59/.17);--sh-xl:0 28px 64px rgb(30 41 59/.24);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:400 15.5px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+h1,h2,h3{line-height:1.3;margin:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,input,select,textarea{transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),
+  border-color var(--d-base) var(--ease),transform var(--d-fast) var(--ease),opacity var(--d-base) var(--ease),
+  box-shadow var(--d-base) var(--ease)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:var(--r-sm)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;
+  border:1px solid transparent;border-radius:var(--r-md);background:var(--primary);color:#fff;
+  font-weight:650;text-decoration:none;box-shadow:var(--sh-sm)}
+.btn:hover{background:var(--primary-h)}
+.btn:active{transform:scale(.98);box-shadow:var(--sh-sm)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--border)}
+.btn.ghost:hover{background:#eef4fd;color:var(--primary-h)}
+.btn.danger{background:var(--bad)} .btn.danger:hover{background:#991b1b}
+.btn.danger-ghost{background:#fff;color:var(--bad);border-color:#fca5a5}
+.btn.danger-ghost:hover{background:#fef2f2}
+.btn:disabled{background:#e2e8f0;color:#475569;cursor:not-allowed;transform:none;box-shadow:none}
+.topbar{background:var(--card);border-bottom:1px solid var(--border-soft)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:0 24px;min-height:64px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border-radius:var(--r-md);font-weight:750;font-size:18px;color:var(--ink);text-decoration:none}
+.logo-mark{width:34px;height:34px;border-radius:var(--r-md);display:grid;place-items:center;color:#fff;
+  background:var(--primary)}
+.ic{width:19px;height:19px;flex:none}
+.logo-mark .ic{width:20px;height:20px}
+.tabs .glyph{display:inline-flex}
+.tabs .glyph .ic{width:19px;height:19px}
+.device .glyph .ic{width:22px;height:22px;color:var(--primary-h)}
+.state-box .glyph .ic{width:26px;height:26px;color:var(--primary-h)}
+.state-box.err .glyph .ic{color:var(--bad)}
+.toast .tick,.toast .warn{display:inline-flex}
+.toast .ic{width:17px;height:17px}
+body[data-density="compact"]{--pad-panel:19px;--row-pad:9px;--field-gap:11px;--tab-h:44px}
+.logo:hover{background:#eef4fd}
+.logo:active{transform:scale(.98)}
+.topbar .who{margin-left:auto;color:var(--muted);font-size:14px;display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;border-radius:var(--r-full);background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-weight:700}
+.layout{max-width:1080px;margin:0 auto;padding:32px 24px 90px;display:grid;
+  grid-template-columns:232px minmax(0,1fr);gap:26px;align-items:start}
+.layout>div>h1{font-size:27px}
+.layout .sub{color:var(--muted);margin:5px 0 22px;font-size:15px}
+.tabs{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--border-soft);
+  border-radius:var(--r-lg);padding:10px;position:sticky;top:20px}
+.tabs button{display:flex;align-items:center;gap:11px;min-height:var(--tab-h);padding:11px 14px;border:0;
+  border-radius:var(--r-md);background:transparent;color:var(--muted);font-weight:600;text-align:left;font-size:15.5px}
+.tabs button:hover{background:#eef4fd;color:var(--primary-h)}
+.tabs button:active{transform:scale(.98)}
+.tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--primary) 11%,#fff);color:var(--primary-h);box-shadow:inset 3px 0 0 var(--primary)}
+.tabs .glyph{width:24px;text-align:center;flex:none}
+.panel{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--r-lg);
+  padding:var(--pad-panel);margin-bottom:18px}
+.panel h2{font-size:20px;margin-bottom:5px}
+.panel .desc{color:var(--muted);font-size:14.5px;margin-bottom:20px}
+.field{margin-bottom:var(--field-gap);max-width:520px}
+.field label{display:block;font-weight:650;font-size:14.5px;margin-bottom:7px}
+.field .hint{color:var(--muted);font-size:13.5px;margin-top:6px}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:11px 14px;
+  border:1px solid var(--border);border-radius:var(--r-md);background:#fff}
+.field textarea{min-height:84px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--primary)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);
+  outline:3px solid color-mix(in srgb,var(--primary) 28%,transparent);outline-offset:0}
+.field input:disabled{background:#f1f5f9;color:#475569;cursor:not-allowed}
+.field .err-msg{display:none;color:var(--bad);font-size:13.5px;margin-top:6px}
+.field.invalid input{border-color:var(--bad)}
+.field.invalid .err-msg{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:720px}
+.profile-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:22px}
+.big-avatar{width:72px;height:72px;border-radius:var(--r-full);background:var(--primary);
+  color:#fff;display:grid;place-items:center;font-size:28px;font-weight:750}
+.profile-head .meta{flex:1;min-width:180px}
+.profile-head .meta strong{font-size:18px;display:block}
+.profile-head .meta span{color:var(--muted);font-size:14px}
+.form-actions{display:flex;flex-wrap:wrap;gap:11px;align-items:center;margin-top:6px}
+.save-state{color:var(--muted);font-size:14px;min-height:24px}
+.save-state.ok{color:var(--ok);font-weight:650}
+.switch-row{display:flex;align-items:center;gap:16px;padding:var(--row-pad) 4px;border-bottom:1px solid var(--border-soft)}
+.switch-row:last-child{border-bottom:0}
+.switch-row .txt{flex:1;min-width:0}
+.switch-row .txt strong{display:block;font-size:15.5px}
+.switch-row .txt span{color:var(--muted);font-size:13.5px}
+.switch{flex:none;width:58px;height:44px;border:0;background:transparent;display:grid;place-items:center;
+  border-radius:var(--r-full);padding:0}
+.switch .track{width:52px;height:30px;border-radius:var(--r-full);background:#cbd5e1;position:relative;
+  transition:background-color var(--d-base) var(--ease)}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:var(--r-full);
+  background:#fff;box-shadow:var(--sh-sm);transition:transform var(--d-base) var(--ease)}
+.switch:hover .track{background:#aebdd2}
+.switch:active{transform:scale(.96)}
+.switch[aria-checked="true"] .track{background:var(--primary)}
+.switch[aria-checked="true"]:hover .track{background:var(--primary-h)}
+.switch[aria-checked="true"] .track::after{transform:translateX(22px)}
+.switch:disabled{cursor:not-allowed;opacity:.55}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;background:#e9edf3;border-radius:var(--r-md);padding:3px}
+.seg button{min-height:44px;padding:8px 16px;border:0;border-radius:var(--r-sm);background:transparent;
+  color:var(--muted);font-weight:600;font-size:14.5px}
+.seg button:hover{color:var(--primary-h);background:#dde5f0}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--primary-h);box-shadow:var(--sh-sm)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:52px;height:52px;border-radius:var(--r-lg);border:3px solid #fff;box-shadow:0 0 0 1px var(--border-soft);padding:0}
+.swatch:hover{transform:scale(1.04)}
+.swatch:active{transform:scale(.95)}
+.swatch[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.device{display:flex;align-items:center;gap:14px;height:74px;padding:0 6px;border-bottom:1px solid var(--border-soft)}
+.device:last-child{border-bottom:0}
+.device .glyph{width:46px;height:46px;flex:none;border-radius:var(--r-md);background:#eef4fd;
+  display:grid;place-items:center;font-size:21px}
+.device .txt{flex:1;min-width:0}
+.device .txt strong{display:block}
+.device .txt span{color:var(--muted);font-size:13.5px}
+.badge{display:inline-block;padding:2px 9px;border-radius:var(--r-sm);font-size:12.5px;font-weight:650;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.info{background:color-mix(in srgb,var(--primary) 13%,#fff);color:var(--primary-h)}
+.state-zone{min-height:222px;margin-top:8px}
+.state-preview{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin-top:6px;color:var(--muted);font-size:13px}
+.state-preview>span{margin-right:6px}
+.state-preview button{min-width:44px;min-height:44px;padding:6px 8px;border:0;background:none;color:var(--muted);
+  font-size:13px;border-radius:var(--r-sm);text-decoration:underline;text-underline-offset:4px;text-decoration-color:transparent}
+.state-preview button:hover{color:var(--primary-h);background:#eef2f8}
+.state-preview button:active{transform:scale(.97)}
+.state-preview button[aria-pressed="true"]{color:var(--primary-h);font-weight:650;text-decoration-color:currentColor}
+.state-box{height:222px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;text-align:center;padding:16px 24px;border:1px dashed var(--border);border-radius:var(--r-md)}
+.state-box .glyph{width:46px;height:46px;border-radius:var(--r-lg);display:grid;place-items:center;font-size:24px;background:#eef4fd}
+.state-box.err .glyph{background:var(--bad-bg)}
+.state-box h3{font-size:17px}
+.state-box p{color:var(--muted);font-size:14.5px;max-width:38ch}
+.sk-device{display:flex;gap:14px;align-items:center;height:74px;padding:0 6px;border-bottom:1px solid var(--border-soft)}
+.sk{border-radius:var(--r-sm);background:#dbe5f3;animation:pulse var(--d-slow) var(--ease) infinite alternate}
+.sk.box{width:46px;height:46px;border-radius:var(--r-md);flex:none}
+.sk.line{height:15px}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+.danger-zone{border-color:#fecaca}
+.danger-zone h2{color:var(--bad)}
+.savebar{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;pointer-events:none;z-index:35;
+  background:#1e293b;color:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-xl);
+  display:flex;align-items:center;gap:14px;padding:9px 9px 9px 22px;max-width:calc(100vw - 28px);
+  transition:opacity var(--d-base) var(--ease),transform var(--d-slow) var(--ease)}
+.savebar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.savebar .btn{min-height:44px}
+.savebar .btn.ghost{background:transparent;color:#e2e8f0;border-color:#475569}
+.savebar .btn.ghost:hover{background:#334155;color:#fff}
+.overlay{position:fixed;inset:0;background:rgb(15 23 42/.52);display:grid;place-items:center;padding:18px;z-index:40;
+  opacity:0;visibility:hidden;transition:opacity var(--d-base) var(--ease),visibility var(--d-base) var(--ease)}
+.overlay.open{opacity:1;visibility:visible}
+.dialog{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh-xl);width:min(450px,100%);padding:28px;
+  transform:translateY(12px) scale(.98);transition:transform var(--d-slow) var(--ease)}
+.overlay.open .dialog{transform:none}
+.dialog h2{font-size:21px;margin-bottom:7px}
+.dialog .desc{color:var(--muted);font-size:15px}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
+  background:#1e293b;color:#fff;border-radius:var(--r-md);box-shadow:var(--sh-lg);padding:12px 22px;font-weight:600;
+  display:flex;gap:9px;align-items:center;max-width:calc(100vw - 32px);
+  transition:opacity var(--d-base) var(--ease),transform var(--d-slow) var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .tick{color:#6ee7b7} .toast .warn{color:#fca5a5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:840px){
+  .layout{grid-template-columns:1fr;padding:24px 16px 96px}
+  .tabs{flex-direction:row;flex-wrap:wrap;position:static}
+  .tabs button{flex:1 1 40%;justify-content:center}
+  .panel{padding:22px 18px}
+  body[data-density="compact"] .panel{padding:16px 14px}
+  .row2{grid-template-columns:1fr}
+  .topbar-in{padding:0 16px}
+  .savebar{width:calc(100vw - 24px);justify-content:space-between;padding-left:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .btn:hover,.swatch:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 9 4.8-9 4.8-9-4.8z"/><path d="m3.5 13 8.5 4.5L20.5 13"/></svg></span>织云</a>
+    <div class="who"><span>王小衡</span><span class="avatar" aria-hidden="true">王</span></div>
+  </div>
+</header>
+
+<main class="layout">
+  <div>
+    <h1>账号设置</h1>
+    <p class="sub">管理个人资料、通知与安全。所有开关即时生效。</p>
+    <div class="tabs" role="tablist" aria-label="设置分类">
+      <button type="button" role="tab" id="tab-profile" aria-selected="true" aria-controls="panel-profile">
+        <span class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg></span>个人资料</button>
+      <button type="button" role="tab" id="tab-notify" aria-selected="false" aria-controls="panel-notify" tabindex="-1">
+        <span class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.6 3.2H4.4z"/><path d="M10 21.5a2.3 2.3 0 0 0 4 0"/></svg></span>通知</button>
+      <button type="button" role="tab" id="tab-security" aria-selected="false" aria-controls="panel-security" tabindex="-1">
+        <span class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8V12c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V5.8z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/></svg></span>安全与设备</button>
+      <button type="button" role="tab" id="tab-look" aria-selected="false" aria-controls="panel-look" tabindex="-1">
+        <span class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17.5 7H20M4 12h3M11.5 12H20M4 17h11M19.5 17H20"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg></span>外观</button>
+    </div>
+  </div>
+
+  <div>
+    <section class="panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
+      <h2>个人资料</h2>
+      <p class="desc">这些信息会展示给同一工作区的成员。</p>
+      <div class="profile-head">
+        <span class="big-avatar" aria-hidden="true">王</span>
+        <div class="meta"><strong>王小衡</strong><span>产品运营 · 加入于 2024 年 3 月</span></div>
+        <button class="btn ghost" type="button" id="avatarBtn">更换头像</button>
+      </div>
+      <form id="profileForm" novalidate>
+        <div class="row2">
+          <div class="field" id="nameField">
+            <label for="name">姓名</label>
+            <input id="name" name="name" type="text" value="王小衡" autocomplete="name">
+            <p class="err-msg" role="alert">姓名不能为空，已输入内容会保留。</p>
+          </div>
+          <div class="field">
+            <label for="role">职位</label>
+            <input id="role" name="role" type="text" value="产品运营">
+          </div>
+        </div>
+        <div class="field">
+          <label for="email">登录邮箱</label>
+          <input id="email" type="email" value="xiaoheng@company.com" disabled aria-describedby="emailWhy">
+          <p class="hint" id="emailWhy">邮箱为登录凭证，如需更换请联系管理员。</p>
+        </div>
+        <div class="field">
+          <label for="bio">个人简介</label>
+          <textarea id="bio" name="bio">负责增长与用户运营，喜欢把复杂流程变简单。</textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit" id="saveBtn">保存修改</button>
+          <span class="save-state" id="saveState" role="status">所有修改已保存</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-notify" role="tabpanel" aria-labelledby="tab-notify" hidden>
+      <h2>通知</h2>
+      <p class="desc">开关点下立即生效并在后台同步；同步失败会自动回滚并提示（短信通知可演示回滚）。</p>
+      <div id="switchList"></div>
+    </section>
+
+    <section class="panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security" hidden>
+      <h2>安全与设备</h2>
+      <p class="desc">查看已登录设备，发现陌生设备请立即下线并修改密码。</p>
+      <div class="switch-row">
+        <div class="txt"><strong>两步验证</strong><span>登录时需要验证器动态码，强烈建议开启</span></div>
+        <span class="badge ok">已开启</span>
+        <button class="btn ghost" type="button" id="twofaBtn">管理</button>
+      </div>
+      <h3 style="font-size:16px;margin:22px 0 4px">已登录设备</h3>
+      <div class="state-zone" id="stateZone" aria-live="polite"></div>
+      <div class="state-preview" role="group" aria-label="状态预览">
+        <span aria-hidden="true">状态预览</span>
+        <button type="button" data-state="normal" aria-pressed="true">正常</button>
+        <button type="button" data-state="loading" aria-pressed="false">加载</button>
+        <button type="button" data-state="empty" aria-pressed="false">空</button>
+        <button type="button" data-state="error" aria-pressed="false">错误</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-look" role="tabpanel" aria-labelledby="tab-look" hidden>
+      <h2>外观</h2>
+      <p class="desc">选择即时预览并保存，无需额外确认。</p>
+      <div class="field">
+        <label id="densityLabel">界面密度</label>
+        <div class="seg" role="group" aria-labelledby="densityLabel">
+          <button type="button" data-density="舒适" data-mode="comfortable" aria-pressed="true">舒适</button>
+          <button type="button" data-density="紧凑" data-mode="compact" aria-pressed="false">紧凑</button>
+        </div>
+        <p class="hint" id="densityState" role="status">当前密度：舒适，已保存</p>
+      </div>
+      <div class="field">
+        <label id="colorLabel">强调色</label>
+        <div class="swatches" role="group" aria-labelledby="colorLabel">
+          <button class="swatch" type="button" data-color="蓝色" data-hex="#2563eb" data-hover="#1d4ed8" aria-pressed="true" aria-label="强调色：蓝色" style="background:#2563eb"></button>
+          <button class="swatch" type="button" data-color="绿色" data-hex="#047857" data-hover="#065f46" aria-pressed="false" aria-label="强调色：绿色" style="background:#047857"></button>
+          <button class="swatch" type="button" data-color="橙色" data-hex="#c2410c" data-hover="#9a3412" aria-pressed="false" aria-label="强调色：橙色" style="background:#c2410c"></button>
+          <button class="swatch" type="button" data-color="紫色" data-hex="#6d28d9" data-hover="#5b21b6" aria-pressed="false" aria-label="强调色：紫色" style="background:#6d28d9"></button>
+        </div>
+        <p class="hint" id="colorState" role="status">当前强调色：蓝色，已保存</p>
+      </div>
+    </section>
+
+    <section class="panel danger-zone" aria-labelledby="dangerTitle">
+      <h2 id="dangerTitle">危险操作</h2>
+      <p class="desc">注销账号将删除全部个人数据且不可恢复，工作区数据归管理员所有。</p>
+      <button class="btn danger-ghost" type="button" id="deleteBtn">注销账号…</button>
+    </section>
+  </div>
+</main>
+
+<div class="savebar" id="savebar" role="status">
+  <span>有未保存的修改</span>
+  <span style="display:flex;gap:9px">
+    <button class="btn ghost" type="button" id="discardBtn">放弃</button>
+    <button class="btn" type="button" id="savebarBtn">保存</button>
+  </span>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h2 id="dlgTitle">确认注销账号？</h2>
+    <p class="desc">此操作不可撤销。你的个人资料、收藏与通知偏好将被永久删除。按 Escape 可关闭此对话框。</p>
+    <div class="dialog-actions">
+      <button class="btn ghost" type="button" id="cancelBtn">取消</button>
+      <button class="btn danger" type="button" id="confirmDelete">确认注销</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastIcon" class="tick" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7"/></svg></span><span id="toastText"></span></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let toastTimer;
+const ICON_OK=`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7"/></svg>`,ICON_WARN=`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.4h.01"/></svg>`;
+function toast(msg,ok=true){$("#toastText").textContent=msg;
+  const ic=$("#toastIcon");ic.innerHTML=ok?ICON_OK:ICON_WARN;ic.className=ok?"tick":"warn";
+  const t=$("#toast");t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2800);}
+
+/* tabs: click + arrow keys */
+const tabs=$$('[role="tab"]');
+function selectTab(tab,focus){
+  tabs.forEach(t=>{const on=t===tab;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden=!on;});
+  if(focus)tab.focus();}
+tabs.forEach((t,i)=>{
+  t.onclick=()=>selectTab(t,false);
+  t.onkeydown=e=>{
+    if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();selectTab(tabs[(i+1)%tabs.length],true);}
+    if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();selectTab(tabs[(i-1+tabs.length)%tabs.length],true);}};});
+
+/* profile: dirty bar, validation keeps input, pending -> success in place */
+const form=$("#profileForm"),saveState=$("#saveState"),savebar=$("#savebar");
+let snapshot=new FormData(form);
+function markDirty(){saveState.textContent="有未保存的修改";saveState.classList.remove("ok");
+  savebar.classList.add("show");}
+form.addEventListener("input",markDirty);
+function doSave(){
+  const name=$("#name").value.trim(),field=$("#nameField"),btn=$("#saveBtn");
+  if(!name){field.classList.add("invalid");selectTab(tabs[0],false);$("#name").focus();
+    toast("保存失败：姓名不能为空",false);return;}
+  field.classList.remove("invalid");
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent="保存中…";saveState.textContent="正在保存…";
+  setTimeout(()=>{btn.disabled=false;btn.textContent="保存修改";
+    snapshot=new FormData(form);savebar.classList.remove("show");
+    saveState.textContent="已保存 · 刚刚";saveState.classList.add("ok");
+    toast("个人资料已保存");},600);}
+form.addEventListener("submit",e=>{e.preventDefault();doSave();});
+$("#savebarBtn").onclick=doSave;
+$("#discardBtn").onclick=()=>{
+  $("#name").value=snapshot.get("name")||"王小衡";
+  savebar.classList.remove("show");saveState.textContent="已放弃修改";saveState.classList.remove("ok");
+  toast("已恢复到上次保存的内容");};
+$("#name").addEventListener("input",()=>$("#nameField").classList.remove("invalid"));
+$("#avatarBtn").onclick=()=>toast("头像更换功能演示：已打开图片选择（示意）");
+$("#twofaBtn").onclick=()=>toast("两步验证已开启，可在验证器中查看动态码");
+
+/* notification switches: optimistic, one demonstrates rollback */
+let switches=[
+ {id:"mention",t:"@ 提醒",d:"有人在任务或文档中提到你时通知",on:true},
+ {id:"digest",t:"每日摘要",d:"每天 9:00 汇总昨日进展与今日待办",on:true},
+ {id:"sms",t:"短信通知",d:"重要事项短信提醒（演示：同步会失败并回滚）",on:false},
+ {id:"marketing",t:"产品动态",d:"新功能与活动资讯，可随时关闭",on:false}];
+function renderSwitches(){
+  $("#switchList").innerHTML=switches.map((s,i)=>`
+   <div class="switch-row">
+     <div class="txt"><strong>${s.t}</strong><span>${s.d}</span></div>
+     <button class="switch" type="button" role="switch" data-sw="${i}" aria-checked="${s.on}"
+       aria-label="${s.t}"><span class="track"></span></button>
+   </div>`).join("");
+  $$("[data-sw]").forEach(b=>b.onclick=()=>{
+    const s=switches[+b.dataset.sw],before=s.on;
+    s.on=!s.on;b.setAttribute("aria-checked",s.on); /* optimistic */
+    if(s.id==="sms"){
+      setTimeout(()=>{s.on=before;b.setAttribute("aria-checked",s.on); /* rollback */
+        toast("短信通知同步失败，已恢复原设置",false);},650);
+    }else{
+      setTimeout(()=>toast(`${s.t}已${s.on?"开启":"关闭"}`),350);}});}
+renderSwitches();
+
+/* devices state demo */
+let devices=[
+ {g:"laptop",t:"MacBook Pro · Chrome",d:"上海 · 当前设备 · 刚刚活跃",badge:["当前设备","ok"]},
+ {g:"phone",t:"iPhone 16 · 织云 App",d:"上海 · 2 小时前活跃",badge:null},
+ {g:"monitor",t:"Windows 台式机 · Edge",d:"合肥 · 昨天 21:14 活跃",badge:null}];
+const DEVICE_ICONS={laptop:`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19.5h19"/></svg>`,phone:`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.8h2"/></svg>`,monitor:`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="1.5"/><path d="M9 20.5h6M12 16.5v4"/></svg>`};
+function renderDevices(){
+  $("#stateZone").innerHTML=devices.map((x,i)=>`
+   <div class="device"><span class="glyph" aria-hidden="true">${DEVICE_ICONS[x.g]}</span>
+     <div class="txt"><strong>${x.t}</strong><span>${x.d}</span></div>
+     ${x.badge?`<span class="badge ${x.badge[1]}">${x.badge[0]}</span>`
+       :`<button class="btn ghost" type="button" data-kick="${i}">下线</button>`}
+   </div>`).join("");
+  $$("[data-kick]").forEach(b=>b.onclick=()=>{
+    const x=devices[+b.dataset.kick];
+    devices.splice(+b.dataset.kick,1);renderDevices(); /* optimistic removal */
+    toast(`「${x.t}」已下线`);});}
+const stateHTML={
+ loading:`<div aria-busy="true" aria-label="正在加载设备列表">${[62,48,55].map(w=>
+   `<div class="sk-device"><div class="sk box"></div><div style="flex:1">
+    <div class="sk line" style="width:${w}%"></div>
+    <div class="sk line" style="width:36%;margin-top:8px;height:12px"></div></div></div>`).join("")}</div>`,
+ empty:`<div class="state-box"><div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.8h2"/></svg></div>
+   <h3>没有其他登录设备</h3><p>当前只有这台设备在线。在新设备登录后，会出现在这里供你管理。</p>
+   <button class="btn ghost" type="button" id="emptyRefresh">刷新设备列表</button></div>`,
+ error:`<div class="state-box err"><div class="glyph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.4h.01"/></svg></div>
+   <h3>设备列表加载失败</h3><p>请求超时，现有登录状态不受影响。请重试。</p>
+   <button class="btn" type="button" id="retryBtn">重新加载</button></div>`};
+function setState(s){
+  $$("[data-state]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.state===s));
+  if(s==="normal"){renderDevices();return;}
+  $("#stateZone").innerHTML=stateHTML[s];
+  const er=$("#emptyRefresh"); if(er)er.onclick=()=>{setState("normal");toast("设备列表已刷新");};
+  const rt=$("#retryBtn"); if(rt)rt.onclick=()=>{
+    rt.disabled=true;rt.textContent="正在重试…";$("#stateZone").innerHTML=stateHTML.loading;
+    setTimeout(()=>{setState("normal");toast("加载成功，设备列表已恢复");},700);};}
+$$("[data-state]").forEach(b=>b.onclick=()=>setState(b.dataset.state));
+renderDevices();
+
+/* appearance: instant optimistic apply */
+$$("[data-density]").forEach(b=>b.onclick=()=>{
+  $$("[data-density]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.body.dataset.density=b.dataset.mode;
+  $("#densityState").textContent=`当前密度：${b.dataset.density}，已保存`;
+  toast(`界面密度已切换为「${b.dataset.density}」并保存`);});
+$$(".swatch").forEach(b=>b.onclick=()=>{
+  $$(".swatch").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.documentElement.style.setProperty("--primary",b.dataset.hex);
+  document.documentElement.style.setProperty("--primary-h",b.dataset.hover);
+  $("#colorState").textContent=`当前强调色：${b.dataset.color}，已保存`;
+  toast(`强调色已切换为${b.dataset.color}`);});
+
+/* delete dialog: Escape close, focus trap + return */
+const overlay=$("#overlay");let opener=null;
+function openDialog(e){opener=e.currentTarget;
+  overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add("open"));
+  setTimeout(()=>$("#cancelBtn").focus(),60);}
+function closeDialog(){overlay.classList.remove("open");
+  setTimeout(()=>{overlay.hidden=true;if(opener)opener.focus();},190);}
+$("#deleteBtn").onclick=openDialog;
+$("#cancelBtn").onclick=closeDialog;
+$("#confirmDelete").onclick=e=>{const b=e.currentTarget;
+  if(b.disabled)return;b.disabled=true;b.textContent="处理中…";
+  setTimeout(()=>{b.disabled=false;b.textContent="确认注销";closeDialog();
+    toast("演示环境：未真正注销账号");},650);};
+overlay.addEventListener("click",e=>{if(e.target===overlay)closeDialog();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!overlay.hidden)closeDialog();
+  if(e.key==="Tab"&&!overlay.hidden){
+    const f=$$("#overlay button").filter(el=>!el.disabled);
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+</script>
+</body>
+</html>

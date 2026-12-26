@@ -1,0 +1,5 @@
+390px: ok
+768px: ok
+1280px: 1 issues
+  axe[serious] color-contrast x4 a[href$="#notify"] > .n <span class="n">02</span>
+verify found 1 rendered issues (1 unique kinds across widths)

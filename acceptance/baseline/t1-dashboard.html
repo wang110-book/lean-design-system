@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人工具使用统计</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#222}
+header{background:#fff;border-bottom:1px solid #e5e7eb;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{font-size:20px;margin:0}.sub{color:#888;font-size:13px;margin-top:4px}
+main{max-width:1200px;margin:0 auto;padding:24px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px}
+.card .label{color:#888;font-size:13px}.card .num{font-size:30px;font-weight:700;margin:8px 0 4px}.up{color:#16a34a;font-size:13px}.down{color:#dc2626;font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin-bottom:16px;align-items:center}
+select,input{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff}
+button{padding:8px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-size:14px}
+button.ghost{background:#fff;color:#374151;border:1px solid #d1d5db}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;font-size:14px;border-bottom:1px solid #f0f0f0}
+th{background:#fafafa;color:#555;font-weight:600}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#eef2ff;color:#4338ca}
+.progress{height:8px;background:#eee;border-radius:99px;overflow:hidden;min-width:90px}.progress i{display:block;height:100%;background:#2563eb}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}main{padding:16px}.hide{display:none}th,td{padding:10px 8px}}
+</style></head><body>
+<header><div><h1>个人工具使用统计</h1><div class="sub">2026 年 12 月 · 最近更新：今天 10:42</div></div><button>导出报表</button></header>
+<main>
+<section class="kpis">
+<div class="card"><div class="label">本月总调用次数</div><div class="num">12,847</div><div class="up">↑ 18.2% 较上月</div></div>
+<div class="card"><div class="label">活跃工具</div><div class="num">23</div><div class="up">↑ 新增 3 个</div></div>
+<div class="card"><div class="label">累计节省时间</div><div class="num">46.5 小时</div><div class="up">↑ 6.1 小时</div></div>
+<div class="card"><div class="label">失败率</div><div class="num">1.8%</div><div class="down">↑ 0.3% 较上月</div></div>
+</section>
+<div class="bar">
+<select><option>全部类别</option><option>写作</option><option>代码</option><option>图片</option><option>数据</option></select>
+<select><option>最近 30 天</option><option>最近 7 天</option><option>最近 90 天</option></select>
+<input placeholder="搜索工具名称…" style="flex:1;min-width:160px">
+<button>筛选</button><button class="ghost">重置</button>
+</div>
+<table><thead><tr><th>工具</th><th>类别</th><th>调用次数</th><th class="hide">成功率</th><th class="hide">平均耗时</th><th>使用占比</th></tr></thead>
+<tbody>
+<tr><td><b>文档润色助手</b></td><td><span class="tag">写作</span></td><td>3,214</td><td class="hide">99.1%</td><td class="hide">2.3 秒</td><td><div class="progress"><i style="width:86%"></i></div></td></tr>
+<tr><td><b>代码审查</b></td><td><span class="tag">代码</span></td><td>2,608</td><td class="hide">97.8%</td><td class="hide">8.6 秒</td><td><div class="progress"><i style="width:70%"></i></div></td></tr>
+<tr><td><b>截图转文字</b></td><td><span class="tag">图片</span></td><td>1,945</td><td class="hide">98.4%</td><td class="hide">1.7 秒</td><td><div class="progress"><i style="width:52%"></i></div></td></tr>
+<tr><td><b>表格清洗</b></td><td><span class="tag">数据</span></td><td>1,372</td><td class="hide">96.9%</td><td class="hide">4.1 秒</td><td><div class="progress"><i style="width:37%"></i></div></td></tr>
+<tr><td><b>会议纪要生成</b></td><td><span class="tag">写作</span></td><td>1,108</td><td class="hide">98.9%</td><td class="hide">12.4 秒</td><td><div class="progress"><i style="width:30%"></i></div></td></tr>
+<tr><td><b>图片压缩</b></td><td><span class="tag">图片</span></td><td>864</td><td class="hide">99.6%</td><td class="hide">0.9 秒</td><td><div class="progress"><i style="width:23%"></i></div></td></tr>
+<tr><td><b>SQL 解释器</b></td><td><span class="tag">代码</span></td><td>592</td><td class="hide">95.2%</td><td class="hide">3.8 秒</td><td><div class="progress"><i style="width:16%"></i></div></td></tr>
+</tbody></table>
+<p style="color:#999;font-size:13px">共 23 个工具，当前显示前 7 个。数据每天凌晨汇总，失败调用不计入节省时间。</p>
+</main></body></html>

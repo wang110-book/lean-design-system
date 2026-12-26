@@ -1,0 +1,36 @@
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** form validation error success feedback
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Interaction
+- **Issue:** Success Feedback
+- **Platform:** All
+- **Description:** Confirm successful actions to users
+- **Do:** Show success message or visual change
+- **Don't:** No confirmation of completed action
+- **Code Example Good:** Toast notification or checkmark
+- **Code Example Bad:** Action completes silently
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Forms
+- **Issue:** Preserve Input After Failed Submit
+- **Platform:** All
+- **Description:** Clearing or resetting the form after a validation or server error loses the user's input and forces re-entry
+- **Do:** Show the form again with every value as the user entered it, both passing and failing (secret fields such as passwords may be left empty); mark only the fields that need changes
+- **Don't:** Call form.reset(), clear the failing fields, or reload an empty form after a validation or server error
+- **Code Example Good:** catch (err) { setFieldErrors(err.fieldErrors); } // entered values stay in form state
+- **Code Example Bad:** catch (err) { form.reset(); toast('Error'); }
+- **Severity:** High
+
+### Result 3
+- **Category:** Forms
+- **Issue:** Submit Feedback
+- **Platform:** All
+- **Description:** Confirm form submission status
+- **Do:** Show loading then success/error state
+- **Don't:** No feedback after submit
+- **Code Example Good:** Loading -> Success message
+- **Code Example Bad:** Button click with no response
+- **Severity:** High

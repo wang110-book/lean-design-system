@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+# Vendored data and audit fixtures must round-trip byte for byte.
+upstream/** -text
+references/** -text
+acceptance/** -text

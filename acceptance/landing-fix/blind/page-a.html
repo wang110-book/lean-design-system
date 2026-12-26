@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾页笔记 — 把散落的想法，收成一页</title>
+<style>
+:root{
+  --bg:#FAF9F6; --surface:#FFFFFF; --ink:#1B1E23; --muted:#5B6470;
+  --line:#E3E0D8; --line-strong:#CFC9BC; --accent:#0F766E; --accent-dark:#0B5C56;
+  --accent-soft:#E6F2F0; --danger:#B3261E;
+  --duration-fast:120ms; --duration-base:180ms; --duration-slow:280ms;
+  --ease-out:cubic-bezier(0,0,.2,1);
+  --shadow-sm:0 1px 2px rgba(27,30,35,.05);
+  --shadow-md:0 4px 14px rgba(27,30,35,.08);
+  --shadow-lg:0 16px 40px rgba(27,30,35,.12);
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:active{opacity:.75}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;
+  border-radius:var(--radius-sm);border:1px solid transparent;font-weight:600;font-size:15px;
+  text-decoration:none;transition:background-color var(--duration-base) var(--ease-out),
+  transform var(--duration-fast) var(--ease-out),border-color var(--duration-base) var(--ease-out)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink);background:var(--surface)}
+.btn:disabled{background:#D8D3C6;color:#6B7280;cursor:not-allowed;transform:none;box-shadow:none}
+/* nav */
+header{position:sticky;top:0;background:rgba(250,249,246,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);z-index:10}
+.nav{display:flex;align-items:center;gap:32px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;min-height:44px;padding:6px 2px}
+.logo-mark{width:28px;height:28px;border-radius:7px;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-size:14px;font-family:"Songti SC","STSong",serif}
+.nav nav{display:flex;gap:26px;margin-left:8px}
+.nav nav a{text-decoration:none;color:var(--muted);font-size:15px;padding:10px 2px;
+  transition:color var(--duration-base) var(--ease-out)}
+.nav nav a:hover{color:var(--ink)}
+.nav .spacer{flex:1}
+.nav .login{color:var(--muted);text-decoration:none;font-size:15px;padding:12px 8px;min-height:44px;display:inline-flex;align-items:center}
+.nav .login:hover{color:var(--ink)}
+/* hero */
+.hero{padding:84px 0 72px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eyebrow{font-size:13px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin:0 0 18px}
+h1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:52px;line-height:1.22;
+  font-weight:700;margin:0 0 22px;letter-spacing:.01em}
+h1 .hl{color:var(--accent)}
+.lede{font-size:18px;color:var(--muted);margin:0 0 32px;max-width:30em}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero-note{font-size:13px;color:var(--muted);margin-top:16px}
+.hero-note b{color:var(--ink);font-weight:600}
+/* product surface */
+.app{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);overflow:hidden}
+.app-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+.app-bar span{margin-left:8px;font-size:13px;color:var(--muted)}
+.app-body{display:grid;grid-template-columns:150px 1fr;min-height:330px}
+.side{border-right:1px solid var(--line);padding:16px 10px;background:#FCFBF8}
+.side p{font-size:12px;color:var(--muted);margin:0 8px 8px;letter-spacing:.08em}
+.side a,.side span{display:flex;align-items:center;min-height:44px;padding:7px 8px;border-radius:6px;font-size:14px;text-decoration:none;color:var(--muted);
+  transition:background-color var(--duration-fast) var(--ease-out),color var(--duration-fast) var(--ease-out)}
+.side a:hover,.side span:hover{background:var(--accent-soft);color:var(--ink)}
+.side span.on{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
+.note{padding:24px 26px}
+.note .note-title{font-family:"Songti SC","STSong",serif;font-size:21px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.note .meta{font-size:13px;color:var(--muted);margin:0 0 16px}
+.note p{font-size:15px;margin:0 0 12px;color:#33383F}
+.note .tag{display:inline-block;font-size:12px;color:var(--accent-dark);background:var(--accent-soft);
+  border-radius:999px;padding:2px 10px;margin-right:6px}
+.note .quote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--muted);
+  font-size:15px;margin:16px 0}
+/* sections */
+section{padding:72px 0}
+.sec-head{max-width:640px;margin-bottom:44px}
+.sec-head h2{font-family:"Songti SC","STSong",serif;font-size:34px;margin:0 0 12px;line-height:1.3}
+.sec-head p{color:var(--muted);margin:0;font-size:16px}
+.features{border-top:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:64px 1fr 1.4fr;gap:24px;padding:26px 8px;
+  border-bottom:1px solid var(--line);align-items:baseline;
+  transition:background-color var(--duration-base) var(--ease-out)}
+.feat:hover{background:var(--surface)}
+.feat .no{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px;color:var(--accent);font-weight:600}
+.feat h3{font-size:18px;margin:0}
+.feat p{margin:0;color:var(--muted);font-size:15px}
+/* pricing */
+.pricing{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.toggle{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:2px}
+.toggle button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-size:14px;
+  color:var(--muted);min-height:44px;transition:background-color var(--duration-base) var(--ease-out),color var(--duration-base) var(--ease-out)}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.toggle button:active{transform:scale(.98)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+.plan{border:1px solid var(--line);border-radius:var(--radius-lg);padding:28px;background:var(--bg);
+  display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--accent);background:var(--surface);box-shadow:var(--shadow-md)}
+.plan .badge{align-self:flex-start;font-size:12px;font-weight:700;color:var(--accent-dark);
+  background:var(--accent-soft);padding:3px 10px;border-radius:999px;margin-bottom:14px}
+.plan h3{margin:0 0 6px;font-size:18px}
+.plan .desc{color:var(--muted);font-size:14px;margin:0 0 20px}
+.price{font-size:38px;font-weight:700;line-height:1}
+.price small{font-size:14px;color:var(--muted);font-weight:400}
+.plan ul{list-style:none;padding:0;margin:22px 0 26px;flex:1}
+.plan li{font-size:15px;padding:7px 0 7px 26px;position:relative;color:#33383F}
+.plan li::before{content:"";position:absolute;left:2px;top:14px;width:12px;height:7px;
+  border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-48deg)}
+.plan .btn{justify-content:center;width:100%}
+/* faq + waitlist */
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:first-of-type{border-top:1px solid var(--line)}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  background:none;border:0;padding:20px 8px;font-size:17px;font-weight:600;text-align:left;min-height:44px;
+  transition:color var(--duration-base) var(--ease-out)}
+.faq-q:hover{color:var(--accent-dark)}
+.faq-q .chev{transition:transform var(--duration-base) var(--ease-out);flex:none;color:var(--muted)}
+.faq-item.open .chev{transform:rotate(180deg)}
+.faq-a{display:none;padding:0 8px 22px;color:var(--muted);max-width:44em}
+.faq-item.open .faq-a{display:block;animation:fade var(--duration-base) var(--ease-out)}
+@keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.waitlist{margin-top:64px;background:var(--ink);color:#fff;border-radius:var(--radius-lg);
+  padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.waitlist h2{font-family:"Songti SC","STSong",serif;font-size:28px;margin:0 0 10px}
+.waitlist p{color:#B9C0C9;margin:0}
+.wl-form{display:flex;gap:10px}
+.wl-form input{flex:1;min-height:48px;border-radius:var(--radius-sm);border:1px solid #3A4048;
+  background:#23272E;color:#fff;padding:0 16px;font:inherit;font-size:15px;min-width:0}
+.wl-form input::placeholder{color:#8A929D}
+.wl-form input[aria-invalid="true"]{border-color:#F2B8B5}
+.wl-msg{font-size:14px;margin-top:12px;min-height:22px}
+.wl-msg.err{color:#F2B8B5}
+.wl-msg.ok{color:#7FD1C4}
+footer{padding:44px 0 56px;color:var(--muted);font-size:14px}
+.foot{display:flex;gap:28px;flex-wrap:wrap;align-items:center}
+.foot a,.foot span{text-decoration:none;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center}
+.foot a:hover{color:var(--ink)}
+.foot .spacer{flex:1}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding:52px 0 48px;gap:40px}
+  h1{font-size:38px}
+  .nav nav{display:none}
+  .wrap{padding:0 16px}
+  .nav{gap:12px}
+  .logo{font-size:15px;gap:8px;white-space:nowrap}
+  .nav .login{min-width:44px;padding:12px 6px;white-space:nowrap;justify-content:center}
+  .nav .btn{padding:10px 14px;white-space:nowrap}
+  .plans{grid-template-columns:1fr}
+  .feat{grid-template-columns:44px 1fr}
+  .feat p{grid-column:2}
+  .waitlist{grid-template-columns:1fr;padding:30px 24px}
+  .wl-form{flex-direction:column}
+  section{padding:52px 0}
+  .app-body{grid-template-columns:118px 1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true">拾</span>拾页笔记</a>
+    <nav aria-label="主导航">
+      <a href="#features">功能</a><a href="#pricing">价格</a><a href="#faq">常见问题</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="login" href="#waitlist">登录</a>
+    <a class="btn btn-primary" href="#waitlist">免费开始</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">个人笔记 · 拾页</p>
+      <h1>把散落的想法，<br>收成<span class="hl">一页</span>。</h1>
+      <p class="lede">截图、链接、半句话的灵感，先丢进拾页。它自动归类、补上上下文，等你回头找时，已经整理成能直接用的笔记。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#waitlist">免费开始使用</a>
+        <a class="btn btn-ghost" href="#features">看看怎么工作</a>
+      </div>
+      <p class="hero-note"><b>免费版</b>足够个人使用 · 无需绑卡 · 数据可随时导出</p>
+    </div>
+    <div class="app" role="img" aria-label="拾页笔记界面预览">
+      <div class="app-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>拾页 · 我的收集箱</span></div>
+      <div class="app-body">
+        <div class="side">
+          <p>收集箱</p>
+          <span class="on">本周拾取</span>
+          <span>阅读摘录</span>
+          <span>工作灵感</span>
+          <span>旅行清单</span>
+          <span>已归档</span>
+        </div>
+        <div class="note">
+          <p class="note-title">关于「慢阅读」的三条摘录</p>
+          <p class="meta">今天 09:41 · 来自 3 个来源 · 已自动合并</p>
+          <p>把一周里随手存的段落放在一起看，主题自己浮出来了：注意力不是被偷走的，是被切碎的。</p>
+          <div class="quote">「读得慢不是问题，读完什么都没留下才是。」</div>
+          <p><span class="tag">阅读</span><span class="tag">注意力</span><span class="tag">待写成文</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>收集时不用想，找的时候不用翻</h2>
+        <p>六个功能只做一件事：让随手记下的东西，在需要时自己出现。</p>
+      </div>
+      <div class="features">
+        <div class="feat"><span class="no">01</span><h3>一键拾取</h3><p>浏览器、手机、微信里看到好东西，分享给拾页即可。原文、链接、出处一并保存，不用先想放哪个文件夹。</p></div>
+        <div class="feat"><span class="no">02</span><h3>自动归类</h3><p>按主题和项目自动分组，同一件事的碎片会自己靠拢。分错了拖一下，它就记住你的习惯。</p></div>
+        <div class="feat"><span class="no">03</span><h3>上下文补全</h3><p>只存了一句话？拾页补上原文段落和来源链接，三个月后回看也知道当时为什么存它。</p></div>
+        <div class="feat"><span class="no">04</span><h3>全文搜索</h3><p>标题、正文、图片里的字都能搜。记得一个词，就能找回整页。</p></div>
+        <div class="feat"><span class="no">05</span><h3>每周回顾</h3><p>周日晚把本周拾取整理成一页摘要，值得写的标出来，其余安静归档。</p></div>
+        <div class="feat"><span class="no">06</span><h3>随时导出</h3><p>Markdown、PDF 一键导出，附件原样带走。你的笔记不锁在任何平台里。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>价格写在明处</h2>
+        <p>免费版不是试用，是能长期用的版本。付费只为更多空间和自动整理。</p>
+      </div>
+      <div class="toggle" role="group" aria-label="计费周期">
+        <button type="button" id="bill-m" aria-pressed="true">按月付</button>
+        <button type="button" id="bill-y" aria-pressed="false">按年付 · 省 20%</button>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>免费版</h3><p class="desc">个人收集与整理</p>
+          <p class="price">¥0 <small>/ 永久</small></p>
+          <ul><li>每月拾取 200 条</li><li>自动归类与搜索</li><li>Markdown 导出</li><li>2 台设备同步</li></ul>
+          <a class="btn btn-ghost" href="#waitlist">免费开始</a>
+        </div>
+        <div class="plan hot">
+          <span class="badge">最受欢迎</span>
+          <h3>专业版</h3><p class="desc">重度阅读与写作</p>
+          <p class="price"><span data-m="¥18" data-y="¥14">¥18</span> <small data-m="/ 月" data-y="/ 月 · 年付 ¥168">/ 月</small></p>
+          <ul><li>拾取不限量，空间 50 GB</li><li>上下文补全与每周回顾</li><li>图片文字识别搜索</li><li>不限设备同步</li><li>优先支持</li></ul>
+          <a class="btn btn-primary" href="#waitlist">升级专业版</a>
+        </div>
+        <div class="plan">
+          <h3>团队版</h3><p class="desc">小团队共享资料库</p>
+          <p class="price"><span data-m="¥45" data-y="¥36">¥45</span> <small data-m="/ 人 / 月" data-y="/ 人 / 月 · 年付">/ 人 / 月</small></p>
+          <ul><li>共享收集箱与权限</li><li>成员拾取自动汇总</li><li>空间 200 GB</li><li>管理员与审计日志</li></ul>
+          <a class="btn btn-ghost" href="#waitlist">联系开通</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><h2>常见问题</h2></div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">我的笔记存在哪里，安全吗？
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="faq-a">数据加密存储，传输全程 HTTPS。我们不看你的笔记内容，自动归类在你的账户内完成。随时可以整库导出并删除账户，删除后 30 天内彻底清除。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">能从其他笔记软件导入吗？
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="faq-a">支持 Markdown、印象笔记 ENEX、Notion 导出包一键导入，原有标签和创建时间都会保留。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">免费版有什么限制？
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="faq-a">每月拾取 200 条、2 台设备同步。搜索、归类、导出都不受限，也没有广告。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">付费后可以退款吗？
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="faq-a">开通 14 天内不满意，全额退款，不用说明理由。退款后笔记保留在免费版额度内，不会丢失。</div>
+      </div>
+
+      <div class="waitlist" id="waitlist">
+        <div>
+          <h2>先把想法收好</h2>
+          <p>留下邮箱，开放注册时第一时间通知你。只发一封，不打扰。</p>
+        </div>
+        <form id="wl" novalidate>
+          <div class="wl-form">
+            <label class="sr" for="wl-email" style="position:absolute;width:1px;height:1px;overflow:hidden">邮箱地址</label>
+            <input id="wl-email" type="email" placeholder="you@example.com" autocomplete="email">
+            <button class="btn btn-primary" type="submit" id="wl-btn">加入候补</button>
+          </div>
+          <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 拾页笔记</span>
+    <a href="#features">功能</a><a href="#pricing">价格</a><a href="#faq">常见问题</a>
+    <span class="spacer"></span>
+    <span>隐私</span><span>条款</span><span>联系我们</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // pricing toggle: optimistic, immediate
+  var bm=document.getElementById('bill-m'), by=document.getElementById('bill-y');
+  function setBilling(year){
+    bm.setAttribute('aria-pressed', String(!year));
+    by.setAttribute('aria-pressed', String(year));
+    document.querySelectorAll('[data-m]').forEach(function(el){
+      el.textContent = year ? el.getAttribute('data-y') : el.getAttribute('data-m');
+    });
+  }
+  bm.addEventListener('click',function(){setBilling(false)});
+  by.addEventListener('click',function(){setBilling(true)});
+
+  // FAQ accordion, keyboard native via button, Escape closes
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    var q=item.querySelector('.faq-q');
+    q.addEventListener('click',function(){
+      var open=item.classList.toggle('open');
+      q.setAttribute('aria-expanded', String(open));
+    });
+    q.addEventListener('keydown',function(e){
+      if(e.key==='Escape' && item.classList.contains('open')){
+        item.classList.remove('open'); q.setAttribute('aria-expanded','false');
+      }
+    });
+  });
+
+  // waitlist: empty / error / success states, input kept on error
+  var form=document.getElementById('wl'), input=document.getElementById('wl-email'),
+      msg=document.getElementById('wl-msg'), btn=document.getElementById('wl-btn');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=input.value.trim();
+    if(!v){
+      msg.textContent='先填一下邮箱，我们才知道通知谁。'; msg.className='wl-msg err';
+      input.setAttribute('aria-invalid','true'); input.focus(); return;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+      msg.textContent='这个邮箱看起来不完整，检查一下再提交。'; msg.className='wl-msg err';
+      input.setAttribute('aria-invalid','true'); input.focus(); return;
+    }
+    input.removeAttribute('aria-invalid');
+    btn.disabled=true; btn.textContent='提交中…';
+    setTimeout(function(){
+      msg.textContent='收到了。开放注册时，我们会发到 '+v+'。'; msg.className='wl-msg ok';
+      btn.textContent='已加入'; input.value='';
+    },450);
+  });
+  input.addEventListener('input',function(){
+    if(msg.className.indexOf('err')>-1){msg.textContent='';msg.className='wl-msg';input.removeAttribute('aria-invalid');}
+  });
+})();
+</script>
+</body>
+</html>

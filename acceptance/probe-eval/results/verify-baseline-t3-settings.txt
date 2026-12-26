@@ -1,0 +1,93 @@
+390px: 31 issues
+  a.on "账号" touch target 52x40px below 44px
+  a "通知" touch target 52x40px below 44px
+  a "外观" touch target 52x40px below 44px
+  a "隐私" touch target 52x40px below 44px
+  p.desc "管理你的个人资料和登录方式。" contrast 3.54:1 below 4.5:1
+  small "支持 JPG / PNG，不超过 2 MB" contrast 3.54:1 below 4.5:1
+  input touch target 285x36px below 44px (x2)
+  input form field has no label (x3)
+  textarea "产品经理，喜欢把复杂的事情讲简单。平时记录读书笔" form field has no label
+  small "登录时除密码外再输入动态验证码" contrast 3.54:1 below 4.5:1
+  small "上次修改于 2026 年 9 月 14 日" contrast 3.54:1 below 4.5:1
+  p.desc "选择哪些动态会提醒你，以及通过什么方式。" contrast 3.54:1 below 4.5:1
+  small "有人回复你的笔记或评论时" contrast 3.54:1 below 4.5:1
+  small "有人赞了你的内容时" contrast 3.54:1 below 4.5:1
+  small "每周一早上发送上周动态汇总" contrast 3.54:1 below 4.5:1
+  small "该时段内不推送通知" contrast 3.54:1 below 4.5:1
+  select "22:00 – 08:0023:00 – 07:" touch target 130x38px below 44px
+  select "22:00 – 08:0023:00 – 07:" form field has no label
+  input touch target 13x13px below 44px (x6)
+  p.desc "调整界面主题、字号和语言。" contrast 3.54:1 below 4.5:1
+  small "当前：16 px" contrast 3.54:1 below 4.5:1
+  input touch target 200x16px below 44px
+  small "列表行高更小，一屏显示更多内容" contrast 3.54:1 below 4.5:1
+  select "简体中文繁體中文English" touch target 285x38px below 44px
+  select "简体中文繁體中文English" form field has no label
+  select "(GMT+08:00) 北京(GMT+09:00" touch target 285x38px below 44px
+  select "(GMT+08:00) 北京(GMT+09:00" form field has no label
+  p.desc "控制谁能看到你的内容，以及数据如何被使用。" contrast 3.54:1 below 4.5:1
+  small "关闭后只有你自己能看到主页" contrast 3.54:1 below 4.5:1
+  small "公开笔记可能出现在搜索结果中" contrast 3.54:1 below 4.5:1
+  issue list truncated: showing 30 of 38 kinds, fix these and re-run to see the rest
+768px: 31 issues
+  a.on "账号" touch target 158x40px below 44px
+  a "通知" touch target 158x40px below 44px
+  a "外观" touch target 158x40px below 44px
+  a "隐私" touch target 158x40px below 44px
+  p.desc "管理你的个人资料和登录方式。" contrast 3.54:1 below 4.5:1
+  small "支持 JPG / PNG，不超过 2 MB" contrast 3.54:1 below 4.5:1
+  button.ghost "更换头像" touch target 102x42px below 44px
+  input touch target 222x36px below 44px (x2)
+  input form field has no label (x3)
+  textarea "产品经理，喜欢把复杂的事情讲简单。平时记录读书笔" form field has no label
+  small "登录时除密码外再输入动态验证码" contrast 3.54:1 below 4.5:1
+  small "上次修改于 2026 年 9 月 14 日" contrast 3.54:1 below 4.5:1
+  button.ghost "修改密码" touch target 102x42px below 44px
+  p.desc "选择哪些动态会提醒你，以及通过什么方式。" contrast 3.54:1 below 4.5:1
+  small "有人回复你的笔记或评论时" contrast 3.54:1 below 4.5:1
+  small "有人赞了你的内容时" contrast 3.54:1 below 4.5:1
+  small "每周一早上发送上周动态汇总" contrast 3.54:1 below 4.5:1
+  small "该时段内不推送通知" contrast 3.54:1 below 4.5:1
+  select "22:00 – 08:0023:00 – 07:" touch target 130x38px below 44px
+  select "22:00 – 08:0023:00 – 07:" form field has no label
+  input touch target 13x13px below 44px (x6)
+  p.desc "调整界面主题、字号和语言。" contrast 3.54:1 below 4.5:1
+  small "当前：16 px" contrast 3.54:1 below 4.5:1
+  input touch target 220x16px below 44px
+  small "列表行高更小，一屏显示更多内容" contrast 3.54:1 below 4.5:1
+  select "简体中文繁體中文English" touch target 222x38px below 44px
+  select "简体中文繁體中文English" form field has no label
+  select "(GMT+08:00) 北京(GMT+09:00" touch target 222x38px below 44px
+  select "(GMT+08:00) 北京(GMT+09:00" form field has no label
+  p.desc "控制谁能看到你的内容，以及数据如何被使用。" contrast 3.54:1 below 4.5:1
+  issue list truncated: showing 30 of 42 kinds, fix these and re-run to see the rest
+1280px: 27 issues
+  p.desc "管理你的个人资料和登录方式。" contrast 3.54:1 below 4.5:1
+  small "支持 JPG / PNG，不超过 2 MB" contrast 3.54:1 below 4.5:1
+  input form field has no label (x3)
+  textarea "产品经理，喜欢把复杂的事情讲简单。平时记录读书笔" form field has no label
+  small "登录时除密码外再输入动态验证码" contrast 3.54:1 below 4.5:1
+  small "上次修改于 2026 年 9 月 14 日" contrast 3.54:1 below 4.5:1
+  p.desc "选择哪些动态会提醒你，以及通过什么方式。" contrast 3.54:1 below 4.5:1
+  small "有人回复你的笔记或评论时" contrast 3.54:1 below 4.5:1
+  small "有人赞了你的内容时" contrast 3.54:1 below 4.5:1
+  small "每周一早上发送上周动态汇总" contrast 3.54:1 below 4.5:1
+  small "该时段内不推送通知" contrast 3.54:1 below 4.5:1
+  select "22:00 – 08:0023:00 – 07:" form field has no label
+  input touch target 13x13px below 24px (x6)
+  p.desc "调整界面主题、字号和语言。" contrast 3.54:1 below 4.5:1
+  small "当前：16 px" contrast 3.54:1 below 4.5:1
+  input touch target 220x16px below 24px
+  small "列表行高更小，一屏显示更多内容" contrast 3.54:1 below 4.5:1
+  select "简体中文繁體中文English" form field has no label
+  select "(GMT+08:00) 北京(GMT+09:00" form field has no label
+  p.desc "控制谁能看到你的内容，以及数据如何被使用。" contrast 3.54:1 below 4.5:1
+  small "关闭后只有你自己能看到主页" contrast 3.54:1 below 4.5:1
+  small "公开笔记可能出现在搜索结果中" contrast 3.54:1 below 4.5:1
+  small "根据你的阅读习惯推荐内容" contrast 3.54:1 below 4.5:1
+  select "所有人仅关注我的人仅我自己" form field has no label
+  small "打包下载全部笔记与账号数据" contrast 3.54:1 below 4.5:1
+  small "注销后 30 天内可恢复，之后永久删除" contrast 3.54:1 below 4.5:1
+  no visible focus indicator on &lt;input&gt; (element is invisible) (x8)
+verify found 89 rendered issues (49 unique kinds across widths)

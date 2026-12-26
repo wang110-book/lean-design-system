@@ -1,0 +1,991 @@
+
+===== baseline/t1-dashboard.html [current] exit=1 2.2s 3171B
+390px: 18 issues
+  div.sub "2026 年 12 月 · 最近更新：今天 10" contrast 3.54:1 below 4.5:1
+  button "导出报表" touch target 88x36px below 44px
+  div.label "本月总调用次数" contrast 3.54:1 below 4.5:1
+  div.up "↑ 18.2% 较上月" contrast 3.30:1 below 4.5:1
+  div.label "活跃工具" contrast 3.54:1 below 4.5:1
+  div.up "↑ 新增 3 个" contrast 3.30:1 below 4.5:1
+  div.label "累计节省时间" contrast 3.54:1 below 4.5:1
+  div.up "↑ 6.1 小时" contrast 3.30:1 below 4.5:1
+  div.label "失败率" contrast 3.54:1 below 4.5:1
+  select "全部类别写作代码图片数据" touch target 98x36px below 44px
+  select "全部类别写作代码图片数据" form field has no label
+  select "最近 30 天最近 7 天最近 90 天" touch target 108x36px below 44px
+  select "最近 30 天最近 7 天最近 90 天" form field has no label
+  input[type=text] touch target 171x34px below 44px
+  input[type=text] form field has no label
+  button "筛选" touch target 60x36px below 44px
+  button.ghost "重置" touch target 62x38px below 44px
+  p "共 23 个工具，当前显示前 7 个。数据每天凌" contrast 2.63:1 below 4.5:1
+768px: 18 issues
+  div.sub "2026 年 12 月 · 最近更新：今天 10" contrast 3.54:1 below 4.5:1
+  button "导出报表" touch target 88x36px below 44px
+  div.label "本月总调用次数" contrast 3.54:1 below 4.5:1
+  div.up "↑ 18.2% 较上月" contrast 3.30:1 below 4.5:1
+  div.label "活跃工具" contrast 3.54:1 below 4.5:1
+  div.up "↑ 新增 3 个" contrast 3.30:1 below 4.5:1
+  div.label "累计节省时间" contrast 3.54:1 below 4.5:1
+  div.up "↑ 6.1 小时" contrast 3.30:1 below 4.5:1
+  div.label "失败率" contrast 3.54:1 below 4.5:1
+  select "全部类别写作代码图片数据" touch target 98x36px below 44px
+  select "全部类别写作代码图片数据" form field has no label
+  select "最近 30 天最近 7 天最近 90 天" touch target 108x36px below 44px
+  select "最近 30 天最近 7 天最近 90 天" form field has no label
+  input[type=text] touch target 322x34px below 44px
+  input[type=text] form field has no label
+  button "筛选" touch target 60x36px below 44px
+  button.ghost "重置" touch target 62x38px below 44px
+  p "共 23 个工具，当前显示前 7 个。数据每天凌" contrast 2.63:1 below 4.5:1
+1280px: 12 issues
+  div.sub "2026 年 12 月 · 最近更新：今天 10" contrast 3.54:1 below 4.5:1
+  div.label "本月总调用次数" contrast 3.54:1 below 4.5:1
+  div.up "↑ 18.2% 较上月" contrast 3.30:1 below 4.5:1
+  div.label "活跃工具" contrast 3.54:1 below 4.5:1
+  div.up "↑ 新增 3 个" contrast 3.30:1 below 4.5:1
+  div.label "累计节省时间" contrast 3.54:1 below 4.5:1
+  div.up "↑ 6.1 小时" contrast 3.30:1 below 4.5:1
+  div.label "失败率" contrast 3.54:1 below 4.5:1
+  select "全部类别写作代码图片数据" form field has no label
+  select "最近 30 天最近 7 天最近 90 天" form field has no label
+  input[type=text] form field has no label
+  p "共 23 个工具，当前显示前 7 个。数据每天凌" contrast 2.63:1 below 4.5:1
+verify found 48 rendered issues (19 unique kinds across widths)
+
+
+===== baseline/t1-dashboard.html [verify2] exit=1 2.9s 725B
+390px: 8 issues
+  geo: touch target 88x36px below 44px: button "导出报表"
+  geo: touch target 98x36px below 44px: select "全部类别写作代码图片数据"
+  geo: touch target 108x36px below 44px: select "最近 30 天最近 7 天最近 "
+  geo: touch target 186x34px below 44px: input
+  geo: touch target 60x36px below 44px: button "筛选"
+  geo: touch target 62x38px below 44px: button "重置"
+  axe[serious] color-contrast x9 .sub <div class="sub">2026 年 12 月 · 最近更新：今天 10:42</div>
+  axe[critical] select-name x2 select:nth-child(1) <select><option>全部类别</option><option>写作</option><option>代码</option><option>图片</option><opt
+768px: ok
+1280px: ok
+verify2 found 8 issue kinds
+
+
+===== baseline/t1-dashboard.html [axe-only] exit=1 1.8s 335B
+390px: 2 issues
+  axe[serious] color-contrast x9 .sub <div class="sub">2026 年 12 月 · 最近更新：今天 10:42</div>
+  axe[critical] select-name x2 select:nth-child(1) <select><option>全部类别</option><option>写作</option><option>代码</option><option>图片</option><opt
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== baseline/t2-landing.html [current] exit=1 3.2s 2750B
+390px: 18 issues
+  span "笔记" contrast 2.15:1 below 3:1
+  a "功能" touch target 30x17px below 44px
+  a "价格" touch target 30x17px below 44px
+  a "下载" touch target 30x17px below 44px
+  div.note "支持 iOS / Android / Windo" contrast 2.50:1 below 4.5:1
+  span.badge "最受欢迎" contrast 2.15:1 below 4.5:1
+  span "/ 月" contrast 3.54:1 below 4.5:1
+  span "/ 人 / 月" contrast 3.54:1 below 4.5:1
+  a "下载" touch target 56x22px below 44px
+  a "价格" touch target 56x22px below 44px
+  a "更新日志" touch target 56x22px below 44px
+  a "帮助中心" touch target 56x22px below 44px
+  a "联系我们" touch target 56x22px below 44px
+  a "服务状态" touch target 56x22px below 44px
+  a "关于我们" touch target 56x22px below 44px
+  a "隐私政策" touch target 56x22px below 44px
+  a "用户协议" touch target 56x22px below 44px
+  heading order skips from h1 to h3
+768px: 18 issues
+  span "笔记" contrast 2.15:1 below 3:1
+  a "功能" touch target 30x17px below 44px
+  a "价格" touch target 30x17px below 44px
+  a "下载" touch target 30x17px below 44px
+  div.note "支持 iOS / Android / Windo" contrast 2.50:1 below 4.5:1
+  span.badge "最受欢迎" contrast 2.15:1 below 4.5:1
+  span "/ 月" contrast 3.54:1 below 4.5:1
+  span "/ 人 / 月" contrast 3.54:1 below 4.5:1
+  a "下载" touch target 56x22px below 44px
+  a "价格" touch target 56x22px below 44px
+  a "更新日志" touch target 56x22px below 44px
+  a "帮助中心" touch target 56x22px below 44px
+  a "联系我们" touch target 56x22px below 44px
+  a "服务状态" touch target 56x22px below 44px
+  a "关于我们" touch target 56x22px below 44px
+  a "隐私政策" touch target 56x22px below 44px
+  a "用户协议" touch target 56x22px below 44px
+  heading order skips from h1 to h3
+1280px: 18 issues
+  span "笔记" contrast 2.15:1 below 3:1
+  a "功能" touch target 30x17px below 24px
+  a "价格" touch target 30x17px below 24px
+  a "下载" touch target 30x17px below 24px
+  div.note "支持 iOS / Android / Windo" contrast 2.50:1 below 4.5:1
+  span.badge "最受欢迎" contrast 2.15:1 below 4.5:1
+  span "/ 月" contrast 3.54:1 below 4.5:1
+  span "/ 人 / 月" contrast 3.54:1 below 4.5:1
+  a "下载" touch target 56x22px below 24px
+  a "价格" touch target 56x22px below 24px
+  a "更新日志" touch target 56x22px below 24px
+  a "帮助中心" touch target 56x22px below 24px
+  a "联系我们" touch target 56x22px below 24px
+  a "服务状态" touch target 56x22px below 24px
+  a "关于我们" touch target 56x22px below 24px
+  a "隐私政策" touch target 56x22px below 24px
+  a "用户协议" touch target 56x22px below 24px
+  heading order skips from h1 to h3
+verify found 54 rendered issues (30 unique kinds across widths)
+
+
+===== baseline/t2-landing.html [verify2] exit=1 3.8s 899B
+390px: 13 issues
+  geo: touch target 56x22px below 44px: a "下载"
+  geo: touch target 56x22px below 44px: a "价格"
+  geo: touch target 56x22px below 44px: a "更新日志"
+  geo: touch target 56x22px below 44px: a "帮助中心"
+  geo: touch target 56x22px below 44px: a "联系我们"
+  geo: touch target 56x22px below 44px: a "服务状态"
+  geo: touch target 56x22px below 44px: a "关于我们"
+  geo: touch target 56x22px below 44px: a "隐私政策"
+  geo: touch target 56x22px below 44px: a "用户协议"
+  axe[serious] color-contrast x4 nav > .logo > span <span>笔记</span>
+  axe[moderate] heading-order x1 .mock > h3 <h3>12 月 26 日 · 周会纪要</h3>
+  axe[moderate] landmark-one-main x1 html <html lang="zh-CN">
+  axe[moderate] region x3 .hero <div class="hero">
+  axe-incomplete color-contrast x3 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 13 issue kinds
+
+
+===== baseline/t2-landing.html [axe-only] exit=1 4.2s 396B
+390px: 4 issues
+  axe[serious] color-contrast x4 nav > .logo > span <span>笔记</span>
+  axe[moderate] heading-order x1 .mock > h3 <h3>12 月 26 日 · 周会纪要</h3>
+  axe[moderate] landmark-one-main x1 html <html lang="zh-CN">
+  axe[moderate] region x3 .hero <div class="hero">
+  axe-incomplete color-contrast x3 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 4 issue kinds
+
+
+===== baseline/t3-settings.html [current] exit=1 3.3s 6334B
+390px: 31 issues
+  a.on "账号" touch target 52x40px below 44px
+  a "通知" touch target 52x40px below 44px
+  a "外观" touch target 52x40px below 44px
+  a "隐私" touch target 52x40px below 44px
+  p.desc "管理你的个人资料和登录方式。" contrast 3.54:1 below 4.5:1
+  small "支持 JPG / PNG，不超过 2 MB" contrast 3.54:1 below 4.5:1
+  input[type=text] touch target 285x36px below 44px
+  input[type=text] form field has no label
+  input[type=email] touch target 285x36px below 44px
+  input[type=email] form field has no label
+  textarea "产品经理，喜欢把复杂的事情讲简单。平时记录读书笔" form field has no label
+  small "登录时除密码外再输入动态验证码" contrast 3.54:1 below 4.5:1
+  small "上次修改于 2026 年 9 月 14 日" contrast 3.54:1 below 4.5:1
+  p.desc "选择哪些动态会提醒你，以及通过什么方式。" contrast 3.54:1 below 4.5:1
+  small "有人回复你的笔记或评论时" contrast 3.54:1 below 4.5:1
+  small "有人赞了你的内容时" contrast 3.54:1 below 4.5:1
+  small "每周一早上发送上周动态汇总" contrast 3.54:1 below 4.5:1
+  small "该时段内不推送通知" contrast 3.54:1 below 4.5:1
+  select "22:00 – 08:0023:00 – 07:" touch target 130x38px below 44px
+  select "22:00 – 08:0023:00 – 07:" form field has no label
+  input[type=radio] touch target 13x13px below 44px (x6)
+  p.desc "调整界面主题、字号和语言。" contrast 3.54:1 below 4.5:1
+  small "当前：16 px" contrast 3.54:1 below 4.5:1
+  input[type=range] touch target 200x16px below 44px
+  input[type=range] form field has no label
+  small "列表行高更小，一屏显示更多内容" contrast 3.54:1 below 4.5:1
+  select "简体中文繁體中文English" touch target 285x38px below 44px
+  select "简体中文繁體中文English" form field has no label
+  select "(GMT+08:00) 北京(GMT+09:00" touch target 285x38px below 44px
+  select "(GMT+08:00) 北京(GMT+09:00" form field has no label
+  issue list truncated: showing 30 of 41 kinds, fix these and re-run to see the rest
+768px: 31 issues
+  a.on "账号" touch target 158x40px below 44px
+  a "通知" touch target 158x40px below 44px
+  a "外观" touch target 158x40px below 44px
+  a "隐私" touch target 158x40px below 44px
+  p.desc "管理你的个人资料和登录方式。" contrast 3.54:1 below 4.5:1
+  small "支持 JPG / PNG，不超过 2 MB" contrast 3.54:1 below 4.5:1
+  button.ghost "更换头像" touch target 102x42px below 44px
+  input[type=text] touch target 222x36px below 44px
+  input[type=text] form field has no label
+  input[type=email] touch target 222x36px below 44px
+  input[type=email] form field has no label
+  textarea "产品经理，喜欢把复杂的事情讲简单。平时记录读书笔" form field has no label
+  small "登录时除密码外再输入动态验证码" contrast 3.54:1 below 4.5:1
+  small "上次修改于 2026 年 9 月 14 日" contrast 3.54:1 below 4.5:1
+  button.ghost "修改密码" touch target 102x42px below 44px
+  p.desc "选择哪些动态会提醒你，以及通过什么方式。" contrast 3.54:1 below 4.5:1
+  small "有人回复你的笔记或评论时" contrast 3.54:1 below 4.5:1
+  small "有人赞了你的内容时" contrast 3.54:1 below 4.5:1
+  small "每周一早上发送上周动态汇总" contrast 3.54:1 below 4.5:1
+  small "该时段内不推送通知" contrast 3.54:1 below 4.5:1
+  select "22:00 – 08:0023:00 – 07:" touch target 130x38px below 44px
+  select "22:00 – 08:0023:00 – 07:" form field has no label
+  input[type=radio] touch target 13x13px below 44px (x6)
+  p.desc "调整界面主题、字号和语言。" contrast 3.54:1 below 4.5:1
+  small "当前：16 px" contrast 3.54:1 below 4.5:1
+  input[type=range] touch target 220x16px below 44px
+  input[type=range] form field has no label
+  small "列表行高更小，一屏显示更多内容" contrast 3.54:1 below 4.5:1
+  select "简体中文繁體中文English" touch target 222x38px below 44px
+  select "简体中文繁體中文English" form field has no label
+  issue list truncated: showing 30 of 45 kinds, fix these and re-run to see the rest
+1280px: 29 issues
+  p.desc "管理你的个人资料和登录方式。" contrast 3.54:1 below 4.5:1
+  small "支持 JPG / PNG，不超过 2 MB" contrast 3.54:1 below 4.5:1
+  input[type=text] form field has no label
+  input[type=email] form field has no label
+  textarea "产品经理，喜欢把复杂的事情讲简单。平时记录读书笔" form field has no label
+  small "登录时除密码外再输入动态验证码" contrast 3.54:1 below 4.5:1
+  small "上次修改于 2026 年 9 月 14 日" contrast 3.54:1 below 4.5:1
+  p.desc "选择哪些动态会提醒你，以及通过什么方式。" contrast 3.54:1 below 4.5:1
+  small "有人回复你的笔记或评论时" contrast 3.54:1 below 4.5:1
+  small "有人赞了你的内容时" contrast 3.54:1 below 4.5:1
+  small "每周一早上发送上周动态汇总" contrast 3.54:1 below 4.5:1
+  small "该时段内不推送通知" contrast 3.54:1 below 4.5:1
+  select "22:00 – 08:0023:00 – 07:" form field has no label
+  input[type=radio] touch target 13x13px below 24px (x6)
+  p.desc "调整界面主题、字号和语言。" contrast 3.54:1 below 4.5:1
+  small "当前：16 px" contrast 3.54:1 below 4.5:1
+  input[type=range] touch target 220x16px below 24px
+  input[type=range] form field has no label
+  small "列表行高更小，一屏显示更多内容" contrast 3.54:1 below 4.5:1
+  select "简体中文繁體中文English" form field has no label
+  select "(GMT+08:00) 北京(GMT+09:00" form field has no label
+  p.desc "控制谁能看到你的内容，以及数据如何被使用。" contrast 3.54:1 below 4.5:1
+  small "关闭后只有你自己能看到主页" contrast 3.54:1 below 4.5:1
+  small "公开笔记可能出现在搜索结果中" contrast 3.54:1 below 4.5:1
+  small "根据你的阅读习惯推荐内容" contrast 3.54:1 below 4.5:1
+  select "所有人仅关注我的人仅我自己" form field has no label
+  small "打包下载全部笔记与账号数据" contrast 3.54:1 below 4.5:1
+  small "注销后 30 天内可恢复，之后永久删除" contrast 3.54:1 below 4.5:1
+  no visible focus indicator on &lt;input&gt; (element is invisible) (x8)
+verify found 91 rendered issues (52 unique kinds across widths)
+
+
+===== baseline/t3-settings.html [verify2] exit=1 4.2s 1461B
+390px: 18 issues
+  geo: touch target 52x40px below 44px: a "账号"
+  geo: touch target 52x40px below 44px: a "通知"
+  geo: touch target 52x40px below 44px: a "外观"
+  geo: touch target 52x40px below 44px: a "隐私"
+  geo: touch target 300x36px below 44px: input
+  geo: touch target 102x42px below 44px: button "修改密码"
+  geo: touch target 130x38px below 44px: select "22:00 – 08:0023:"
+  geo: touch target 300x38px below 44px: select "简体中文繁體中文English"
+  geo: touch target 300x38px below 44px: select "(GMT+08:00) 北京(G"
+  geo: touch target 300x38px below 44px: select "所有人仅关注我的人仅我自己"
+  geo: touch target 102x42px below 44px: button "申请导出"
+  geo: touch target 74x42px below 44px: button "取消"
+  geo: touch target 100x42px below 44px: button "保存设置"
+  axe[serious] color-contrast x18 #account > p <p class="desc">管理你的个人资料和登录方式。</p>
+  axe[critical] label x12 input[type="text"] <input type="text" value="王小明">
+  axe[moderate] landmark-one-main x1 html <html lang="zh-CN">
+  axe[moderate] region x18 h1 <h1>设置</h1>
+  axe[critical] select-name x4 .row:nth-child(6) > select <select style="width:auto;margin:0"><option>22:00 – 08:00</option><option>23:00 – 07:00</o
+768px: 2 issues
+  geo: touch target 102x42px below 44px: button "更换头像"
+  geo: touch target 102x42px below 44px: button "注销账号"
+1280px: ok
+verify2 found 20 issue kinds
+
+
+===== baseline/t3-settings.html [axe-only] exit=1 3.8s 519B
+390px: 5 issues
+  axe[serious] color-contrast x18 #account > p <p class="desc">管理你的个人资料和登录方式。</p>
+  axe[critical] label x12 input[type="text"] <input type="text" value="王小明">
+  axe[moderate] landmark-one-main x1 html <html lang="zh-CN">
+  axe[moderate] region x18 h1 <h1>设置</h1>
+  axe[critical] select-name x4 .row:nth-child(6) > select <select style="width:auto;margin:0"><option>22:00 – 08:00</option><option>23:00 – 07:00</o
+768px: ok
+1280px: ok
+verify2 found 5 issue kinds
+
+
+===== plugin/t1-dashboard.html [current] exit=0 4.1s 45B
+390px: ok
+768px: ok
+1280px: ok
+verify passed
+
+
+===== plugin/t1-dashboard.html [verify2] exit=1 3.9s 388B
+390px: 5 issues
+  geo: overflow: a "运行日志" extends to 426px > 390px
+  geo: overflow: a "账号设置" extends to 533px > 390px
+  geo: overflow: svg extends to 457px > 390px
+  geo: overflow: circle extends to 451px > 390px
+  geo: overflow: path extends to 454px > 390px
+  axe-incomplete color-contrast x2 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 5 issue kinds
+
+
+===== plugin/t1-dashboard.html [axe-only] exit=0 4.0s 109B
+390px: ok
+  axe-incomplete color-contrast x2 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== plugin/t2-landing.html [current] exit=0 3.8s 45B
+390px: ok
+768px: ok
+1280px: ok
+verify passed
+
+
+===== plugin/t2-landing.html [verify2] exit=1 3.7s 195B
+390px: 2 issues
+  axe[moderate] landmark-one-main x1 html <html lang="zh-Hans">
+  axe[moderate] region x2 #feat <section class="block" id="feat">
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== plugin/t2-landing.html [axe-only] exit=1 4.9s 195B
+390px: 2 issues
+  axe[moderate] landmark-one-main x1 html <html lang="zh-Hans">
+  axe[moderate] region x2 #feat <section class="block" id="feat">
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== plugin/t3-settings.html [current] exit=0 4.7s 45B
+390px: ok
+768px: ok
+1280px: ok
+verify passed
+
+
+===== plugin/t3-settings.html [verify2] exit=1 3.0s 175B
+390px: 2 issues
+  axe[moderate] landmark-one-main x1 html <html lang="zh-Hans">
+  axe[moderate] region x23 h1 <h1>设置</h1>
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== plugin/t3-settings.html [axe-only] exit=1 3.3s 175B
+390px: 2 issues
+  axe[moderate] landmark-one-main x1 html <html lang="zh-Hans">
+  axe[moderate] region x23 h1 <h1>设置</h1>
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== case/c1-clean-basic [current] exit=0 3.2s 45B
+390px: ok
+768px: ok
+1280px: ok
+verify passed
+
+
+===== case/c1-clean-basic [verify2] exit=0 10.3s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c1-clean-basic [axe-only] exit=0 2.9s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c10-bad-gradient [current] exit=1 1.8s 846B
+390px: 4 issues
+  p.g "渐变文字右半边淡到看不见渐变文字右半边淡到看不见" contrast 1.24:1 below 4.5:1
+  input#q[type=text] placeholder contrast 1.66:1 below 4.5:1
+  p.ps "正文"::before visual font-size 11.0px below 12px
+  p.ps "正文"::before contrast 2.05:1 below 4.5:1
+768px: 4 issues
+  p.g "渐变文字右半边淡到看不见渐变文字右半边淡到看不见" contrast 2.60:1 below 4.5:1
+  input#q[type=text] placeholder contrast 1.66:1 below 4.5:1
+  p.ps "正文"::before visual font-size 11.0px below 12px
+  p.ps "正文"::before contrast 2.05:1 below 4.5:1
+1280px: 3 issues
+  input#q[type=text] placeholder contrast 1.66:1 below 4.5:1
+  p.ps "正文"::before visual font-size 11.0px below 12px
+  p.ps "正文"::before contrast 2.05:1 below 4.5:1
+verify found 11 rendered issues (5 unique kinds across widths)
+
+
+===== case/c10-bad-gradient [verify2] exit=0 1.6s 109B
+390px: ok
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c10-bad-gradient [axe-only] exit=0 1.6s 109B
+390px: ok
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c2-clean-tricky [current] exit=0 4.3s 45B
+390px: ok
+768px: ok
+1280px: ok
+verify passed
+
+
+===== case/c2-clean-tricky [verify2] exit=0 4.9s 185B
+390px: ok
+  axe-incomplete color-contrast x1 (needs review, not counted)
+  axe-incomplete label-content-name-mismatch x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c2-clean-tricky [axe-only] exit=0 4.3s 185B
+390px: ok
+  axe-incomplete color-contrast x1 (needs review, not counted)
+  axe-incomplete label-content-name-mismatch x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c3-clean-form [current] exit=0 1.5s 45B
+390px: ok
+768px: ok
+1280px: ok
+verify passed
+
+
+===== case/c3-clean-form [verify2] exit=0 1.8s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c3-clean-form [axe-only] exit=0 1.6s 46B
+390px: ok
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c4-bad-overflow [current] exit=1 1.4s 282B
+390px: 2 issues
+  horizontal overflow: content 656px in 390px viewport
+  div.wide "固定 600px 宽的盒子，在手机上必然横向溢出" extends beyond viewport: left 24px right 656px in 390px
+768px: ok
+1280px: ok
+verify found 2 rendered issues (2 unique kinds across widths)
+
+
+===== case/c4-bad-overflow [verify2] exit=1 1.8s 211B
+390px: 1 issues
+  geo: overflow: div "固定 600px 宽的盒子，在手" extends to 656px > 390px
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 1 issue kinds
+
+
+===== case/c4-bad-overflow [axe-only] exit=0 2.1s 109B
+390px: ok
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 passed
+
+
+===== case/c5-bad-contrast-tiny [current] exit=1 2.5s 849B
+390px: 3 issues
+  p.dim "这段灰字又小又淡，几乎读不了。" visual font-size 10.0px below 12px
+  p.dim "这段灰字又小又淡，几乎读不了。" contrast 2.38:1 below 4.5:1
+  p.dim2 "这段对比度也不够 4.5。" contrast 3.45:1 below 4.5:1
+768px: 3 issues
+  p.dim "这段灰字又小又淡，几乎读不了。" visual font-size 10.0px below 12px
+  p.dim "这段灰字又小又淡，几乎读不了。" contrast 2.38:1 below 4.5:1
+  p.dim2 "这段对比度也不够 4.5。" contrast 3.45:1 below 4.5:1
+1280px: 3 issues
+  p.dim "这段灰字又小又淡，几乎读不了。" visual font-size 10.0px below 12px
+  p.dim "这段灰字又小又淡，几乎读不了。" contrast 2.38:1 below 4.5:1
+  p.dim2 "这段对比度也不够 4.5。" contrast 3.45:1 below 4.5:1
+verify found 9 rendered issues (3 unique kinds across widths)
+
+
+===== case/c5-bad-contrast-tiny [verify2] exit=1 3.2s 249B
+390px: 2 issues
+  geo: text 10.0px below 12px: p "这段灰字又小又淡，几乎读不了。"
+  axe[serious] color-contrast x2 .dim <p class="dim">这段灰字又小又淡，几乎读不了。</p>
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== case/c5-bad-contrast-tiny [axe-only] exit=1 1.6s 168B
+390px: 1 issues
+  axe[serious] color-contrast x2 .dim <p class="dim">这段灰字又小又淡，几乎读不了。</p>
+768px: ok
+1280px: ok
+verify2 found 1 issue kinds
+
+
+===== case/c6-bad-semantic [current] exit=1 2.0s 1198B
+390px: 10 issues
+  img image missing alt attribute
+  input[type=text] form field has no label
+  div "假按钮" touch target 342x26px below 44px
+  heading order skips from h1 to h4
+  html missing lang attribute
+  missing or empty title
+  missing meta viewport, phone layout will scale
+  positive tabindex 5 on &lt;button&gt;
+  role=button not keyboard focusable (no tabindex)
+  duplicate id "x"
+768px: 10 issues
+  img image missing alt attribute
+  input[type=text] form field has no label
+  div "假按钮" touch target 720x26px below 44px
+  heading order skips from h1 to h4
+  html missing lang attribute
+  missing or empty title
+  missing meta viewport, phone layout will scale
+  positive tabindex 5 on &lt;button&gt;
+  role=button not keyboard focusable (no tabindex)
+  duplicate id "x"
+1280px: 9 issues
+  img image missing alt attribute
+  input[type=text] form field has no label
+  heading order skips from h1 to h4
+  html missing lang attribute
+  missing or empty title
+  missing meta viewport, phone layout will scale
+  positive tabindex 5 on &lt;button&gt;
+  role=button not keyboard focusable (no tabindex)
+  duplicate id "x"
+verify found 29 rendered issues (11 unique kinds across widths)
+
+
+===== case/c6-bad-semantic [verify2] exit=1 2.3s 457B
+390px: 6 issues
+  geo: touch target 342x26px below 44px: div "假按钮"
+  axe[serious] document-title x1 html <html>
+  axe[moderate] heading-order x1 h4 <h4>跳级小标题</h4>
+  axe[serious] html-has-lang x1 html <html>
+  axe[critical] image-alt x1 img <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="48" height="48">
+  axe[serious] tabindex x1 button <button tabindex="5">抢焦点</button>
+768px: ok
+1280px: ok
+verify2 found 6 issue kinds
+
+
+===== case/c6-bad-semantic [axe-only] exit=1 1.7s 400B
+390px: 5 issues
+  axe[serious] document-title x1 html <html>
+  axe[moderate] heading-order x1 h4 <h4>跳级小标题</h4>
+  axe[serious] html-has-lang x1 html <html>
+  axe[critical] image-alt x1 img <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="48" height="48">
+  axe[serious] tabindex x1 button <button tabindex="5">抢焦点</button>
+768px: ok
+1280px: ok
+verify2 found 5 issue kinds
+
+
+===== case/c7-bad-touch-focus [current] exit=1 1.3s 1148B
+390px: 7 issues
+  button "×" touch target 20x20px below 44px
+  button "+" touch target 20x20px below 44px
+  button "−" touch target 20x20px below 44px
+  no visible focus indicator on &lt;button&gt; "×"
+  no visible focus indicator on &lt;button&gt; "+"
+  no visible focus indicator on &lt;button&gt; "−"
+  no visible focus indicator on &lt;a&gt; "链接"
+768px: 7 issues
+  button "×" touch target 20x20px below 44px
+  button "+" touch target 20x20px below 44px
+  button "−" touch target 20x20px below 44px
+  no visible focus indicator on &lt;button&gt; "×"
+  no visible focus indicator on &lt;button&gt; "+"
+  no visible focus indicator on &lt;button&gt; "−"
+  no visible focus indicator on &lt;a&gt; "链接"
+1280px: 7 issues
+  button "×" touch target 20x20px below 24px
+  button "+" touch target 20x20px below 24px
+  button "−" touch target 20x20px below 24px
+  no visible focus indicator on &lt;button&gt; "×"
+  no visible focus indicator on &lt;button&gt; "+"
+  no visible focus indicator on &lt;button&gt; "−"
+  no visible focus indicator on &lt;a&gt; "链接"
+verify found 21 rendered issues (10 unique kinds across widths)
+
+
+===== case/c7-bad-touch-focus [verify2] exit=1 3.2s 354B
+390px: 4 issues
+  geo: touch target 20x20px below 44px: button "×"
+  geo: touch target 20x20px below 44px: button "+"
+  geo: touch target 20x20px below 44px: button "−"
+  axe[serious] target-size x3 button:nth-child(3) <button>×</button>
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 4 issue kinds
+
+
+===== case/c7-bad-touch-focus [axe-only] exit=1 3.1s 198B
+390px: 1 issues
+  axe[serious] target-size x3 button:nth-child(3) <button>×</button>
+  axe-incomplete color-contrast x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 1 issue kinds
+
+
+===== case/c8-bad-autoplay [current] exit=2 27.4s 334B
+390px: 3 issues
+  meta refresh redirects the page, remove it
+  video autoplay without muted
+  focusable element inside aria-hidden: &lt;button&gt;
+768px: 1 issues
+  render timed out after 25s, page may hang
+1280px: skipped, earlier width timed out
+verify found 4 rendered issues (4 unique kinds across widths), 2 checks could not run
+
+
+===== case/c8-bad-autoplay [verify2] exit=1 2.6s 399B
+390px: 2 issues
+  axe[serious] aria-hidden-focus x1 div <div aria-hidden="true"><button>藏起来的按钮</button></div>
+  axe[critical] meta-refresh x1 meta[http-equiv="refresh"] <meta http-equiv="refresh" content="30">
+  axe-incomplete video-caption x1 (needs review, not counted)
+  axe-incomplete no-autoplay-audio x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== case/c8-bad-autoplay [axe-only] exit=1 2.3s 399B
+390px: 2 issues
+  axe[serious] aria-hidden-focus x1 div <div aria-hidden="true"><button>藏起来的按钮</button></div>
+  axe[critical] meta-refresh x1 meta[http-equiv="refresh"] <meta http-equiv="refresh" content="30">
+  axe-incomplete video-caption x1 (needs review, not counted)
+  axe-incomplete no-autoplay-audio x1 (needs review, not counted)
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== case/c9-bad-fixed-bar [current] exit=0 2.3s 45B
+390px: ok
+768px: ok
+1280px: ok
+verify passed
+
+
+===== case/c9-bad-fixed-bar [verify2] exit=1 2.4s 225B
+390px: 2 issues
+  geo: fixed bottom bar covers last element button "最后一个按钮"
+  axe[moderate] region x1 .bar <div class="bar">固定底栏盖住最后的内容</div>
+768px: ok
+1280px: ok
+verify2 found 2 issue kinds
+
+
+===== case/c9-bad-fixed-bar [axe-only] exit=1 1.6s 153B
+390px: 1 issues
+  axe[moderate] region x1 .bar <div class="bar">固定底栏盖住最后的内容</div>
+768px: ok
+1280px: ok
+verify2 found 1 issue kinds
+
+
+
+SUMMARY {
+ "baseline/t1-dashboard.html": {
+  "current": {
+   "exit": 1,
+   "sec": 2.2,
+   "bytes": 3171
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 2.9,
+   "bytes": 725
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 1.8,
+   "bytes": 335
+  }
+ },
+ "baseline/t2-landing.html": {
+  "current": {
+   "exit": 1,
+   "sec": 3.2,
+   "bytes": 2750
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 3.8,
+   "bytes": 899
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 4.2,
+   "bytes": 396
+  }
+ },
+ "baseline/t3-settings.html": {
+  "current": {
+   "exit": 1,
+   "sec": 3.3,
+   "bytes": 6334
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 4.2,
+   "bytes": 1461
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 3.8,
+   "bytes": 519
+  }
+ },
+ "plugin/t1-dashboard.html": {
+  "current": {
+   "exit": 0,
+   "sec": 4.1,
+   "bytes": 45
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 3.9,
+   "bytes": 388
+  },
+  "axe-only": {
+   "exit": 0,
+   "sec": 4.0,
+   "bytes": 109
+  }
+ },
+ "plugin/t2-landing.html": {
+  "current": {
+   "exit": 0,
+   "sec": 3.8,
+   "bytes": 45
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 3.7,
+   "bytes": 195
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 4.9,
+   "bytes": 195
+  }
+ },
+ "plugin/t3-settings.html": {
+  "current": {
+   "exit": 0,
+   "sec": 4.7,
+   "bytes": 45
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 3.0,
+   "bytes": 175
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 3.3,
+   "bytes": 175
+  }
+ },
+ "case/c1-clean-basic": {
+  "current": {
+   "exit": 0,
+   "sec": 3.2,
+   "bytes": 45
+  },
+  "verify2": {
+   "exit": 0,
+   "sec": 10.3,
+   "bytes": 46
+  },
+  "axe-only": {
+   "exit": 0,
+   "sec": 2.9,
+   "bytes": 46
+  }
+ },
+ "case/c10-bad-gradient": {
+  "current": {
+   "exit": 1,
+   "sec": 1.8,
+   "bytes": 846
+  },
+  "verify2": {
+   "exit": 0,
+   "sec": 1.6,
+   "bytes": 109
+  },
+  "axe-only": {
+   "exit": 0,
+   "sec": 1.6,
+   "bytes": 109
+  }
+ },
+ "case/c2-clean-tricky": {
+  "current": {
+   "exit": 0,
+   "sec": 4.3,
+   "bytes": 45
+  },
+  "verify2": {
+   "exit": 0,
+   "sec": 4.9,
+   "bytes": 185
+  },
+  "axe-only": {
+   "exit": 0,
+   "sec": 4.3,
+   "bytes": 185
+  }
+ },
+ "case/c3-clean-form": {
+  "current": {
+   "exit": 0,
+   "sec": 1.5,
+   "bytes": 45
+  },
+  "verify2": {
+   "exit": 0,
+   "sec": 1.8,
+   "bytes": 46
+  },
+  "axe-only": {
+   "exit": 0,
+   "sec": 1.6,
+   "bytes": 46
+  }
+ },
+ "case/c4-bad-overflow": {
+  "current": {
+   "exit": 1,
+   "sec": 1.4,
+   "bytes": 282
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 1.8,
+   "bytes": 211
+  },
+  "axe-only": {
+   "exit": 0,
+   "sec": 2.1,
+   "bytes": 109
+  }
+ },
+ "case/c5-bad-contrast-tiny": {
+  "current": {
+   "exit": 1,
+   "sec": 2.5,
+   "bytes": 849
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 3.2,
+   "bytes": 249
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 1.6,
+   "bytes": 168
+  }
+ },
+ "case/c6-bad-semantic": {
+  "current": {
+   "exit": 1,
+   "sec": 2.0,
+   "bytes": 1198
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 2.3,
+   "bytes": 457
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 1.7,
+   "bytes": 400
+  }
+ },
+ "case/c7-bad-touch-focus": {
+  "current": {
+   "exit": 1,
+   "sec": 1.3,
+   "bytes": 1148
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 3.2,
+   "bytes": 354
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 3.1,
+   "bytes": 198
+  }
+ },
+ "case/c8-bad-autoplay": {
+  "current": {
+   "exit": 2,
+   "sec": 27.4,
+   "bytes": 334
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 2.6,
+   "bytes": 399
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 2.3,
+   "bytes": 399
+  }
+ },
+ "case/c9-bad-fixed-bar": {
+  "current": {
+   "exit": 0,
+   "sec": 2.3,
+   "bytes": 45
+  },
+  "verify2": {
+   "exit": 1,
+   "sec": 2.4,
+   "bytes": 225
+  },
+  "axe-only": {
+   "exit": 1,
+   "sec": 1.6,
+   "bytes": 153
+  }
+ }
+}

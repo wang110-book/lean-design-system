@@ -1,0 +1,754 @@
+#!/usr/bin/env python3
+"""MCP stdio server for lean-design-system.
+
+Minimal stdlib JSON-RPC 2.0 implementation of the Model Context
+Protocol (2025-06-18): initialize, notifications/initialized,
+tools/list, tools/call, ping. The official Python SDK is not vendored
+because it pulls pydantic and a large dependency tree for what is, on
+stdio, newline-delimited JSON-RPC; see UPSTREAM.md. Every tool shells
+out to scripts/design.py with an argument list (never a shell), so all
+wrapper guardrails, token caps and verify network blocking apply
+unchanged. Stdout carries protocol messages only; logs go to stderr.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DESIGN = os.path.join(ROOT, "scripts", "design.py")
+PROTOCOL = "2025-06-18"
+SUPPORTED = {"2025-06-18", "2025-03-26", "2024-11-05"}
+MAX_OUT = 12000
+# One protocol message per line; tool arguments are capped far below
+# this, so 1MB is generous for initialize/clientInfo while keeping a
+# hostile peer from making the server buffer or echo unbounded input.
+MAX_MSG = 1024 * 1024
+MAX_DEPTH = 64
+ECHO_CAP = 200
+DOMAINS = ["style", "color", "chart", "landing", "product", "ux",
+           "typography", "icons", "gsap", "react", "web", "google-fonts"]
+STACKS = ["react", "nextjs", "vue", "svelte", "astro", "swiftui",
+          "react-native", "flutter", "nuxtjs", "nuxt-ui", "html-tailwind",
+          "shadcn", "jetpack-compose", "threejs", "angular", "laravel",
+          "javafx", "wpf", "winui", "avalonia", "uno", "uwp",
+          "pyside6-qss"]
+
+
+def _schema(props, required=()):
+    return {"type": "object", "properties": props,
+            "required": list(required), "additionalProperties": False}
+
+
+def _str(desc, **kw):
+    return {"type": "string", "description": desc, **kw}
+
+
+TOOLS = [
+    {
+        "name": "search_design",
+        "description": (
+            "Search the vendored design guidance (UX rules, styles, "
+            "palettes, typography, landing patterns, charts, icons, "
+            "animation, stack implementation detail) by keywords. "
+            "Use for a targeted concern such as spacing, contrast or "
+            "focus states; do not use to generate a whole design system "
+            "(generate_system) or for component libraries "
+            "(list_registries). Input: query in English (best) or "
+            "Chinese (auto-translated through a keyword dictionary, "
+            "translation shown in the result; unmapped Chinese warns), "
+            "exactly one of domain or "
+            "stack, optional max_results 1-5. Returns at most 5 capped "
+            "results. Errors: unknown domain/stack or empty query come "
+            "back as tool errors naming the fix; off-topic results mean "
+            "retry once narrower, then say no verified match."),
+        "inputSchema": _schema({
+            "query": _str("Keywords, English best or Chinese "
+                          "auto-translated, 2-5 terms plus one "
+                          "constraint.", maxLength=500),
+            "domain": {"type": "string", "enum": DOMAINS,
+                       "description": "Guidance domain. Mutually "
+                                      "exclusive with stack."},
+            "stack": {"type": "string", "enum": STACKS,
+                      "description": "Implementation stack. Mutually "
+                                     "exclusive with domain."},
+            "max_results": {"type": "integer", "minimum": 1,
+                            "maximum": 5, "default": 3},
+        }, ["query"]),
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "generate_system",
+        "description": (
+            "Generate a complete design system (pattern, style, palette "
+            "tokens, typography, effects, avoid list) for a product. Use "
+            "for a new project, page or system-wide visual direction; "
+            "do not use for one targeted rule (search_design). Input: "
+            "query '<product type> <industry> <keywords>' in English "
+            "(best) or Chinese (auto-translated, translation shown), "
+            "project_name, optional dials 1-10, lang such as zh-Hans, "
+            "tokens dtcg/css/designmd. WRITE OPERATION when persist is "
+            "true: writes design-system/<slug>/MASTER.md (plus page "
+            "overrides) under output_dir, which must be an existing "
+            "project root; designmd=true also writes DESIGN.md there "
+            "(tokens=designmd with persist does the same) and refuses "
+            "to overwrite an existing one unless force "
+            "(force backs it up and destroys hand edits in the named "
+            "files). Returns the system markdown, or the written paths "
+            "when persisting, plus stderr warnings about contrast "
+            "traps and pattern mismatch that must be heeded. The "
+            "generator never reports no-match, cross-check the pattern "
+            "fits the product before applying."),
+        "inputSchema": _schema({
+            "query": _str("Product description, English best or "
+                          "Chinese auto-translated.", maxLength=500),
+            "project_name": _str("Project name, stabilises the slug.",
+                                 maxLength=100),
+            "persist": {"type": "boolean", "default": False,
+                        "description": "Write files under output_dir."},
+            "output_dir": _str("Existing project root. Required when "
+                               "persist is true.", maxLength=1000),
+            "pages": {"type": "array", "maxItems": 20,
+                      "items": {"type": "string", "maxLength": 100},
+                      "description": "Page override names, persist only."},
+            "tokens": {"type": "string",
+                       "enum": ["dtcg", "css", "designmd"],
+                       "description": "Export tokens (including the "
+                                      "craft duration/easing/shadow/"
+                                      "radius scale) instead of the "
+                                      "system markdown."},
+            "designmd": {"type": "boolean", "default": False,
+                         "description": "Also write DESIGN.md at the "
+                                        "project root (persist only)."},
+            "force": {"type": "boolean", "default": False,
+                      "description": "Overwrite named persisted files, "
+                                     "destroying hand edits there."},
+            "variance": {"type": "integer", "minimum": 1, "maximum": 10},
+            "motion": {"type": "integer", "minimum": 1, "maximum": 10},
+            "density": {"type": "integer", "minimum": 1, "maximum": 10},
+            "lang": _str("Language tag such as zh-Hans for CJK fonts.",
+                         maxLength=20),
+        }, ["query"]),
+        "annotations": {"readOnlyHint": False, "destructiveHint": True,
+                        "openWorldHint": False},
+    },
+    {
+        "name": "list_registries",
+        "description": (
+            "List the six shadcn registry component/effect libraries "
+            "(namespace, licence, install command) or filter by keyword, "
+            "Chinese aliases such as 动效 work. Use before picking a "
+            "ready-made component or effect; do not use for design "
+            "rules (search_design). Returns the matching libraries with "
+            "the stack gate: direct install only in React+Tailwind+"
+            "Motion, port the effect for plain HTML. Input: optional "
+            "keyword. No match is an explicit empty result, not an "
+            "error; a non-string keyword is a protocol error."),
+        "inputSchema": _schema({
+            "keyword": _str("Optional filter keyword.", maxLength=100),
+        }),
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "get_reference",
+        "description": (
+            "Extract one reference section by keyword (layout for the "
+            "spacing scale, accessibility, forms; craft, "
+            "micro-interactions, skeleton or 质感 for the craft guide: "
+            "states, perceived performance, motion/elevation tokens, "
+            "keyboard). Use when a rule family is needed in "
+            "full; do not use for a single fact (search_design is "
+            "cheaper). Returns one capped section; a truncation marker "
+            "gives the offset to continue with. Unknown keyword is a "
+            "tool error listing what exists."),
+        "inputSchema": _schema({
+            "keyword": _str("Section keyword.", maxLength=100),
+            "offset": {"type": "integer", "minimum": 0, "default": 0},
+        }, ["keyword"]),
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "verify_page",
+        "description": (
+            "Smoke-check a generated HTML file at 390/768/1280px: "
+            "vendored axe-core WCAG rules plus geometry checks "
+            "(overflow, touch targets, tiny text, blank page, focus "
+            "indicator) plus craft smoke (silent buttons, motion over "
+            "500ms or linear with var()/calc() resolved, transition "
+            "delay over 300ms, layout-property animation, infinite "
+            "non-spinner animation, keyframes without a real "
+            "reduced-motion disabling rule; local CSS checked, "
+            "remote CSS not), network blocked while "
+            "rendering. Use before delivering a page you generated; "
+            "do not trust it on hostile pages and do not treat it as "
+            "a beauty or craft gate (spacing, hierarchy, AI-slop, "
+            "skeleton quality, empty/error states and optimistic "
+            "update are not checked). Input: "
+            "path to an existing .html file. Returns pass, or issues "
+            "with element identifiers; exit semantics 0 pass, 1 issues, "
+            "2 could not check, mirrored in the text."),
+        "inputSchema": _schema({
+            "path": _str("Path to the HTML file.", maxLength=1000),
+        }, ["path"]),
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "get_master_section",
+        "description": (
+            "List the sections of a persisted MASTER.md, or extract one "
+            "section by keyword (color, typography, pattern) without "
+            "reading the whole file. Use when a project already has a "
+            "persisted system; do not use to create one "
+            "(generate_system with persist). Input: path to MASTER.md, "
+            "optional section keyword and offset (offset requires "
+            "section). Unknown section is a "
+            "tool error listing the sections."),
+        "inputSchema": _schema({
+            "path": _str("Path to MASTER.md.", maxLength=1000),
+            "section": _str("Optional section keyword.", maxLength=100),
+            "offset": {"type": "integer", "minimum": 0, "default": 0},
+        }, ["path"]),
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "validate_skill",
+        "description": (
+            "Validate this skill itself: upstream data, licences, "
+            "registry records, SKILL.md frontmatter compliance and "
+            "reference integrity. Use after updating vendored upstream "
+            "or when a command behaves oddly; do not use to check a "
+            "user page (verify_page). Takes no input. Returns ok or "
+            "the list of problems."),
+        "inputSchema": _schema({}),
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+]
+TOOL_MAP = {t["name"]: t for t in TOOLS}
+
+
+def _homes():
+    homes = []
+    for cand in (os.path.expanduser("~"),):
+        if cand and cand != "~":
+            homes.append(os.path.realpath(cand))
+    try:
+        import pwd
+        homes.append(os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir))
+    except Exception:
+        pass
+    return tuple(dict.fromkeys(homes))
+
+
+HOMES = _homes()
+# Read boundary for verify/master: system and credential directories.
+READ_BLOCK_DIRS = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc",
+                   "/sys", "/dev", "/var/lib", "/root/.ssh") + tuple(
+    os.path.join(h, d) for h in HOMES for d in (".ssh", ".aws", ".gnupg"))
+# Write boundary for persist output_dir: never the filesystem root, a
+# system tree, the home directory itself, a credential directory, or
+# this skill's own tree (persisting into the skill would corrupt the
+# vendored tooling the next run relies on). Project subdirectories
+# under home remain allowed.
+WRITE_BLOCK_DIRS = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc",
+                    "/sys", "/dev", "/var", os.path.realpath(ROOT)) + tuple(
+    os.path.join(h, d) for h in HOMES for d in (".ssh", ".aws", ".gnupg"))
+WRITE_BLOCK_EXACT = ("/", "/home", "/Users") + HOMES
+
+
+def _under(path, dirs):
+    return any(path == d or path.startswith(d.rstrip("/") + "/")
+               for d in dirs)
+
+
+def clean(s, cap=ECHO_CAP):
+    """Sanitise untrusted text for stderr, error messages and tool
+    results: escape control/bidi characters (terminal escape and
+    line-forging injection) and truncate the echo."""
+    out = []
+    for c in str(s):
+        o = ord(c)
+        if c == "\n":
+            out.append("\\n")
+        elif c == "\r":
+            out.append("\\r")
+        elif c == "\t":
+            out.append("\\t")
+        elif o < 32 or 0x7f <= o <= 0x9f or 0x202a <= o <= 0x202e \
+                or 0x2066 <= o <= 0x2069 or o in (0x061c, 0x200e, 0x200f,
+                                                  0x2028, 0x2029, 0xfeff) \
+                or 0xd800 <= o <= 0xdfff:
+            out.append(f"\\x{o:02x}" if o <= 0xff else f"\\u{o:04x}")
+        else:
+            out.append(c)
+    text = "".join(out)
+    if len(text) > cap:
+        text = text[:cap] + f"...[truncated, {len(text)} chars]"
+    return text
+
+
+def log(msg):
+    try:
+        sys.stderr.write("mcp: " + clean(msg) + "\n")
+        sys.stderr.flush()
+    except Exception:
+        pass
+
+
+class ToolError(Exception):
+    pass
+
+
+def run_design(argv, timeout=120):
+    try:
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", DESIGN]
+                           + argv, capture_output=True, text=True,
+                           timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise ToolError(f"command timed out after {timeout}s, retry or "
+                        "check the input file")
+    # design.py already escapes its own output; strip controls again
+    # here so no child output can inject terminal sequences into a
+    # client that renders tool text raw. Newline/tab are structural.
+    strip = lambda s: re.sub(
+        r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028\u2029"
+        r"\u202a-\u202e\u2066-\u2069\ufeff]", "", s)
+    out = strip(r.stdout)
+    if r.stderr.strip():
+        out += ("\n[stderr]\n" if out else "") + strip(r.stderr)
+    out += f"\n[exit {r.returncode}]"
+    if len(out) > MAX_OUT:
+        out = out[:MAX_OUT] + "\n[output truncated]"
+    return out, r.returncode
+
+
+def check_path(path, suffixes, what):
+    if not isinstance(path, str) or not path.strip():
+        raise ToolError(f"{what} path must be a non-empty string")
+    real = os.path.realpath(path)
+    if _under(real, READ_BLOCK_DIRS):
+        raise ToolError(f"{what} path {clean(path)!r} is inside a system "
+                        "or credential directory, refusing")
+    if suffixes and not real.lower().endswith(suffixes):
+        raise ToolError(f"{what} path must end with "
+                        f"{' or '.join(suffixes)}: {clean(path)!r}")
+    if not os.path.isfile(real):
+        raise ToolError(f"{what} file not found: {clean(path)!r}, "
+                        "check the path")
+    return real
+
+
+def check_write_dir(out):
+    real = os.path.realpath(out)
+    if real in WRITE_BLOCK_EXACT or _under(real, WRITE_BLOCK_DIRS):
+        raise ToolError(f"output_dir {clean(out)!r} is a system, home, "
+                        "credential or skill directory, refusing to "
+                        "write there; pass a project subdirectory")
+    if not os.path.isdir(real):
+        raise ToolError(f"output_dir is not an existing directory: "
+                        f"{clean(out)!r}")
+    return real
+
+
+def call_tool(name, args):
+    if not isinstance(args, dict):
+        raise ToolError("arguments must be an object")
+    if name == "search_design":
+        argv = ["search", args["query"]]
+        if bool(args.get("domain")) == bool(args.get("stack")):
+            raise ToolError("pass exactly one of domain or stack")
+        if args.get("domain"):
+            argv += ["--domain", args["domain"]]
+        else:
+            argv += ["--stack", args["stack"]]
+        if args.get("max_results"):
+            argv += ["-n", str(args["max_results"])]
+        return run_design(argv)
+    if name == "generate_system":
+        if not args.get("persist"):
+            stray = [k for k in ("output_dir", "pages", "force")
+                     if args.get(k)]
+            if stray:
+                raise ToolError(
+                    f"{stray} only apply with persist=true, refusing "
+                    "to silently ignore them; set persist=true or "
+                    "drop them")
+        if args.get("designmd") and args.get("tokens") not in (
+                None, "designmd"):
+            raise ToolError("designmd=true conflicts with "
+                            f"tokens={args['tokens']!r}, pick one")
+        argv = ["system", args["query"]]
+        if args.get("project_name"):
+            argv += ["-p", args["project_name"]]
+        if args.get("persist"):
+            out = args.get("output_dir")
+            if not out:
+                raise ToolError("persist=true requires output_dir, an "
+                                "existing project root")
+            real = check_write_dir(out)
+            argv += ["--persist", "--output-dir", real]
+            for page in args.get("pages") or []:
+                argv += ["--page", page]
+            if args.get("force"):
+                argv.append("--force")
+            if args.get("designmd"):
+                argv.append("--designmd")
+        elif args.get("designmd") and not args.get("tokens"):
+            argv += ["--tokens", "designmd"]
+        if args.get("tokens"):
+            argv += ["--tokens", args["tokens"]]
+        for dial in ("variance", "motion", "density"):
+            if args.get(dial) is not None:
+                argv += [f"--{dial}", str(args[dial])]
+        if args.get("lang"):
+            argv += ["--lang", args["lang"]]
+        return run_design(argv, timeout=300)
+    if name == "list_registries":
+        argv = ["registries"]
+        if args.get("keyword"):
+            argv.append(args["keyword"])
+        return run_design(argv)
+    if name == "get_reference":
+        argv = ["reference", args["keyword"]]
+        if args.get("offset"):
+            argv.append(str(args["offset"]))
+        return run_design(argv)
+    if name == "verify_page":
+        path = check_path(args["path"], (".html", ".htm"), "verify")
+        return run_design(["verify", path], timeout=300)
+    if name == "get_master_section":
+        path = check_path(args["path"], (".md",), "master")
+        if args.get("offset") and not args.get("section"):
+            raise ToolError("offset requires a section to continue "
+                            "in, refusing to silently ignore it; "
+                            "pass section or drop offset")
+        argv = ["master", path]
+        if args.get("section"):
+            argv.append(args["section"])
+            if args.get("offset"):
+                argv.append(str(args["offset"]))
+        return run_design(argv)
+    if name == "validate_skill":
+        return run_design(["validate"], timeout=300)
+    raise KeyError(name)
+
+
+def validate_args(tool, args):
+    """Strict schema check: unknown fields, wrong types, enum and range
+    violations are protocol errors (-32602), not silent defaults."""
+    schema = tool["inputSchema"]
+    props = schema["properties"]
+    if not isinstance(args, dict):
+        return "arguments must be an object"
+    for key in args:
+        if key not in props:
+            return (f"unknown argument {clean(key)!r} for "
+                    f"{tool['name']}, allowed: {sorted(props)}")
+    for key in schema["required"]:
+        if key not in args or args[key] is None or args[key] == "":
+            return f"missing required argument {key!r} for {tool['name']}"
+    for key, val in args.items():
+        spec = props[key]
+        t = spec.get("type")
+        if t == "string" and not isinstance(val, str):
+            return f"argument {key!r} must be a string"
+        if t == "boolean" and not isinstance(val, bool):
+            return f"argument {key!r} must be a boolean"
+        if t == "integer" and (not isinstance(val, int)
+                               or isinstance(val, bool)):
+            return f"argument {key!r} must be an integer"
+        if t == "array" and not isinstance(val, list):
+            return f"argument {key!r} must be an array"
+        if t == "string" and not val.strip():
+            # An empty optional string (keyword="", section="",
+            # project_name="", lang="") must not silently fall
+            # back to the default behaviour.
+            return (f"argument {key!r} must not be empty, "
+                    "omit it instead")
+        if "enum" in spec and val not in spec["enum"]:
+            return (f"argument {key!r} must be one of {spec['enum']}, "
+                    f"got {clean(val)!r}")
+        if t == "string" and "maxLength" in spec \
+                and len(val) > spec["maxLength"]:
+            return f"argument {key!r} exceeds {spec['maxLength']} chars"
+        if t == "string" and key not in ("path", "output_dir"):
+            # Values reach design.py as argv; a flag-shaped or
+            # control-bearing value is never a legitimate query,
+            # keyword, name or language tag here.
+            if val.lstrip().startswith("-"):
+                return (f"argument {key!r} must not start with a dash, "
+                        f"got {clean(val)!r}")
+            if any(ord(c) < 32 or 0x7f <= ord(c) <= 0x9f for c in val):
+                return f"argument {key!r} contains control characters"
+        if t == "integer":
+            if "minimum" in spec and val < spec["minimum"]:
+                return f"argument {key!r} below minimum {spec['minimum']}"
+            if "maximum" in spec and val > spec["maximum"]:
+                return f"argument {key!r} above maximum {spec['maximum']}"
+        if t == "array":
+            if "maxItems" in spec and len(val) > spec["maxItems"]:
+                return f"argument {key!r} exceeds {spec['maxItems']} items"
+            if not all(isinstance(x, str) for x in val):
+                return f"argument {key!r} items must be strings"
+            if any(not x.strip() for x in val):
+                return (f"argument {key!r} items must not be "
+                        "empty, omit them instead")
+            item_max = spec.get("items", {}).get("maxLength")
+            if item_max and any(len(x) > item_max for x in val):
+                return f"argument {key!r} item exceeds {item_max} chars"
+            for x in val:
+                if x.lstrip().startswith("-") or any(
+                        ord(c) < 32 or 0x7f <= ord(c) <= 0x9f for c in x):
+                    return (f"argument {key!r} items must not start "
+                            "with a dash or contain control characters")
+    return None
+
+
+def send(obj):
+    # allow_nan=False: NaN/Infinity can never reach the wire as
+    # invalid JSON. Write bytes so a surrogate can never crash the
+    # text encoder either (ids are validated before this point).
+    data = json.dumps(obj, ensure_ascii=False, allow_nan=False)
+    sys.stdout.buffer.write(data.encode("utf-8", "replace") + b"\n")
+    sys.stdout.buffer.flush()
+
+
+def reply(mid, result):
+    send({"jsonrpc": "2.0", "id": mid, "result": result})
+
+
+def error(mid, code, message):
+    send({"jsonrpc": "2.0", "id": mid,
+          "error": {"code": code, "message": clean(message, 1000)}})
+
+
+def _valid_id(mid):
+    if isinstance(mid, bool):
+        return False
+    if isinstance(mid, int):
+        return abs(mid) <= 2 ** 63 - 1
+    if isinstance(mid, str):
+        return 0 < len(mid) <= ECHO_CAP and not any(
+            0xd800 <= ord(c) <= 0xdfff for c in mid)
+    return False
+
+
+def _has_surrogate(obj, depth=0):
+    if depth > MAX_DEPTH:
+        return True
+    if isinstance(obj, str):
+        return any(0xd800 <= ord(c) <= 0xdfff for c in obj)
+    if isinstance(obj, dict):
+        return any(_has_surrogate(k, depth + 1)
+                   or _has_surrogate(v, depth + 1)
+                   for k, v in obj.items())
+    if isinstance(obj, list):
+        return any(_has_surrogate(v, depth + 1) for v in obj)
+    return False
+
+
+def _too_deep(text):
+    """Bracket depth outside strings; rejects pathological nesting
+    before the JSON parser recurses on it."""
+    depth = 0
+    in_str = False
+    esc = False
+    for c in text:
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c in "[{":
+            depth += 1
+            if depth > MAX_DEPTH:
+                return True
+        elif c in "]}":
+            depth -= 1
+    return False
+
+
+class _DuplicateKey(ValueError):
+    pass
+
+
+def _no_duplicates(pairs):
+    obj = {}
+    for k, v in pairs:
+        if k in obj:
+            raise _DuplicateKey(k)
+        obj[k] = v
+    return obj
+
+
+def _reject_constant(name):
+    # NaN / Infinity / -Infinity are not JSON.
+    raise ValueError(f"invalid constant {name}")
+
+
+def _read_messages():
+    """Yield (text, problem) per line from raw stdin. Strict UTF-8,
+    a hard per-message size cap (the rest of an oversized line is
+    consumed and discarded), never a traceback."""
+    buf = sys.stdin.buffer
+    while True:
+        line = buf.readline(MAX_MSG + 2)
+        if not line:
+            return
+        # The cap is on the message bytes, newline excluded (a
+        # trailing \r\n counts as the newline, not the message).
+        # MAX_MSG + 1 message bytes must be refused with or
+        # without the newline, and the rest of an oversized line
+        # is consumed so the next message still parses.
+        content = line[:-1] if line.endswith(b"\n") else line
+        if line.endswith(b"\n") and content.endswith(b"\r"):
+            content = content[:-1]
+        if len(content) > MAX_MSG:
+            while not line.endswith(b"\n"):
+                line = buf.readline(MAX_MSG + 2)
+                if not line:
+                    break
+            yield None, f"message exceeds {MAX_MSG} bytes"
+            continue
+        if not line.strip():
+            continue
+        try:
+            yield line.decode("utf-8"), None
+        except UnicodeDecodeError:
+            yield None, "message is not valid UTF-8"
+
+
+def main():
+    initialized = False
+    for text, problem in _read_messages():
+        if problem is not None:
+            log(problem)
+            error(None, -32700, f"parse error: {problem}")
+            continue
+        if _too_deep(text):
+            error(None, -32600, "invalid request: nesting too deep")
+            continue
+        try:
+            msg = json.loads(text, object_pairs_hook=_no_duplicates,
+                             parse_constant=_reject_constant)
+        except _DuplicateKey:
+            error(None, -32600, "invalid request: duplicate object key")
+            continue
+        except (ValueError, RecursionError):
+            error(None, -32700, "parse error: not valid JSON")
+            continue
+        if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0":
+            error(None, -32600,
+                  "invalid request: expected JSON-RPC 2.0 object")
+            continue
+        method = msg.get("method")
+        log(method if isinstance(method, str) else "<invalid method>")
+        if "id" not in msg:  # notification, never answered
+            continue
+        mid = msg["id"]
+        if not _valid_id(mid):
+            error(None, -32600, "invalid request: id must be a "
+                                "non-empty string or an integer")
+            continue
+        if _has_surrogate(msg):
+            error(mid, -32600, "invalid request: lone surrogate in "
+                               "message")
+            continue
+        if not isinstance(method, str) or not method:
+            error(mid, -32600, "invalid request: method must be a "
+                               "non-empty string")
+            continue
+        params = msg.get("params")
+        if params is None:
+            params = {}
+        if not isinstance(params, dict):
+            error(mid, -32602, "invalid params: expected an object")
+            continue
+        if method == "initialize":
+            if initialized:
+                error(mid, -32600, "invalid request: already "
+                                   "initialized, initialize once")
+                continue
+            wanted = params.get("protocolVersion")
+            if not isinstance(wanted, str) or not wanted:
+                error(mid, -32602, "invalid params: protocolVersion "
+                                   "must be a string")
+                continue
+            for key in ("capabilities", "clientInfo"):
+                if key in params and not isinstance(params[key], dict):
+                    error(mid, -32602, f"invalid params: {key} must "
+                                       "be an object")
+                    break
+            else:
+                initialized = True
+                reply(mid, {
+                    "protocolVersion": wanted if wanted in SUPPORTED
+                    else PROTOCOL,
+                    "capabilities": {"tools": {"listChanged": False}},
+                    "serverInfo": {"name": "lean-design-system",
+                                   "version": "1.0.0"},
+                    "instructions": "Design-system guidance with token "
+                                    "caps. One generate_system plus at "
+                                    "most two search_design plus "
+                                    "verify_page is the default path.",
+                })
+            continue
+        if method == "ping":
+            reply(mid, {})
+            continue
+        if not initialized:
+            error(mid, -32600, "invalid request: not initialized, "
+                               "send initialize first")
+            continue
+        if method == "tools/list":
+            reply(mid, {"tools": TOOLS})
+        elif method == "tools/call":
+            name = params.get("name")
+            if not isinstance(name, str) or not name:
+                error(mid, -32602, "invalid params: tool name must be "
+                                   "a non-empty string")
+                continue
+            tool = TOOL_MAP.get(name)
+            if tool is None:
+                error(mid, -32602, f"unknown tool {clean(name)!r}, "
+                                   f"available: {sorted(TOOL_MAP)}")
+                continue
+            args = params.get("arguments", {})
+            if not isinstance(args, dict):
+                error(mid, -32602, "invalid params: arguments must "
+                                   "be an object")
+                continue
+            problem = validate_args(tool, args)
+            if problem:
+                error(mid, -32602, problem)
+                continue
+            try:
+                text_out, code = call_tool(name, args)
+                is_error = code not in (0, 1) or (
+                    name != "verify_page" and code != 0)
+                # verify exit 1 means issues found, a normal result
+                result = {"content": [{"type": "text",
+                                       "text": text_out}],
+                          "isError": bool(is_error)}
+                reply(mid, result)
+            except ToolError as e:
+                reply(mid, {"content": [{"type": "text",
+                                          "text": "error: "
+                                          + clean(e, 1000)}],
+                            "isError": True})
+            except Exception as e:  # never crash the transport
+                reply(mid, {"content": [{"type": "text",
+                                          "text": "error: "
+                                          + clean(f"{type(e).__name__}: "
+                                                  f"{e}", 1000)}],
+                            "isError": True})
+        else:
+            error(mid, -32601, f"method not found: {clean(method)}")
+
+
+if __name__ == "__main__":
+    main()

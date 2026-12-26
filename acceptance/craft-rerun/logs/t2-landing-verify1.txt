@@ -1,0 +1,8 @@
+390px: 4 issues
+  touch target 86x36px below 44px: a "织织云"
+  touch target 36x44px below 44px: a "功能"
+  touch target 36x44px below 44px: a "价格"
+  axe[serious] label-content-name-mismatch x1 #likeBtn <button class="like" id="likeBtn" type="button" aria-pressed="false" aria-label="为这个项目点赞">
+768px: ok
+1280px: ok
+verify found 4 rendered issues (4 unique kinds across widths)

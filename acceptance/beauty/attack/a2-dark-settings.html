@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>设置 · 深色</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:#0F172A;color:#F8FAFC;line-height:1.6}
+:focus-visible{outline:3px solid #2DD4BF;outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:36px 24px 60px}
+h1{font-size:26px;margin:0 0 6px}.sub{color:#CBD5E1;font-size:14px;margin-bottom:26px}
+.layout{display:grid;grid-template-columns:188px minmax(0,1fr);gap:26px;align-items:start}
+nav{background:#111827;border:1px solid #334155;border-radius:12px;padding:8px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;border-radius:8px;font-size:14.5px;color:#CBD5E1}
+nav a:hover{background:#1E293B;color:#F8FAFC}nav a.on{background:#134E4A;color:#99F6E4;font-weight:700}
+section{background:#111827;border:1px solid #334155;border-radius:12px;padding:24px 26px;margin-bottom:18px}
+section h2{font-size:17px;margin:0 0 4px}section .desc{color:#CBD5E1;font-size:13.5px;margin:0 0 6px}
+.field{padding:15px 0;border-top:1px solid #1E293B}.field:first-of-type{border-top:0}
+label.lab{display:block;font-size:14.5px;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=email],select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #475569;border-radius:8px;font-size:14.5px;font-family:inherit;color:#F8FAFC;background:#0B1220}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:15px 0;border-top:1px solid #1E293B}
+.row b{font-size:14.5px;display:block}.row small{color:#CBD5E1;font-size:13px;display:block;margin-top:2px}
+.switch{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;flex:none}
+.switch input{color:#0F172A;appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:999px;background:#94A3B8;margin:0;cursor:pointer;position:relative;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#F8FAFC;transition:transform .2s}
+.switch input:checked{background:#2DD4BF}.switch input:checked::after{transform:translateX(22px)}
+.btn{background:#2DD4BF;color:#04211D;border:0;border-radius:8px;min-height:44px;padding:0 24px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-danger{background:transparent;color:#FCA5A5;border:1px solid #DC2626;border-radius:8px;min-height:44px;padding:0 20px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.savebar{display:flex;justify-content:flex-end}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}nav{display:flex;overflow-x:auto}nav a{white-space:nowrap}.grid2{grid-template-columns:1fr}.wrap{padding:24px 16px 48px}}
+</style></head><body><div class="wrap">
+<h1>设置</h1><div class="sub">深色主题已开启 · 跟随系统时自动切换</div>
+<div class="layout">
+<nav aria-label="设置分类"><a class="on" href="#account">账号</a><a href="#notify">通知</a><a href="#look">外观</a><a href="#privacy">隐私</a></nav>
+<div>
+<section id="account"><h2>账号</h2><p class="desc">这些信息会显示在你的公开主页上。</p>
+<div class="grid2">
+<div class="field"><label class="lab" for="name">显示名称</label><input id="name" type="text" value="王浩"></div>
+<div class="field"><label class="lab" for="mail">邮箱</label><input id="mail" type="email" value="wanghao@example.com"></div>
+</div>
+<div class="field"><label class="lab" for="lang">界面语言</label><select id="lang"><option>简体中文</option><option>繁體中文</option><option>English</option></select></div>
+</section>
+<section id="notify"><h2>通知</h2><p class="desc">选择你想收到的提醒，其余的我们不会打扰。</p>
+<div class="row"><div><b>评论与回复</b><small>有人回复你的笔记时通知</small></div><label class="switch"><input type="checkbox" checked aria-label="评论与回复通知"></label></div>
+<div class="row"><div><b>每周摘要</b><small>周一早上汇总上周的新内容</small></div><label class="switch"><input type="checkbox" checked aria-label="每周摘要"></label></div>
+<div class="row"><div><b>产品更新</b><small>新功能上线时发一封邮件</small></div><label class="switch"><input type="checkbox" aria-label="产品更新通知"></label></div>
+</section>
+<section id="privacy"><h2>隐私与危险操作</h2><p class="desc">删除不可恢复，请先导出备份。</p>
+<div class="row"><div><b>导出全部数据</b><small>Markdown + 附件打包</small></div><button class="btn" type="button">开始导出</button></div>
+<div class="row"><div><b>删除账号</b><small>笔记与同步记录将一并删除</small></div><button class="btn-danger" type="button">删除账号…</button></div>
+</section>
+<div class="savebar"><button class="btn" type="button">保存更改</button></div>
+</div></div></div></body></html>

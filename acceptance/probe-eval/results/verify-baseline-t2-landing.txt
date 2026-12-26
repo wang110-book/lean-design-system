@@ -1,0 +1,58 @@
+390px: 18 issues
+  span "笔记" contrast 2.15:1 below 3:1
+  a "功能" touch target 30x17px below 44px
+  a "价格" touch target 30x17px below 44px
+  a "下载" touch target 30x17px below 44px
+  div.note "支持 iOS / Android / Windo" contrast 2.50:1 below 4.5:1
+  span.badge "最受欢迎" contrast 2.15:1 below 4.5:1
+  span "/ 月" contrast 3.54:1 below 4.5:1
+  span "/ 人 / 月" contrast 3.54:1 below 4.5:1
+  a "下载" touch target 56x22px below 44px
+  a "价格" touch target 56x22px below 44px
+  a "更新日志" touch target 56x22px below 44px
+  a "帮助中心" touch target 56x22px below 44px
+  a "联系我们" touch target 56x22px below 44px
+  a "服务状态" touch target 56x22px below 44px
+  a "关于我们" touch target 56x22px below 44px
+  a "隐私政策" touch target 56x22px below 44px
+  a "用户协议" touch target 56x22px below 44px
+  heading order skips from h1 to h3
+768px: 18 issues
+  span "笔记" contrast 2.15:1 below 3:1
+  a "功能" touch target 30x17px below 44px
+  a "价格" touch target 30x17px below 44px
+  a "下载" touch target 30x17px below 44px
+  div.note "支持 iOS / Android / Windo" contrast 2.50:1 below 4.5:1
+  span.badge "最受欢迎" contrast 2.15:1 below 4.5:1
+  span "/ 月" contrast 3.54:1 below 4.5:1
+  span "/ 人 / 月" contrast 3.54:1 below 4.5:1
+  a "下载" touch target 56x22px below 44px
+  a "价格" touch target 56x22px below 44px
+  a "更新日志" touch target 56x22px below 44px
+  a "帮助中心" touch target 56x22px below 44px
+  a "联系我们" touch target 56x22px below 44px
+  a "服务状态" touch target 56x22px below 44px
+  a "关于我们" touch target 56x22px below 44px
+  a "隐私政策" touch target 56x22px below 44px
+  a "用户协议" touch target 56x22px below 44px
+  heading order skips from h1 to h3
+1280px: 18 issues
+  span "笔记" contrast 2.15:1 below 3:1
+  a "功能" touch target 30x17px below 24px
+  a "价格" touch target 30x17px below 24px
+  a "下载" touch target 30x17px below 24px
+  div.note "支持 iOS / Android / Windo" contrast 2.50:1 below 4.5:1
+  span.badge "最受欢迎" contrast 2.15:1 below 4.5:1
+  span "/ 月" contrast 3.54:1 below 4.5:1
+  span "/ 人 / 月" contrast 3.54:1 below 4.5:1
+  a "下载" touch target 56x22px below 24px
+  a "价格" touch target 56x22px below 24px
+  a "更新日志" touch target 56x22px below 24px
+  a "帮助中心" touch target 56x22px below 24px
+  a "联系我们" touch target 56x22px below 24px
+  a "服务状态" touch target 56x22px below 24px
+  a "关于我们" touch target 56x22px below 24px
+  a "隐私政策" touch target 56x22px below 24px
+  a "用户协议" touch target 56x22px below 24px
+  heading order skips from h1 to h3
+verify found 54 rendered issues (30 unique kinds across widths)

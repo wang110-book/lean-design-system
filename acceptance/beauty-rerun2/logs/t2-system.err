@@ -1,0 +1,2 @@
+warning: white text on Accent/CTA #EC4899 contrast 3.5:1 is below 4.5:1, use On Accent/CTA #000000 on it or darken Accent/CTA.
+warning: Border #E4ECFC on Background #FFFFFF contrast 1.19:1 is barely visible, darken it for input and card edges.

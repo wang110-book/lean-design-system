@@ -1,0 +1,22 @@
+## UI Pro Max Search Results
+**Domain:** landing | **Query:** hero social proof call to action
+**Source:** landing.csv | **Found:** 2 results
+
+### Result 1
+- **Pattern ID:** hero-features-cta
+- **Pattern Name:** Hero + Features + CTA
+- **Keywords:** hero, hero-centric, hero-centric design, features, feature-rich, feature-rich showcase, cta, call-to-action
+- **Section Order:** Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer
+- **Primary CTA Placement:** Hero (sticky) + Bottom
+- **Color Strategy:** Hero: Brand primary or vibrant. Features: Card bg #FAFAFA. CTA: Contrasting accent color
+- **Conversion Optimization:** Deep CTA placement. For CTA label text, verify at least 4.5:1 against the button fill; use 7:1 only when the product explicitly targets AAA normal-text contrast. Keep focus and component boundaries independently visible. Disable hero parallax under reduced motion and render its static final state.
+
+### Result 2
+- **Pattern ID:** hero-testimonials-cta
+- **Pattern Name:** Hero + Testimonials + CTA
+- **Aliases:** Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature...
+- **Keywords:** hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state
+- **Section Order:** Hero > Problem statement > Solution overview > Testimonials carousel > CTA
+- **Primary CTA Placement:** Hero (sticky) + Post-testimonials
+- **Color Strategy:** Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant
+- **Conversion Optimization:** Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every ...
