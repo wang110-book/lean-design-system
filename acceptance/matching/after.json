@@ -1,0 +1,382 @@
+[
+  {
+    "query": "saas dashboard analytics",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Analytics Dashboard",
+    "sections": "Filters > KPI summary > Trends and breakdowns > Data table > Drill-down",
+    "style": "Data-Dense Dashboard",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "给财务部门做一个浅色数据仪表盘",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Analytics Dashboard",
+    "sections": "Filters > KPI summary > Trends and breakdowns > Data table > Drill-down",
+    "style": "Data-Dense Dashboard",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "暗色的后台库存管理系统，不要玻璃拟态",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "Back Office / Records",
+    "sections": "Navigation > Search and filters > Records table > Details and edit form",
+    "style": "Flat Design",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "ERP back office inventory management flat design",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "Back Office / Records",
+    "sections": "Navigation > Search and filters > Records table > Details and edit form",
+    "style": "Flat Design",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "account preferences and security settings",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Settings / Preferences",
+    "sections": "Settings navigation > Grouped fields > Validation > Save and cancel",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "个人设置页，偏好和通知，极简风格",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Settings / Preferences",
+    "sections": "Settings navigation > Grouped fields > Validation > Save and cancel",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "Rhino CAD 插件参数面板，深色模式",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Plugin Panel / Property Inspector",
+    "sections": "Selection context > Grouped parameters > Preview > Apply and reset",
+    "style": "Fluent 2",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "WPF desktop property inspector light theme",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Plugin Panel / Property Inspector",
+    "sections": "Selection context > Grouped parameters > Preview > Apply and reset",
+    "style": "Fluent 2",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "industrial machine monitoring HMI",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Live Monitoring",
+    "sections": "Live status > Telemetry > Alarms by severity > Event history",
+    "style": "Data-Dense Dashboard",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "CAD drawing editor with canvas and layers",
+    "expected": "editor",
+    "code": 0,
+    "pattern": "Editor Workspace",
+    "sections": "Tool strip > Canvas > Layers > Property inspector > Status bar",
+    "style": "Adobe Spectrum",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "企业登录页，不要暗色",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Authentication",
+    "sections": "Identity > Credentials > Validation > Submit > Account recovery",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "minimalist signup form",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Authentication",
+    "sections": "Identity > Credentials > Validation > Submit > Account recovery",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "Landing page for a SaaS dashboard",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Glassmorphism",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "为 CAD 软件做产品官网，浅色，扁平风",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Flat Design",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "不要营销落地页，只需要深色数据看板",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Analytics Dashboard",
+    "sections": "Filters > KPI summary > Trends and breakdowns > Data table > Drill-down",
+    "style": "Data-Dense Dashboard",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "light analytics dashboard without glassmorphism",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Analytics Dashboard",
+    "sections": "Filters > KPI summary > Trends and breakdowns > Data table > Drill-down",
+    "style": "Data-Dense Dashboard",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "dark mode dashboard, no animations",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Analytics Dashboard",
+    "sections": "Filters > KPI summary > Trends and breakdowns > Data table > Drill-down",
+    "style": "Data-Dense Dashboard",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "retro cyberpunk game landing page",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Cyberpunk UI",
+    "background": "#0F0F23",
+    "failures": []
+  },
+  {
+    "query": "极简风格的个人作品集网站",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Minimalism & Swiss Style",
+    "background": "#FAFAFA",
+    "failures": []
+  },
+  {
+    "query": "qzhwupkkbzqp",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "zvxxqp thing dark modern",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "咕叽噜嘎噗",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "给我做得漂亮一点",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "light mode dark mode inventory dashboard",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "dark mode billing settings page",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Settings / Preferences",
+    "sections": "Settings navigation > Grouped fields > Validation > Save and cancel",
+    "style": "Minimalism & Swiss Style",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "数据大屏，实时监控，深色但不要霓虹",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Live Monitoring",
+    "sections": "Live status > Telemetry > Alarms by severity > Event history",
+    "style": "Data-Dense Dashboard",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "工厂生产线设备控制台，不要官网",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Live Monitoring",
+    "sections": "Live status > Telemetry > Alarms by severity > Event history",
+    "style": "Data-Dense Dashboard",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "移动端注册界面，使用浅色模式",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Authentication",
+    "sections": "Identity > Credentials > Validation > Submit > Account recovery",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "desktop image editor workspace",
+    "expected": "editor",
+    "code": 0,
+    "pattern": "Editor Workspace",
+    "sections": "Tool strip > Canvas > Layers > Property inspector > Status bar",
+    "style": "Adobe Spectrum",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "Rhino plugin marketing website",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Glassmorphism",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "深色科技风的 SaaS 落地页，不做后台",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Glassmorphism",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "Windows desktop sidebar plugin UI, no dark mode",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Plugin Panel / Property Inspector",
+    "sections": "Selection context > Grouped parameters > Preview > Apply and reset",
+    "style": "Fluent 2",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "minimalist warehouse admin dashboard",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Analytics Dashboard",
+    "sections": "Filters > KPI summary > Trends and breakdowns > Data table > Drill-down",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "customer management CRM back office",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "Back Office / Records",
+    "sections": "Navigation > Search and filters > Records table > Details and edit form",
+    "style": "Flat Design",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "login screen dark background, avoid gradients",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Authentication",
+    "sections": "Identity > Credentials > Validation > Submit > Account recovery",
+    "style": "Minimalism & Swiss Style",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "not a landing page, design an analytics dashboard",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Analytics Dashboard",
+    "sections": "Filters > KPI summary > Trends and breakdowns > Data table > Drill-down",
+    "style": "Data-Dense Dashboard",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "xxyyzzq minimal dark",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "医疗管理后台，简洁，避免暗黑风",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "Back Office / Records",
+    "sections": "Navigation > Search and filters > Records table > Details and edit form",
+    "style": "Minimalism & Swiss Style",
+    "background": "#ECFEFF",
+    "failures": []
+  }
+]

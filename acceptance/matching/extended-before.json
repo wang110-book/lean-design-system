@@ -1,0 +1,196 @@
+[
+  {
+    "query": "B2B client portal password reset screen with a flat style",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Trust & Authority + Conversion",
+    "sections": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "style": "Minimalism & Swiss Style",
+    "background": "#0F172A",
+    "failures": [
+      "layout",
+      "style"
+    ]
+  },
+  {
+    "query": "牙科诊所预约小程序，白底",
+    "expected": "booking",
+    "code": 0,
+    "pattern": "Hero + Testimonials + CTA",
+    "sections": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "style": "Neumorphism",
+    "background": "#ECFEFF",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "设备告警监测大屏，禁用动效",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "Rhino 建模工具的官方网站，不能是深色",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "FAQ/Documentation Landing",
+    "sections": "Hero with search bar > Popular categories > FAQ accordion > Contact/support CTA",
+    "style": "Dark Mode (OLED)",
+    "background": "#0F172A",
+    "failures": [
+      "mode"
+    ]
+  },
+  {
+    "query": "不想要暗色模式，做一个浅色的设置中心",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "dark theme documentation for a developer tool",
+    "expected": "docs",
+    "code": 0,
+    "pattern": "FAQ/Documentation Landing",
+    "sections": "Hero with search bar > Popular categories > FAQ accordion > Contact/support CTA",
+    "style": "Dark Mode (OLED)",
+    "background": "#0F172A",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "Chat and messaging mobile app in Fluent UI",
+    "expected": "chat",
+    "code": 0,
+    "pattern": "Product Demo + Features",
+    "sections": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "style": "Minimalism & Swiss Style",
+    "background": "#FFFFFF",
+    "failures": [
+      "layout",
+      "style"
+    ]
+  },
+  {
+    "query": "Microsoft Fluent 2 plugin for editing model parameters",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout",
+      "style"
+    ]
+  },
+  {
+    "query": "Online shop checkout page without motion",
+    "expected": "checkout",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDF4",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "night shift control room, dark theme, no animations",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#0F172A",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "摄影工作室宣传页，极简",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Hero + Testimonials + CTA",
+    "sections": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "style": "Vibrant & Block-based",
+    "background": "#FFFFFF",
+    "failures": [
+      "style"
+    ]
+  },
+  {
+    "query": "qpxzzhg !?",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "浅色模式的赛博朋克风登录页",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "WPF 设备属性面板，白底，不要渐变或动效",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "internal tool for supplier records with no dark theme",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "sections": "Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0F9FF",
+    "failures": []
+  },
+  {
+    "query": "desktop drawing canvas dark mode flat design",
+    "expected": "editor",
+    "code": 0,
+    "pattern": "Product Demo + Features",
+    "sections": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "style": "Minimalism & Swiss Style",
+    "background": "#1C1917",
+    "failures": [
+      "layout",
+      "style"
+    ]
+  }
+]

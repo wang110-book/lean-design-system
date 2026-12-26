@@ -1,7 +1,8 @@
 # Upstream sources
 
 Design rules come from vendored community open source projects, keeping
-their licences and attribution. Local additions are the wrapper
+their licences and attribution. Local additions include the workflow and constraint adapter
+(`scripts/recommend.py`), the wrapper
 (scripts/design.py including the verify geometry smoke, parameter
 whitelist, token caps and persist safeguards), the MCP server
 (scripts/mcp_server.py), SKILL.md, skill.yaml,

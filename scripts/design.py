@@ -150,6 +150,8 @@ def lang_key(lang, query="", project=""):
         return _chinese_script(preview_lang) or ""
     except Exception:
         return (lang or "").lower()
+    finally:
+        sys.path.pop(0)
 
 # U+2028/U+2029 are line boundaries to splitlines() and many readers,
 # so a path or echoed query containing one forges a following output
@@ -858,8 +860,9 @@ def _all_system_warnings(out, query):
                  "hardcode light colours (card/input/modal), derive them "
                  "from palette tokens and check border visibility.")
 
-def run_capture(script, args):
-    path = os.path.join(UPSTREAM, script)
+def run_capture(script, args, *, payload=None):
+    directory = os.path.dirname(__file__) if payload is not None else UPSTREAM
+    path = os.path.join(directory, script)
     if not os.path.isfile(path):
         fail(f"upstream script missing: {path}, run validate")
     try:
@@ -870,7 +873,8 @@ def run_capture(script, args):
         # No -I here: upstream scripts import siblings (core) via their
         # script dir, which isolated mode drops from sys.path. The
         # PYTHON* hazards are already popped from os.environ above.
-        return subprocess.run([sys.executable, "-X", "utf8", path] + args,
+        return subprocess.run([sys.executable] + (["-I"] if payload is not None else [])
+                              + ["-X", "utf8", path] + args, input=payload,
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=30, env=env,
                               preexec_fn=None if os.name == "nt" else _pdeath_preexec)
@@ -974,11 +978,15 @@ CRAFT_NOTE = ("Craft tokens (one scale, style Key Effects/Avoid win): "
               "motion: search --domain gsap (motion.csv, no motion "
               "domain); workflow: reference craft.")
 
-def _craft_css_block():
+def _durations(still):
+    return {k: "0ms" for k in CRAFT_DURATIONS} if still else CRAFT_DURATIONS
+
+
+def _craft_css_block(still=False):
     lines = ["/* craft scale: motion/elevation/radius, see "
              "references/craft-guide.md; expressive motion via "
              "search --domain gsap */", ":root {"]
-    for k, v in CRAFT_DURATIONS.items():
+    for k, v in _durations(still).items():
         lines.append(f"  --duration-{k}: {v};")
     for k, v in CRAFT_EASINGS.items():
         lines.append(f"  --ease-{k}: cubic-bezier({','.join(str(x) for x in v)});")
@@ -994,13 +1002,13 @@ def _craft_css_block():
     lines.append("}")
     return "\n".join(lines) + "\n"
 
-def _craft_css_append(text):
+def _craft_css_append(text, still=False):
     """Append the craft block once (idempotent on re-finalize)."""
     if "--duration-fast" in text:
         return text
-    return text.rstrip("\n") + "\n\n" + _craft_css_block()
+    return text.rstrip("\n") + "\n\n" + _craft_css_block(still)
 
-def _craft_dtcg_inject(data):
+def _craft_dtcg_inject(data, still=False):
     """Add motion/elevation/radius groups to a DTCG token dict."""
     if not isinstance(data, dict):
         return data
@@ -1012,7 +1020,7 @@ def _craft_dtcg_inject(data):
                 "offsetY": f"{m.group(2)}px", "blur": f"{m.group(3)}px",
                 "spread": "0px"}
     data.setdefault("duration", {k: {"$value": v, "$type": "duration"}
-                                 for k, v in CRAFT_DURATIONS.items()})
+                                 for k, v in _durations(still).items()})
     data.setdefault("easing", {k: {"$value": v, "$type": "cubicBezier"}
                                for k, v in CRAFT_EASINGS.items()})
     data.setdefault("shadow", {k: {"$value": shadow_value(v), "$type": "shadow"}
@@ -1021,11 +1029,11 @@ def _craft_dtcg_inject(data):
                                for k, v in CRAFT_RADII.items()})
     return data
 
-def _craft_token_export(out, fmt):
+def _craft_token_export(out, fmt, still=False):
     """Non-persist token stdout plus the craft scale. Unparseable
     dtcg passes through untouched with a warning, never mangled."""
     if fmt == "css":
-        return _craft_css_append(out)
+        return _craft_css_append(out, still)
     if fmt == "dtcg":
         try:
             data = json.loads(out)
@@ -1033,7 +1041,7 @@ def _craft_token_export(out, fmt):
             warn("warning: dtcg export was not parseable JSON, craft "
                  "tokens not added; check the export manually")
             return out
-        return json.dumps(_craft_dtcg_inject(data), indent=2,
+        return json.dumps(_craft_dtcg_inject(data, still), indent=2,
                           ensure_ascii=False) + "\n"
     return out
 
@@ -1066,11 +1074,16 @@ def _designmd_from_markdown(text, project):
     body_font = grab(r"^- \*\*Body(?: Font)?:\*\*\s*(.+)$")
     mood = grab(r"^- \*\*Mood:\*\*\s*(.+)$")
     style = grab(r"### Style\n- \*\*Name:\*\*\s*(.+)$")
+    style = style or grab(r"^\*\*Style:\*\*\s*(.+)$")
+    pattern = grab(r"### Pattern\n- \*\*Name:\*\*\s*(.+)$") or grab(r"^\*\*Pattern Name:\*\*\s*(.+)$")
+    sections = grab(r"^- \*\*(?:Sections|Section Order):\*\*\s*(.+)$")
     keywords = grab(r"^- \*\*Keywords:\*\*\s*(.+)$")
     best_for = grab(r"^- \*\*Best For:\*\*\s*(.+)$")
     notes = grab(r"^\*Notes:\s*(.+?)\*$") or grab(
         r"^\*\*Color Notes:\*\*\s*(.+)$")
     effects = grab(r"### Key Effects\n(.+)$")
+    effects = effects or grab(r"^\*\*Key Effects:\*\*\s*(.+)$")
+    still = effects.startswith("Static feedback") and "No animation" in effects
     avoid = grab(r"### Avoid \(Anti-patterns\)\n-\s*(.+)$")
     category = grab(r"^\*\*Category:\*\*\s*(.+)$")
     spacing = {}
@@ -1153,19 +1166,25 @@ def _designmd_from_markdown(text, project):
             lines.append(f"Body text uses {body_font}.")
         if mood:
             lines.append(f"Mood: {mood}.")
-    if spacing:
-        lines += ["", "## Layout", "",
-                  "Spacing scale from the generated system: " +
-                  ", ".join(f"{k} {v}" for k, v in spacing.items()) + "."]
+    if pattern or sections or spacing:
+        lines += ["", "## Layout", ""]
+        if pattern:
+            lines.append(pattern)
+        if sections:
+            lines.append(sections)
+        if spacing:
+            lines.append("Spacing scale from the generated system: " +
+                         ", ".join(f"{k} {v}" for k, v in spacing.items()) + ".")
     lines += ["", "## Elevation & Depth", "",
               "Hairline borders separate in-plane surfaces; shadows are "
               "reserved for elevation (menu, popover, modal). One scale: "
               + ", ".join(f"shadow-{k} `{v}`" for k, v in shadows.items())
-              + ". Motion uses the same discipline: duration fast/base/"
+              + (". Motion is disabled. All durations are 0ms. " if still else
+                 ". Motion uses the same discipline: duration fast/base/"
               "slow 120/180/280ms, ease-out entrances, never linear or "
               "over 500ms, transform/opacity only, and "
-              "prefers-reduced-motion disables non-essential motion. "
-              "Every clickable has hover, active/press and focus-visible "
+              "prefers-reduced-motion disables non-essential motion. ")
+              + "Every clickable has hover, active/press and focus-visible "
               "states; loading (layout-matching skeleton), empty, error, "
               "success and disabled states are designed, not improvised. "
               "If the style above forbids shadows or motion, the style "
@@ -1399,6 +1418,39 @@ def _windows_page(args, chain):
         out.seek(0)
         err.seek(0)
         return subprocess.CompletedProcess(args, code, out.read(), err.read())
+
+
+def _recommendation(query):
+    # Load only the sibling module even when Python is started in isolated mode.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("recommend", os.path.join(ROOT, "scripts", "recommend.py"))
+    policy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(policy)
+    translated = translate_query(query)
+
+    def product_lookup(terms):
+        result = run_capture("search.py", [terms, "--domain", "product", "-n", "1", "--json"])
+        if result.returncode:
+            fail("product lookup failed, run validate")
+        try:
+            rows = json.loads(result.stdout).get("results", [])
+        except ValueError:
+            fail("invalid catalog response, run validate")
+        return rows[0]["Product Type"] if rows else None
+    try:
+        plan = policy.decide(query, translated, product_lookup)
+    except ValueError as exc:
+        warn(f"recommendation: {exc} Nothing was written.")
+        sys.exit(1)
+    route = plan["route"] or "catalog"
+    source = "requested" if plan["explicit"] else "suggested"
+    if plan["avoid"]:
+        warn("excluded: " + ", ".join(plan["avoid"]))
+    if plan["route"] is None:
+        warn("warning: catalog-only match, no screen type specified. Check the proposed layout.")
+    warn(f"recommendation: {route} ({plan['evidence']}) | catalog query: {plan['seed']} | "
+         f"{source} style: {plan['style'] or 'catalog'} | mode: {plan['mode'] or 'auto'}")
+    return policy, plan
 
 
 def cmd_system(args, _windows_chain=None):
@@ -1691,6 +1743,7 @@ def cmd_system(args, _windows_chain=None):
         _ds_dir = _ds_pre
         _wrote_any = False
         _buffered = []
+        _recommendation(_pos[0])  # abstain before creating the lock directory
         _chain_id = secrets.token_hex(16)
         _child_box = {}
         def _kill_child(signum, frame):
@@ -2111,18 +2164,16 @@ def cmd_system(args, _windows_chain=None):
                 fail(f"{_k} name is a Windows reserved name, choose another")
             if not any(c.isalnum() for c in opts[_k]):
                 fail(f"{_k} name has no letters or digits, use a textual name")
-    pos[0] = warnings(pos[0])
-    cmd = [pos[0], "--design-system", "--format", "markdown"]
-    for key, flag in (("project", "--project-name"), ("output", "--output-dir"),
-                      ("page", "--page"), ("tokens", "--tokens"),
-                      ("variance", "--variance"), ("motion", "--motion"),
-                      ("density", "--density"), ("lang", "--lang")):
-        if key in opts:
-            cmd += [flag, opts[key]]
-    if opts.get("persist"):
-        cmd.append("--persist")
-    if opts.get("force"):
-        cmd.append("--force")
+    policy, plan = _recommendation(pos[0])
+    still = "motion" in plan["avoid"]
+    if still and opts.get("motion"):
+        warn("warning: explicit no-motion requirement overrides --motion")
+    if CJK.search(pos[0]) and "lang" not in opts:
+        opts["lang"] = "zh-Hant" if lang_key("", pos[0]) == "hant" else "zh-Hans"
+
+    def generate(options):
+        return run_capture("recommend.py", [], payload=json.dumps(dict(plan=plan, opts=options)))
+
     def snapshot():
         snap = {}
         base = os.path.join(opts.get("output", ""), "design-system",
@@ -2275,7 +2326,7 @@ def cmd_system(args, _windows_chain=None):
                      if t.strip(".,;:!?\"\'")),
             safe_slug(opts.get("project", "")), _lang,
             _dial("variance"), _dial("motion"), _dial("density"),
-            _dh.hexdigest()[:16]]).encode()).hexdigest()[:16]
+            _dh.hexdigest()[:16], policy.REVISION, json.dumps(plan, sort_keys=True)]).encode()).hexdigest()[:16]
         _slug_dir = os.path.join(opts["output"], "design-system",
                                  safe_slug(opts.get("project", "")))
         _fp = os.path.join(_slug_dir, ".generation")
@@ -2454,7 +2505,7 @@ def cmd_system(args, _windows_chain=None):
                 + (_chain_id if _in_multi_chain else "-") + "\n")
         except OSError as e:
             fail(f"cannot write persist journal safely: {e}")
-    r = run_capture("search.py", cmd)
+    r = generate(opts)
     out = re.sub(r"/\* === \w+ === \*/\s*:root \{\s*\}\n?", "",
                  _esc_splitlines(r.stdout))
     out = out.replace("Do not edit directly - modify tokens.json instead",
@@ -2514,7 +2565,7 @@ def cmd_system(args, _windows_chain=None):
                     "Regenerated from the design query, hand edits are overwritten")
                 cleaned = re.sub(r"(?m)^/\* design-generation: [0-9a-f]{16} \*/\n?",
                                  "", cleaned)
-                cleaned = _craft_css_append(cleaned).rstrip("\n") + \
+                cleaned = _craft_css_append(cleaned, still).rstrip("\n") + \
                     f"\n/* design-generation: {fingerprint} */\n"
                 if cleaned != txt:
                     try:
@@ -2557,7 +2608,7 @@ def cmd_system(args, _windows_chain=None):
                         try:
                             atomic_write_text(
                                 _tj, json.dumps(
-                                    _craft_dtcg_inject(_tj_data),
+                                    _craft_dtcg_inject(_tj_data, still),
                                     indent=2, ensure_ascii=False) + "\n")
                         except OSError as e:
                             fail(f"cannot finalize tokens.json atomically: {e}. "
@@ -2764,6 +2815,7 @@ def cmd_system(args, _windows_chain=None):
                 else:
                     _pt = re.sub(r"(?m)^<!-- design-(page|generation): .* -->\n?",
                                  "", _pt)
+                    _pt = policy.page_text(opts["page"], plan, _pt)
                     _safe_name = opts["page"].replace("-->", "-- >")
                     _pt = _pt.rstrip("\n") + \
                         f"\n\n<!-- design-page: {_safe_name} -->\n" \
@@ -2805,7 +2857,7 @@ def cmd_system(args, _windows_chain=None):
                     else:
                         _mt = _mt.rstrip("\n") + "\n\n" + _token_line + "\n"
             if _mt is not None and master_written:
-                _mt = _mt.rstrip("\n") + \
+                _mt = policy.tune_text(_mt, plan).rstrip("\n") + \
                     f"\n\n<!-- design-generation: {fingerprint} -->\n"
             if _mt is not None and _mt != _orig_mt:
                 try:
@@ -2849,11 +2901,8 @@ def cmd_system(args, _windows_chain=None):
                              else out, pos[0])
         finalize_generation()
         if not (_in_multi_chain and not _chain_last):
-            print(CRAFT_NOTE)
-        print("Read MASTER.md once. Generator gives no match confidence: if the "
-              "pattern or style does not fit the product type, treat it as no "
-              "match, retry with clearer English terms or ask the user, and "
-              "delete the persisted files instead of keeping them.")
+            print("Craft tokens: static feedback, all durations 0ms." if still else CRAFT_NOTE)
+        print("Read MASTER.md once. Confirm the proposed workflow and style before applying.")
     elif opts.get("persist") and r.returncode != 0:
         _alarm = chain_alarm()
         after = snapshot()
@@ -2890,7 +2939,7 @@ def cmd_system(args, _windows_chain=None):
                              ("written:", "NOT written"))]
             print("\n".join(err_lines[-3:]), file=sys.stderr)
     else:
-        print(_craft_token_export(out, opts.get("tokens", ""))
+        print(_craft_token_export(out, opts.get("tokens", ""), still)
               if r.returncode == 0 and "tokens" in opts else out, end="")
         if r.returncode == 0:
             if "tokens" in opts:
@@ -2900,17 +2949,8 @@ def cmd_system(args, _windows_chain=None):
                 # Regenerate the markdown form (deterministic for
                 # the same query/dials) purely to compute the same
                 # warnings the markdown exit emits.
-                _cmd_md, _skip = [], False
-                for _a in cmd:
-                    if _skip:
-                        _skip = False
-                        continue
-                    if _a == "--tokens":
-                        _skip = True
-                        continue
-                    _cmd_md.append(_a)
                 try:
-                    _md = run_capture("search.py", _cmd_md)
+                    _md = generate({k: v for k, v in opts.items() if k != "tokens"})
                     _warn_text = _md.stdout if _md.returncode == 0 else ""
                 except SystemExit:
                     _warn_text = ""
@@ -2925,10 +2965,8 @@ def cmd_system(args, _windows_chain=None):
             else:
                 _all_system_warnings(out, pos[0])
         if r.returncode == 0 and "tokens" not in opts:
-            print(CRAFT_NOTE)
-            print("Note: generator gives no match confidence. If pattern or style "
-                  "does not fit the product type, treat as no match and retry "
-                  "with clearer English terms or ask the user.")
+            print("Craft tokens: static feedback, all durations 0ms." if still else CRAFT_NOTE)
+            print("Check workflow and style against the brief. Catalog matches are suggestions.")
         if r.stderr:
             print("\n".join(_esc_splitlines(r.stderr).splitlines()[-6:]), file=sys.stderr)
     sys.exit(r.returncode if r.returncode in (0, 1, 2) else 2)
@@ -6091,6 +6129,7 @@ def cmd_validate():
                         "typography", "icons", "gsap", "react", "web", "google-fonts"}:
         problems.append("wrapper DOMAINS table drifted from expected set")
     for rel in ("SKILL.md", "skill.yaml", "UPSTREAM.md",
+                os.path.join("scripts", "recommend.py"),
                 os.path.join("scripts", "mcp_server.py"),
                 os.path.join("references", "mcp-config.example.json"),
                 os.path.join("upstream", "ui-ux-pro-max", "LICENSE")):

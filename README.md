@@ -46,6 +46,40 @@ Run `python -I -X utf8 tests/test_runtime.py` in a full checkout for
 CLI, concurrent persistence, recovery, browser and seven MCP tool checks.
 Tests write only temporary projects and use the bundled HTML fixtures.
 
+## Matching a design to a brief
+
+Name the screen first, then the industry and any explicit constraints.
+For example, these are three different tasks.
+
+```powershell
+python -I -X utf8 scripts/design.py system "SaaS analytics dashboard" -p Metrics
+python -I -X utf8 scripts/design.py system "Landing page for a SaaS dashboard" -p Metrics
+python -I -X utf8 scripts/design.py system "Rhino 插件属性面板，浅色，禁用动画" -p Modeler
+```
+
+The first suggests filters, KPIs, trends and drill-down. The second
+introduces the product to visitors. The third suggests grouped parameters,
+preview and apply/reset actions. The recommendation on stderr explains
+the workflow, related catalog query, style and appearance. A related
+catalog supplies fonts and colors, not evidence of a native Rhino UI test.
+
+The `system` command and MCP `generate_system` share these rules. Explicit
+screen types override generic product defaults. Named styles take priority
+over variance. A no-animation request overrides the motion dial and sets
+duration tokens to zero. Named page overrides can choose another workflow
+while inheriting the master palette. Raw `search` is still a keyword lookup.
+
+For an unrecognized brief or conflicting constraints the generator can
+exit 1 before writing. Clarify the target screen, choose one style and
+one appearance, then retry. A catalog-only match needs manual layout
+review. Matching is deterministic and rule-based. It does not understand
+all negations or compound briefs. Give separate screens separate names.
+
+The matching revision is part of the generation fingerprint. Read and
+back up existing work before regenerating an older master. For a safe
+comparison use a new project name. See [persist guide](references/persist-guide.md)
+before using `--force`, which replaces the specified generated files.
+
 ## Use
 
 From the skill root:

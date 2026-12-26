@@ -110,6 +110,49 @@ class Runtime(unittest.TestCase):
         self.assertIn("viewport 390px", result)
         self.assertIn("768px: ok", result)
 
+    def test_abstain_before_writing(self):
+        for query in ("qzhwupkkbzqp", "dark mode and light mode settings", "浅色赛博朋克后台"):
+            with self.subTest(query=query):
+                result = self.cli("system", query, *self.persist[2:], "--page", "first",
+                                  "--page", "second", "--designmd", code=1)
+                self.assertRegex(result, "no match|conflict")
+                self.assertFalse(self.ds.exists())
+                self.assertFalse((self.root / "DESIGN.md").exists())
+
+    def test_workflow_overrides_and_exports(self):
+        args = ["system", "深色 Rhino 插件参数面板，禁止动效", *self.persist[2:]]
+        self.cli(*args, "--motion", "10", "--page", "设置", "--page", "登录",
+                 "--tokens", "css")
+        master = self.master.read_text("utf8")
+        self.assertIn("Plugin Panel / Property Inspector", master)
+        self.assertIn("Fluent 2", master)
+        self.assertNotIn("transition: all", master)
+        self.assertNotIn("### Motion", master)
+        for name, pattern in (("设置", "Settings"), ("登录", "Authentication")):
+            text = (self.slug / "pages" / (name + ".md")).read_text("utf8")
+            self.assertIn(pattern, text)
+            self.assertNotIn("Hero", text)
+        tokens = json.loads((self.slug / "tokens.json").read_text("utf8"))
+        self.assertEqual(tokens["duration"]["fast"]["$value"], "0ms")
+        self.assertIn("--duration-slow: 0ms", (self.slug / "tokens.css").read_text("utf8"))
+        self.cli(*args, "--motion", "10", "--page", "设置", "--page", "登录",
+                 "--force", "--designmd")
+        design = (self.root / "DESIGN.md").read_text("utf8")
+        for expected in ("Plugin Panel", "Fluent 2", "Grouped parameters", "0ms"):
+            self.assertIn(expected, design)
+        self.assertNotIn("120/180/280ms", design)
+
+    def test_constraints_win_over_dials(self):
+        out = self.cli("system", "不要深色和玻璃拟态，扁平化的财务仪表盘，禁用动画",
+                       "--variance", "10", "--density", "10", "--motion", "10")
+        self.assertIn("Flat Design", out)
+        self.assertIn("Analytics Dashboard", out)
+        self.assertIn("mode: light", out)
+        self.assertIn("Static feedback", out)
+        self.assertNotIn("### Motion", out)
+        self.assertIn("Product Landing Page", self.cli("system", "ERP dashboard landing page",
+                                                        "--density", "10"))
+
     def test_all_seven_mcp_tools(self):
         calls = [
             ("validate_skill", {}, "local references ok"),
@@ -128,6 +171,9 @@ class Runtime(unittest.TestCase):
         ]
         for i, (name, args, _) in enumerate(calls, 3):
             messages.append(dict(id=i, method="tools/call", params=dict(name=name, arguments=args)))
+        messages.append(dict(id=10, method="tools/call", params=dict(
+            name="generate_system", arguments={"query": "zzxqvxx", "project_name": "Reject",
+                                               "persist": True, "output_dir": str(self.root)})))
         payload = "".join(json.dumps(dict(jsonrpc="2.0", **m), ensure_ascii=False) + "\n"
                           for m in messages)
         r = subprocess.run(MCP, cwd=self.root, input=payload, capture_output=True,
@@ -140,7 +186,11 @@ class Runtime(unittest.TestCase):
                 body = response["content"][0]["text"]
                 self.assertFalse(response.get("isError"), body)
                 self.assertIn(expected.lower(), body.lower())
-        self.assertTrue((self.slug / "pages/设置.md").is_file())
+        self.assertIn("Analytics Dashboard", self.master.read_text("utf8"))
+        self.assertIn("Settings", (self.slug / "pages/设置.md").read_text("utf8"))
+        self.assertTrue(results[10]["isError"])
+        self.assertIn("no match", results[10]["content"][0]["text"])
+        self.assertFalse((self.ds / "reject").exists())
 
 
 if __name__ == "__main__":

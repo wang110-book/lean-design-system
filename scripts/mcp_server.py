@@ -98,8 +98,9 @@ TOOLS = [
             "files). Returns the system markdown, or the written paths "
             "when persisting, plus stderr warnings about contrast "
             "traps and pattern mismatch that must be heeded. The "
-            "generator never reports no-match, cross-check the pattern "
-            "fits the product before applying."),
+            "workflow takes priority over product defaults. Unknown "
+            "or conflicting briefs can return an error before writing. "
+            "Clarify the intended screen, appearance or style and retry."),
         "inputSchema": _schema({
             "query": _str("Product description, English best or "
                           "Chinese auto-translated.", maxLength=500),

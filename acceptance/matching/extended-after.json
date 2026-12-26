@@ -1,0 +1,162 @@
+[
+  {
+    "query": "B2B client portal password reset screen with a flat style",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Authentication",
+    "sections": "Identity > Credentials > Validation > Submit > Account recovery",
+    "style": "Flat Design",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "牙科诊所预约小程序，白底",
+    "expected": "booking",
+    "code": 0,
+    "pattern": "Appointment Booking",
+    "sections": "Service > Availability > Time slot > Contact details > Confirmation",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0F9FF",
+    "failures": []
+  },
+  {
+    "query": "设备告警监测大屏，禁用动效",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Live Monitoring",
+    "sections": "Live status > Telemetry > Alarms by severity > Event history",
+    "style": "Data-Dense Dashboard",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "Rhino 建模工具的官方网站，不能是深色",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Glassmorphism",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "不想要暗色模式，做一个浅色的设置中心",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Settings / Preferences",
+    "sections": "Settings navigation > Grouped fields > Validation > Save and cancel",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "dark theme documentation for a developer tool",
+    "expected": "docs",
+    "code": 0,
+    "pattern": "Documentation",
+    "sections": "Search > Navigation tree > Article > Related topics",
+    "style": "Minimalism & Swiss Style",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "Chat and messaging mobile app in Fluent UI",
+    "expected": "chat",
+    "code": 0,
+    "pattern": "Conversation Workspace",
+    "sections": "Threads > Message history > Composer > Send status",
+    "style": "Fluent 2",
+    "background": "#FFFFFF",
+    "failures": []
+  },
+  {
+    "query": "Microsoft Fluent 2 plugin for editing model parameters",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Plugin Panel / Property Inspector",
+    "sections": "Selection context > Grouped parameters > Preview > Apply and reset",
+    "style": "Fluent 2",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "Online shop checkout page without motion",
+    "expected": "checkout",
+    "code": 0,
+    "pattern": "Checkout",
+    "sections": "Order summary > Delivery > Payment > Review > Confirmation",
+    "style": "Flat Design",
+    "background": "#ECFDF5",
+    "failures": []
+  },
+  {
+    "query": "night shift control room, dark theme, no animations",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Live Monitoring",
+    "sections": "Live status > Telemetry > Alarms by severity > Event history",
+    "style": "Data-Dense Dashboard",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "摄影工作室宣传页，极简",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Product Landing Page",
+    "sections": "Hero > Product demonstration > Benefits > Social proof > Call to action",
+    "style": "Minimalism & Swiss Style",
+    "background": "#000000",
+    "failures": []
+  },
+  {
+    "query": "qpxzzhg !?",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "浅色模式的赛博朋克风登录页",
+    "expected": "reject",
+    "code": 1,
+    "pattern": "",
+    "sections": "",
+    "style": "",
+    "background": "",
+    "failures": []
+  },
+  {
+    "query": "WPF 设备属性面板，白底，不要渐变或动效",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Plugin Panel / Property Inspector",
+    "sections": "Selection context > Grouped parameters > Preview > Apply and reset",
+    "style": "Fluent 2",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "internal tool for supplier records with no dark theme",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "Back Office / Records",
+    "sections": "Navigation > Search and filters > Records table > Details and edit form",
+    "style": "Flat Design",
+    "background": "#F0FDFA",
+    "failures": []
+  },
+  {
+    "query": "desktop drawing canvas dark mode flat design",
+    "expected": "editor",
+    "code": 0,
+    "pattern": "Editor Workspace",
+    "sections": "Tool strip > Canvas > Layers > Property inspector > Status bar",
+    "style": "Flat Design",
+    "background": "#0F172A",
+    "failures": []
+  }
+]

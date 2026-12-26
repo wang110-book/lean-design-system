@@ -1,0 +1,453 @@
+[
+  {
+    "query": "saas dashboard analytics",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Enterprise Gateway",
+    "sections": "Hero (Video/Mission) > Solutions by Industry > Solutions by Role > Client Logos > Contact Sales",
+    "style": "Data-Dense Dashboard",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "给财务部门做一个浅色数据仪表盘",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Enterprise Gateway",
+    "sections": "Hero (Video/Mission) > Solutions by Industry > Solutions by Role > Client Logos > Contact Sales",
+    "style": "Data-Dense Dashboard",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "暗色的后台库存管理系统，不要玻璃拟态",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "sections": "Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel",
+    "style": "Dark Mode (OLED)",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "ERP back office inventory management flat design",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "sections": "Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel",
+    "style": "Flat Design",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "account preferences and security settings",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Trust & Authority + Conversion",
+    "sections": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "个人设置页，偏好和通知，极简风格",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Real-Time / Operations Landing",
+    "sections": "Hero (product + live preview or status) > Key metrics/indicators > How it works > CTA (Start trial / Contact)",
+    "style": "Soft UI Evolution",
+    "background": "#F5F3FF",
+    "failures": [
+      "layout",
+      "style"
+    ]
+  },
+  {
+    "query": "Rhino CAD 插件参数面板，深色模式",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout",
+      "style",
+      "mode"
+    ]
+  },
+  {
+    "query": "WPF desktop property inspector light theme",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Hero-Centric Design",
+    "sections": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "style": "Glassmorphism",
+    "background": "#F0FDFA",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "industrial machine monitoring HMI",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "CAD drawing editor with canvas and layers",
+    "expected": "editor",
+    "code": 0,
+    "pattern": "Product Demo + Features",
+    "sections": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "style": "Minimalism & Swiss Style",
+    "background": "#1C1917",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "企业登录页，不要暗色",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "minimalist signup form",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Product Demo + Features",
+    "sections": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F0FDFA",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "Landing page for a SaaS dashboard",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Hero + Testimonials + CTA",
+    "sections": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "style": "Vibrant & Block-based",
+    "background": "#FFFFFF",
+    "failures": []
+  },
+  {
+    "query": "为 CAD 软件做产品官网，浅色，扁平风",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Glassmorphism",
+    "background": "#F8FAFC",
+    "failures": [
+      "style"
+    ]
+  },
+  {
+    "query": "不要营销落地页，只需要深色数据看板",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Hero + Testimonials + CTA",
+    "sections": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "style": "Vibrant & Block-based",
+    "background": "#0F172A",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "light analytics dashboard without glassmorphism",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Real-Time / Operations Landing",
+    "sections": "Hero (product + live preview or status) > Key metrics/indicators > How it works > CTA (Start trial / Contact)",
+    "style": "Glassmorphism",
+    "background": "#0F172A",
+    "failures": [
+      "layout",
+      "style",
+      "mode"
+    ]
+  },
+  {
+    "query": "dark mode dashboard, no animations",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Real-Time / Operations Landing",
+    "sections": "Hero (product + live preview or status) > Key metrics/indicators > How it works > CTA (Start trial / Contact)",
+    "style": "Glassmorphism",
+    "background": "#0F172A",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "retro cyberpunk game landing page",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Hero-Centric Design",
+    "sections": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "style": "Pixel Art",
+    "background": "#0F172A",
+    "failures": [
+      "style"
+    ]
+  },
+  {
+    "query": "极简风格的个人作品集网站",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#FAFAFA",
+    "failures": []
+  },
+  {
+    "query": "qzhwupkkbzqp",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "zvxxqp thing dark modern",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "咕叽噜嘎噗",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "给我做得漂亮一点",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "light mode dark mode inventory dashboard",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Testimonials + CTA",
+    "sections": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "style": "Dark Mode (OLED)",
+    "background": "#0F172A",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "dark mode billing settings page",
+    "expected": "settings",
+    "code": 0,
+    "pattern": "Trust & Authority + Conversion",
+    "sections": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "style": "Minimalism & Swiss Style",
+    "background": "#0F172A",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "数据大屏，实时监控，深色但不要霓虹",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Real-Time / Operations Landing",
+    "sections": "Hero (product + live preview or status) > Key metrics/indicators > How it works > CTA (Start trial / Contact)",
+    "style": "Glassmorphism",
+    "background": "#0F172A",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "工厂生产线设备控制台，不要官网",
+    "expected": "monitor",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "移动端注册界面，使用浅色模式",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "desktop image editor workspace",
+    "expected": "editor",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#0F172A",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "Rhino plugin marketing website",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Scroll-Triggered Storytelling",
+    "sections": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "style": "Brutalism",
+    "background": "#FDF2F8",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "深色科技风的 SaaS 落地页，不做后台",
+    "expected": "marketing",
+    "code": 0,
+    "pattern": "Real-Time / Operations Landing",
+    "sections": "Hero (product + live preview or status) > Key metrics/indicators > How it works > CTA (Start trial / Contact)",
+    "style": "Glassmorphism",
+    "background": "#0F172A",
+    "failures": []
+  },
+  {
+    "query": "Windows desktop sidebar plugin UI, no dark mode",
+    "expected": "panel",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#F8FAFC",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "minimalist warehouse admin dashboard",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "sections": "Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel",
+    "style": "Dark Mode (OLED)",
+    "background": "#0F172A",
+    "failures": [
+      "style"
+    ]
+  },
+  {
+    "query": "customer management CRM back office",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "sections": "Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel",
+    "style": "Flat Design",
+    "background": "#F8FAFC",
+    "failures": []
+  },
+  {
+    "query": "login screen dark background, avoid gradients",
+    "expected": "auth",
+    "code": 0,
+    "pattern": "Hero + Testimonials + CTA",
+    "sections": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "style": "Vibrant & Block-based",
+    "background": "#FAF5FF",
+    "failures": [
+      "layout",
+      "mode"
+    ]
+  },
+  {
+    "query": "not a landing page, design an analytics dashboard",
+    "expected": "dashboard",
+    "code": 0,
+    "pattern": "Hero + Testimonials + CTA",
+    "sections": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "style": "Vibrant & Block-based",
+    "background": "#FFFFFF",
+    "failures": [
+      "layout"
+    ]
+  },
+  {
+    "query": "xxyyzzq minimal dark",
+    "expected": "reject",
+    "code": 0,
+    "pattern": "Hero + Features + CTA",
+    "sections": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "style": "Minimalism & Swiss Style",
+    "background": "#FFFFFF",
+    "failures": [
+      "abstain"
+    ]
+  },
+  {
+    "query": "医疗管理后台，简洁，避免暗黑风",
+    "expected": "admin",
+    "code": 0,
+    "pattern": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "sections": "Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel",
+    "style": "Dark Mode (OLED)",
+    "background": "#0F172A",
+    "failures": [
+      "style",
+      "mode"
+    ]
+  }
+]
