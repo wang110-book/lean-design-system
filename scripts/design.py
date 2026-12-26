@@ -54,7 +54,7 @@
   design.py validate
       Upstream data validator plus local reference checks, output capped.
 """
-import sys
+import sys, os
 # Interpreter-env anomalies must not change the verdict: a PYTHONPATH (or
 # user-site / script-dir) module named json.py/re.py/... would otherwise
 # crash the wrapper at import time with a traceback, or silently shadow
@@ -62,9 +62,9 @@ import sys
 # explicitly), so keep only stdlib-prefix and zip entries on sys.path.
 _prefixes = {sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix}
 sys.path = [_p for _p in sys.path if _p and (_p.endswith(".zip") or any(
-    _pre == "/" or _p == _pre or _p.startswith(_pre.rstrip("/") + "/")
+    _p == _pre or _p.startswith(_pre.rstrip(os.sep) + os.sep)
     for _pre in _prefixes))]
-import codecs, datetime, glob, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time, unicodedata
+import codecs, datetime, glob, hashlib, json, re, secrets, shlex, subprocess, tempfile, time, unicodedata
 from pathlib import Path
 # Do not pass interpreter-env hazards to child processes (upstream,
 # multi-page persist chain): PYTHONPATH shadowing, PYTHONINSPECT REPL
@@ -271,6 +271,9 @@ def disp(s):
             out.append(c)
     return "".join(out)
 
+PYTHON_CMD = "python -I -X utf8" if os.name == "nt" else "python3 -I -X utf8"
+
+
 def shell_arg(s):
     """One shell word for a printed continuation command, usable as
     printed. Ordinary text is shlex-quoted. Text disp() would escape
@@ -280,6 +283,8 @@ def shell_arg(s):
     bash/zsh ANSI-C quoting ($'...\\n...\\u2028...'), which the shell
     decodes back to the exact argument on one printed line."""
     s = str(s)
+    if os.name == "nt":
+        return "'" + disp(s).replace("'", "''") + "'"
     if disp(s) == s:
         return shlex.quote(s)
     out = []
@@ -391,6 +396,44 @@ def atomic_write_text(path, text):
             pass
         raise
 
+def _windows_process_tree():
+    """Bind this CLI and its descendants to a private, non-inheritable job.
+
+    On cancellation (including a timeout in the MCP parent), a surviving
+    generator must not write after the OS releases the persist lock.
+    """
+    import ctypes as ct
+    from ctypes import wintypes as wt
+
+    class BasicLimits(ct.Structure):
+        _fields_ = [
+            ("per_process", ct.c_int64), ("per_job", ct.c_int64),
+            ("flags", wt.DWORD), ("min_ws", ct.c_size_t), ("max_ws", ct.c_size_t),
+            ("active", wt.DWORD), ("affinity", ct.c_size_t),
+            ("priority", wt.DWORD), ("scheduling", wt.DWORD),
+        ]
+
+    class ExtendedLimits(ct.Structure):
+        _fields_ = [("basic", BasicLimits), ("io", ct.c_uint64 * 6),
+                    ("memory", ct.c_size_t * 4)]
+
+    kernel = ct.WinDLL("kernel32", use_last_error=True)
+    create = kernel.CreateJobObjectW
+    create.argtypes, create.restype = [ct.c_void_p, wt.LPCWSTR], wt.HANDLE
+    configure = kernel.SetInformationJobObject
+    configure.argtypes = [wt.HANDLE, ct.c_int, ct.c_void_p, wt.DWORD]
+    assign = kernel.AssignProcessToJobObject
+    assign.argtypes = [wt.HANDLE, wt.HANDLE]
+    job = create(None, None)
+    limits = ExtendedLimits()
+    limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    # Keep this handle open until OS process teardown. The pseudo-handle
+    # -1 names this wrapper, never its parent or another host process.
+    if not job or not configure(job, 9, ct.byref(limits), ct.sizeof(limits)) \
+            or not assign(job, -1):
+        raise ct.WinError(ct.get_last_error())
+
+
 def _pdeath_preexec():
     try:
         import ctypes, signal as _sig
@@ -445,6 +488,26 @@ def parse_args(args, value_flags, bool_flags):
         i += 1
     return out, pos
 
+def _is_link(path):
+    # Junctions can redirect a whole design-system tree on Windows.
+    if os.path.islink(path):
+        return True
+    if os.name == "nt":
+        import stat
+        try:
+            return os.lstat(path).st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+        except FileNotFoundError:
+            return False
+    return False
+
+
+def _within_root(path, root):
+    try:
+        return os.path.normcase(os.path.commonpath([path, root])) == os.path.normcase(root)
+    except ValueError:  # different Windows volumes
+        return False
+
+
 def _persist_root_problem(root):
     """Write boundary for --output-dir: never the filesystem root, a
     system tree, the home directory itself, a credential directory,
@@ -464,9 +527,14 @@ def _persist_root_problem(root):
     for h in dict.fromkeys(homes):
         blocked_dirs += [os.path.join(h, d)
                          for d in (".ssh", ".aws", ".gnupg")]
-    if root in ("/", "/home", "/Users") or root in homes or any(
-            root == d or root.startswith(d.rstrip("/") + "/")
-            for d in blocked_dirs):
+    if os.name == "nt":
+        blocked_dirs.extend(os.environ[k] for k in
+                            ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
+                            if os.environ.get(k))
+    exact = ["/", "/home", "/Users", *homes]
+    if os.path.dirname(root) == root or any(
+            os.path.normcase(root) == os.path.normcase(os.path.abspath(d))
+            for d in exact) or any(_within_root(root, os.path.abspath(d)) for d in blocked_dirs):
         return (f"--output-dir {root} is a system, home, credential "
                 "or skill directory, refusing to persist there; "
                 "pass a project subdirectory. Nothing was written.")
@@ -805,7 +873,7 @@ def run_capture(script, args):
         return subprocess.run([sys.executable, "-X", "utf8", path] + args,
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=30, env=env,
-                              preexec_fn=_pdeath_preexec)
+                              preexec_fn=None if os.name == "nt" else _pdeath_preexec)
     except subprocess.TimeoutExpired:
         fail("upstream command timed out after 30s, narrow the query")
 
@@ -1190,7 +1258,7 @@ def _cmd_system_designmd(args):
         whole directory tree aside. The fingerprint is rechecked
         after the persist child runs, so a DESIGN.md created or
         hand-edited during the run is never silently replaced."""
-        if os.path.islink(p):
+        if _is_link(p):
             fail("DESIGN.md at the project root is a symlink, refusing "
                  "to write through it. Nothing was written.")
         if not os.path.lexists(p):
@@ -1237,7 +1305,7 @@ def _cmd_system_designmd(args):
     child = subprocess.run(
         [sys.executable, "-I", "-X", "utf8",
          os.path.join(ROOT, "scripts", "design.py"), "system"] + clean,
-        capture_output=True, text=True, timeout=300)
+        capture_output=True, text=True, encoding="utf-8", timeout=300)
     if child.stderr:
         sys.stderr.write(child.stderr)
     if child.returncode != 0:
@@ -1286,7 +1354,54 @@ def _cmd_system_designmd(args):
     return True
 
 
-def cmd_system(args):
+def _open_lock(path):
+    import stat
+    try:
+        if _is_link(path):
+            raise OSError("lock path is a link")
+        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        fh = os.fdopen(os.open(path, flags, 0o644), "r+b")
+        st = os.fstat(fh.fileno())
+        if not stat.S_ISREG(st.st_mode) or not os.path.samestat(st, os.lstat(path)):
+            fh.close()
+            raise OSError("lock path is not a regular file or changed")
+        return fh
+    except OSError as exc:
+        fail(f"cannot open persist lock safely: {exc}")
+
+
+def _try_lock(fh):
+    try:
+        if os.name == "nt":
+            import msvcrt
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def _windows_page(args, chain):
+    # Windows cannot pass POSIX flock descriptors to a subprocess. Keep
+    # the same lock owner across all pages and share only internal state.
+    from contextlib import redirect_stdout, redirect_stderr
+    with tempfile.TemporaryFile("w+", encoding="utf-8") as out, \
+            tempfile.TemporaryFile("w+", encoding="utf-8") as err:
+        code = 0
+        with redirect_stdout(_CappedStream(out)), redirect_stderr(_CappedStream(err)):
+            try:
+                cmd_system(args, chain)
+            except SystemExit as exc:
+                code = exc.code
+        out.seek(0)
+        err.seek(0)
+        return subprocess.CompletedProcess(args, code, out.read(), err.read())
+
+
+def cmd_system(args, _windows_chain=None):
     # Tokenise exactly as parse_args will in the child, so parent and
     # child can never disagree about which tokens are flags and which
     # are values: a value flag consumes the next token even when it
@@ -1468,7 +1583,7 @@ def cmd_system(args):
                 fail("--output-dir is inside a generated design-system "
                      "tree, pass the project root above it")
         _ds_pre = os.path.join(_root, "design-system")
-        if os.path.islink(_ds_pre):
+        if _is_link(_ds_pre):
             fail("design-system inside output-dir is a symlink, "
                  "refusing to persist")
         if os.path.exists(_ds_pre) and not os.path.isdir(_ds_pre):
@@ -1491,29 +1606,27 @@ def cmd_system(args):
                      "Nothing was written.")
         for _link_name in ("MASTER.md", "tokens.css", "tokens.json"):
             _link_path = os.path.join(_slug_dir, _link_name)
-            if os.path.islink(_link_path) and os.path.commonpath(
-                    [os.path.realpath(_link_path), _root]) != _root:
+            if _is_link(_link_path) and not _within_root(os.path.realpath(_link_path), _root):
                 fail(f"persist file is a symlink escaping the project: "
                      f"{_link_path}, remove it and retry")
         _pages_pre = os.path.join(_slug_dir, "pages")
         if os.path.isdir(_pages_pre):
             for _fn in os.listdir(_pages_pre):
                 _link_path = os.path.join(_pages_pre, _fn)
-                if os.path.islink(_link_path) and os.path.commonpath(
-                        [os.path.realpath(_link_path), _root]) != _root:
+                if _is_link(_link_path) and not _within_root(os.path.realpath(_link_path), _root):
                     fail(f"persist file is a symlink escaping the "
                          f"project: {_link_path}, remove it and retry")
         if os.path.isdir(_ds_pre):
             for _dirpath, _dirnames, _ in os.walk(_ds_pre):
                 for _d in _dirnames:
                     _full = os.path.join(_dirpath, _d)
-                    if os.path.islink(_full):
+                    if _is_link(_full):
                         fail(f"symlink inside design-system: {_full}, "
                              "refusing to persist")
         _shown_notes = set()
         _existing_master = os.path.join(_slug_dir, "MASTER.md")
         if os.path.isfile(_existing_master) \
-                and not os.path.islink(_existing_master):
+                and not _is_link(_existing_master):
             try:
                 _head = read_full(_existing_master, 600)
             except OSError as _e:
@@ -1548,7 +1661,7 @@ def cmd_system(args):
             if os.path.isdir(_pf):
                 fail(f"persist path is a directory where a file belongs: "
                      f"{_pf}, remove it and retry. Nothing was written.")
-            if os.path.isfile(_pf) and not os.path.islink(_pf):
+            if os.path.isfile(_pf) and not _is_link(_pf):
                 try:
                     _full = read_full(_pf)
                 except OSError:
@@ -1605,8 +1718,7 @@ def cmd_system(args):
         # pre-lock filesystem validation has already passed above, so
         # creating design-system/ and the lock file here cannot leave
         # side effects behind a refusal the parent could have made.
-        import fcntl as _fcntl
-        if os.path.islink(_ds_pre) or (os.path.exists(_ds_pre)
+        if _is_link(_ds_pre) or (os.path.exists(_ds_pre)
                                        and not os.path.isdir(_ds_pre)):
             fail("design-system inside output-dir is a symlink or "
                  "not a directory, refusing to persist")
@@ -1620,17 +1732,8 @@ def cmd_system(args):
                  "permissions/umask), fix or remove it and retry")
         _lock_path = os.path.join(
             _ds_pre, ".persist-" + safe_slug(_proj_name) + ".lock")
-        try:
-            _lock_fd = os.open(
-                _lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
-                | os.O_NONBLOCK, 0o644)
-        except OSError as e:
-            fail(f"cannot open persist lock safely: {e}")
-        _chain_lock_fh = os.fdopen(_lock_fd, "w")
-        try:
-            _fcntl.flock(_chain_lock_fh,
-                         _fcntl.LOCK_EX | _fcntl.LOCK_NB)
-        except OSError:
+        _chain_lock_fh = _open_lock(_lock_path)
+        if not _try_lock(_chain_lock_fh):
             fail("another persist is running for this project, "
                  "retry in a moment")
         for idx, pg in enumerate(_pages):
@@ -1647,44 +1750,47 @@ def cmd_system(args):
                 sub.append(_a)
             if _term_idx is None:
                 sub += ["--page", pg]
-            env = dict(os.environ)
-            for _k in list(env):
-                if _k.startswith("_DESIGN_INCLUDED") or _k == "_DESIGN_MULTI":
-                    env.pop(_k, None)
-            # Included-page list travels over an inherited pipe fd, not
-            # env/files. That is not authentication: a same-user caller
-            # can forge the payload (e.g. shell 3<payload-file). Trust
-            # comes from the child verifying the parent holds the
-            # persist lock (lock fd named in the payload, flock held),
-            # and the pre-flip marker validation is the backstop that
-            # keeps even a lock-holding forgery from silently mixing
-            # generations. Payload is written and the write end closed
-            # before spawn, so the child reads it to EOF.
-            _payload = "\n".join(
-                ["design-chain-v2", _chain_id, str(idx), str(len(_pages)),
-                 str(_chain_lock_fh.fileno())]
-                + list(_seen_slugs)).encode()
-            _rfd, _wfd = os.pipe()
-            os.write(_wfd, _payload)
-            os.close(_wfd)
-            env["_DESIGN_INCLUDED_FD"] = str(_rfd)
-            _pass = (_rfd, _chain_lock_fh.fileno())
-            try:
-                _proc = subprocess.Popen(
-                    [sys.executable, "-I", "-X", "utf8", os.path.abspath(__file__), "system"] + sub,
-                    env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                    text=True, encoding="utf-8", errors="replace",
-                    pass_fds=_pass, start_new_session=True,
-                    preexec_fn=_pdeath_preexec)
-            finally:
-                os.close(_rfd)
-            _child_box["proc"] = _proc
-            _out, _err = _proc.communicate()
-            _child_box["proc"] = None
-            class _R:
-                pass
-            r = _R()
-            r.stdout, r.stderr, r.returncode = _out, _err, _proc.returncode
+            if os.name == "nt":
+                r = _windows_page(sub, (_chain_id, idx, tuple(_seen_slugs), _chain_lock_fh))
+            else:
+                env = dict(os.environ)
+                for _k in list(env):
+                    if _k.startswith("_DESIGN_INCLUDED") or _k == "_DESIGN_MULTI":
+                        env.pop(_k, None)
+                # Included-page list travels over an inherited pipe fd, not
+                # env/files. That is not authentication: a same-user caller
+                # can forge the payload (e.g. shell 3<payload-file). Trust
+                # comes from the child verifying the parent holds the
+                # persist lock (lock fd named in the payload, flock held),
+                # and the pre-flip marker validation is the backstop that
+                # keeps even a lock-holding forgery from silently mixing
+                # generations. Payload is written and the write end closed
+                # before spawn, so the child reads it to EOF.
+                _payload = "\n".join(
+                    ["design-chain-v2", _chain_id, str(idx), str(len(_pages)),
+                     str(_chain_lock_fh.fileno())]
+                    + list(_seen_slugs)).encode()
+                _rfd, _wfd = os.pipe()
+                os.write(_wfd, _payload)
+                os.close(_wfd)
+                env["_DESIGN_INCLUDED_FD"] = str(_rfd)
+                _pass = (_rfd, _chain_lock_fh.fileno())
+                try:
+                    _proc = subprocess.Popen(
+                        [sys.executable, "-I", "-X", "utf8", os.path.abspath(__file__), "system"] + sub,
+                        env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                        text=True, encoding="utf-8", errors="replace",
+                        pass_fds=_pass, start_new_session=True,
+                        preexec_fn=_pdeath_preexec)
+                finally:
+                    os.close(_rfd)
+                _child_box["proc"] = _proc
+                _out, _err = _proc.communicate()
+                _child_box["proc"] = None
+                class _R:
+                    pass
+                r = _R()
+                r.stdout, r.stderr, r.returncode = _out, _err, _proc.returncode
             for _ln in _esc_splitlines(r.stdout).splitlines():
                 if _ln.startswith(("written:", "NOT written",
                                    "unchanged existing", "Token files",
@@ -1770,7 +1876,12 @@ def cmd_system(args):
     # Bound digit length before int(): an absurd fd/index must demote
     # to an ordinary persist, not raise OverflowError/ValueError
     # (int-max-str-digits) as a traceback. Real fds fit a C int.
-    if re.fullmatch(r"[0-9]{1,10}", _inc_fd) \
+    if _windows_chain is not None:
+        _chain_id, _chain_idx, slugs, _owner = _windows_chain
+        _included_pages = set(slugs)
+        _chain_total = len(slugs)
+        _in_multi_chain = True
+    elif os.name != "nt" and re.fullmatch(r"[0-9]{1,10}", _inc_fd) \
             and 2 < int(_inc_fd) <= 2147483647:
         _payload_fd = int(_inc_fd)
         try:
@@ -1925,23 +2036,22 @@ def cmd_system(args):
                      f"{full_pre}, remove it and retry")
         for _link_name in ("MASTER.md", "tokens.css", "tokens.json"):
             _link_path = os.path.join(slug_dir_pre, _link_name)
-            if os.path.islink(_link_path):
+            if _is_link(_link_path):
                 _target = os.path.realpath(_link_path)
-                if os.path.commonpath([_target, root]) != root:
+                if not _within_root(_target, root):
                     fail(f"persist file is a symlink escaping the project: "
                          f"{_link_path}, remove it and retry")
         _pages_pre = os.path.join(slug_dir_pre, "pages")
         if os.path.isdir(_pages_pre):
             for _fn in os.listdir(_pages_pre):
                 _link_path = os.path.join(_pages_pre, _fn)
-                if os.path.islink(_link_path) and os.path.commonpath(
-                        [os.path.realpath(_link_path), root]) != root:
+                if _is_link(_link_path) and not _within_root(os.path.realpath(_link_path), root):
                     fail(f"persist file is a symlink escaping the project: "
                          f"{_link_path}, remove it and retry")
         if "page" in opts:
             _page_pre = os.path.join(slug_dir_pre, "pages",
                                      safe_slug(opts["page"]) + ".md")
-            if os.path.isfile(_page_pre) and not os.path.islink(_page_pre):
+            if os.path.isfile(_page_pre) and not _is_link(_page_pre):
                 try:
                     _full = read_full(_page_pre)
                 except OSError:
@@ -1965,7 +2075,7 @@ def cmd_system(args):
                          "with no design-page marker (unknown ownership), "
                          "hand edits in it will be lost")
         existing_master = os.path.join(slug_dir_pre, "MASTER.md")
-        if os.path.isfile(existing_master) and not os.path.islink(existing_master):
+        if os.path.isfile(existing_master) and not _is_link(existing_master):
             try:
                 head = read_full(existing_master, 600)
             except OSError as e:
@@ -1984,13 +2094,13 @@ def cmd_system(args):
             elif opts.get("force"):
                 warn("warning: --force overwrites MASTER.md with no Project "
                      "line (unknown ownership), hand edits in it will be lost")
-        if os.path.islink(ds):
+        if _is_link(ds):
             fail("design-system inside output-dir is a symlink, refusing to persist")
         if os.path.isdir(ds):
             for dirpath, dirnames, _ in os.walk(ds):
                 for d in dirnames:
                     full = os.path.join(dirpath, d)
-                    if os.path.islink(full):
+                    if _is_link(full):
                         fail(f"symlink inside design-system: {full}, refusing to persist")
         opts["output"] = root
     for _k in ("project", "page"):
@@ -2043,7 +2153,7 @@ def cmd_system(args):
         _ds = os.path.join(_root, "design-system")
         _slug = os.path.join(_ds, safe_slug(opts.get("project", "")))
         for _p in (_ds, _slug, os.path.join(_slug, "pages")):
-            if os.path.islink(_p):
+            if _is_link(_p):
                 return _p
             if os.path.exists(_p):
                 _real = os.path.realpath(_p)
@@ -2075,7 +2185,6 @@ def cmd_system(args):
         _msg += "Nothing was written except possibly the lock file."
         return _msg
     if opts.get("persist"):
-        import fcntl
         try:
             os.makedirs(os.path.join(opts["output"], "design-system"), exist_ok=True)
         except OSError as e:
@@ -2093,18 +2202,16 @@ def cmd_system(args):
         _pending_path = os.path.join(
             opts["output"], "design-system",
             ".persist-" + safe_slug(opts.get("project", "")) + ".pending")
-        try:
-            lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
-                              | os.O_NONBLOCK, 0o644)
-        except OSError as e:
-            fail(f"cannot open persist lock safely: {e}")
-        lock_fh = os.fdopen(lock_fd, "w")
-        try:
-            fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            _lock_acquired = True
-        except OSError:
-            _lock_acquired = False
-        if _in_multi_chain and not _lock_acquired:
+        if _windows_chain is None:
+            lock_fh = _open_lock(lock_path)
+            _lock_acquired = _try_lock(lock_fh)
+        if _windows_chain is not None:
+            if not _in_multi_chain or not os.path.samestat(
+                    os.fstat(_owner.fileno()), os.lstat(lock_path)):
+                fail("persist lock changed during multi-page write")
+            lock_fh = _owner
+        elif _in_multi_chain and not _lock_acquired:
+            import fcntl
             # Someone holds the lock. Trust chain membership only if
             # the payload's lock fd is the very open file description
             # holding it: the parent flocked it for the whole chain
@@ -2189,7 +2296,7 @@ def cmd_system(args):
                  f"{trunc_mid(_alarm, 200)}, refusing to persist. "
                  "Nothing was written.")
         _stored = None
-        if os.path.isfile(_fp) and not os.path.islink(_fp):
+        if os.path.isfile(_fp) and not _is_link(_fp):
             try:
                 # Bounded: a huge or swapped-in .generation must not
                 # be loaded whole; oversized counts as mismatched.
@@ -2219,7 +2326,7 @@ def cmd_system(args):
         # may be mixed generations until a covering --force rewrites all.
         _pending = None
         if _pending_path and os.path.lexists(_pending_path):
-            if os.path.islink(_pending_path) \
+            if _is_link(_pending_path) \
                     or not os.path.isfile(_pending_path):
                 _pending = {"fp": None, "chain": None, "bad": True}
             else:
@@ -2248,7 +2355,7 @@ def cmd_system(args):
                 fail(stale_message(_uncovered, _slug_dir))
             _journal_note = ""
             if _pending_path and os.path.isdir(_pending_path) \
-                    and not os.path.islink(_pending_path):
+                    and not _is_link(_pending_path):
                 _journal_note = (" The journal path is a directory: a "
                                  "covering --force removes it if empty; "
                                  "if it is not empty, inspect and remove "
@@ -2273,7 +2380,7 @@ def cmd_system(args):
         # replaces the symlink itself, so covered files stay exempt
         # here and are rechecked after writing, before the flip.)
         def _marker_state(_path):
-            if os.path.islink(_path):
+            if _is_link(_path):
                 _target = os.path.realpath(_path)
                 try:
                     _inside = os.path.commonpath(
@@ -2331,7 +2438,7 @@ def cmd_system(args):
         # an empty directory there; a non-empty one is never deleted
         # for the user, the message names the manual step instead.
         if _pending_path and os.path.isdir(_pending_path) \
-                and not os.path.islink(_pending_path):
+                and not _is_link(_pending_path):
             try:
                 os.rmdir(_pending_path)
             except OSError:
@@ -2370,8 +2477,7 @@ def cmd_system(args):
         written = sorted(f for f in after if before.get(f) != after[f])
         unchanged = sorted(f for f in before if f in after and before[f] == after[f])
         for _f in written:
-            if os.path.islink(_f) and os.path.commonpath(
-                    [os.path.realpath(_f), opts["output"]]) != opts["output"]:
+            if _is_link(_f) and not _within_root(os.path.realpath(_f), opts["output"]):
                 print(f"error: written file is a symlink escaping the "
                       f"project: {trunc_mid(_f, 200)}. Inspect it, remove "
                       "the symlink, then re-run with --force covering "
@@ -2395,7 +2501,7 @@ def cmd_system(args):
             print(f"written: {disp(f)}")
         fingerprint = pre_fingerprint
         for css in written:
-            if css.endswith("tokens.css") and not os.path.islink(css) \
+            if css.endswith("tokens.css") and not _is_link(css) \
                     and os.path.getsize(css) < 1024 * 1024:
                 # Full-file read or skip: rewriting a capped prefix
                 # would truncate the tail if the file grew meanwhile.
@@ -2430,7 +2536,7 @@ def cmd_system(args):
                               | getattr(os, "O_NONBLOCK", 0))
                 try:
                     import stat as _stat
-                    if _stat.S_ISREG(os.fstat(_fd).st_mode):
+                    if hasattr(os, "fchmod") and _stat.S_ISREG(os.fstat(_fd).st_mode):
                         os.fchmod(_fd, 0o600)
                 finally:
                     os.close(_fd)
@@ -2439,7 +2545,7 @@ def cmd_system(args):
             # Craft scale into the DTCG file upstream just wrote
             # (written files only, regular file, bounded read; an
             # unparseable file is left exactly as upstream left it).
-            if not os.path.islink(_tj):
+            if not _is_link(_tj):
                 _tj_text = _read_for_rewrite(_tj, 1024 * 1024)
                 if _tj_text is not None:
                     try:
@@ -2508,7 +2614,7 @@ def cmd_system(args):
                 for _f in _check:
                     if not os.path.lexists(_f):
                         continue
-                    if os.path.islink(_f):
+                    if _is_link(_f):
                         _bad.append(_f)
                         continue
                     if os.path.basename(_f) == "tokens.json":
@@ -2543,7 +2649,7 @@ def cmd_system(args):
                              or (_chain_last
                                  and _stored_gen != fingerprint)):
                 fp_path = os.path.join(slug_dir, ".generation")
-                if os.path.isdir(fp_path) and not os.path.islink(fp_path):
+                if os.path.isdir(fp_path) and not _is_link(fp_path):
                     warn("warning: .generation is a directory, "
                          "generation tracking disabled")
                 else:
@@ -2562,7 +2668,7 @@ def cmd_system(args):
                  if "/pages/" in f or os.path.basename(f) in ("tokens.css", "tokens.json")]
         stale_marker = os.path.join(slug_dir, ".stale") if slug_dir else None
         if stale_marker and os.path.isfile(stale_marker) \
-                and not os.path.islink(stale_marker):
+                and not _is_link(stale_marker):
             try:
                 marked = []
                 for ln in read_full(stale_marker, 65536).splitlines():
@@ -2623,7 +2729,7 @@ def cmd_system(args):
                 # that is a FIFO must not hang the NOT-written path.
                 try:
                     head = read_full(f, 400) \
-                        if not os.path.islink(f) else ""
+                        if not _is_link(f) else ""
                 except OSError:
                     head = ""
                 proj = re.search(r"Project:\s*(.+)", head)
@@ -2647,7 +2753,7 @@ def cmd_system(args):
         if "page" in opts:
             _page_file = os.path.join(opts["output"], "design-system", slug,
                                       "pages", safe_slug(opts["page"]) + ".md")
-            if _page_file in written and not os.path.islink(_page_file):
+            if _page_file in written and not _is_link(_page_file):
                 # Full read or none: rewriting a capped prefix would
                 # silently truncate a huge page override's tail.
                 _pt = _read_for_rewrite(_page_file)
@@ -2673,7 +2779,7 @@ def cmd_system(args):
         _token_files = [f for f in ("tokens.css", "tokens.json")
                         if os.path.isfile(os.path.join(
                             opts["output"], "design-system", slug, f))]
-        if os.path.isfile(_master_path) and not os.path.islink(_master_path) \
+        if os.path.isfile(_master_path) and not _is_link(_master_path) \
                 and (master_written or _token_files):
             # Full read or none: annotating a capped prefix and
             # writing it back silently truncated a huge hand-edited
@@ -2734,7 +2840,7 @@ def cmd_system(args):
             print("Token files written beside MASTER.md, read them from disk.")
         master_text = ""
         for f in written + master_unchanged:
-            if f.endswith("MASTER.md") and not os.path.islink(f):
+            if f.endswith("MASTER.md") and not _is_link(f):
                 try:
                     master_text = read_full(f, 2 * 1024 * 1024)
                 except OSError:
@@ -2758,7 +2864,7 @@ def cmd_system(args):
             slug_dir = os.path.join(opts["output"], "design-system",
                                     safe_slug(opts.get("project", "")))
             fp = os.path.join(slug_dir, ".generation")
-            if os.path.isfile(fp) and not os.path.islink(fp):
+            if os.path.isfile(fp) and not _is_link(fp):
                 os.unlink(fp)
             print("generation fingerprint invalidated and persist journal "
                   "kept, next persist will refuse mixed generations until "
@@ -2995,7 +3101,7 @@ def cmd_reference(keyword, offset=0):
     print(chunk)
     if offset + 4000 < len(body):
         print(f"[truncated at {offset + len(chunk)} of {len(body)} chars, "
-              f"continue with: python3 "
+              f"continue with: {PYTHON_CMD} "
               f"{shell_arg(os.path.join(ROOT, 'scripts', 'design.py'))} "
               f"reference {shell_arg(keyword)} {offset + len(chunk)}]")
 
@@ -4421,7 +4527,7 @@ let hasCraftKeyframe = false;
 VERIFY_RUNNER = r"""
 <script>
 (async () => {
-  const out = {issues: [], warnings: [], hasAnimation: false, hasKeyframe: false,
+  const out = {issues: [], warnings: [], width: innerWidth, hasAnimation: false, hasKeyframe: false,
                darkMatches: matchMedia('(prefers-color-scheme: dark)').matches};
   await new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r));
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 500))]); } catch (e) {}
@@ -4460,7 +4566,7 @@ def _find_chrome():
     if env_chrome and not (os.path.isfile(env_chrome) and os.access(env_chrome, os.X_OK)):
         fail(f"DESIGN_CHROME is set but not an executable file: {env_chrome}")
     homes = []
-    for cand_home in (os.path.expanduser("~"), str(Path(ROOT).resolve().parents[2])):
+    for cand_home in (os.path.expanduser("~"), str(Path(ROOT).resolve().parent.parent.parent)):
         if cand_home and cand_home not in homes:
             homes.append(cand_home)
     try:
@@ -4471,6 +4577,20 @@ def _find_chrome():
     except Exception:
         pass
     candidates = [env_chrome]
+    if os.name == "nt":
+        local = os.environ.get("LOCALAPPDATA", os.path.expanduser("~/AppData/Local"))
+        caches = [os.environ.get("PLAYWRIGHT_BROWSERS_PATH"), os.path.join(local, "ms-playwright")]
+        for cache in filter(None, caches):
+            for pattern in ("chromium_headless_shell-*/chrome*/chrome-headless-shell.exe",
+                            "chromium_headless_shell-*/chrome*/headless_shell.exe",
+                            "chromium-*/chrome*/chrome.exe"):
+                candidates.extend(sorted(glob.glob(os.path.join(glob.escape(cache), pattern)),
+                                         key=os.path.getmtime, reverse=True))
+        for base in (local, os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
+            if base:
+                candidates.extend(os.path.join(base, name) for name in
+                                  ("Google/Chrome/Application/chrome.exe",
+                                   "Microsoft/Edge/Application/msedge.exe"))
     for h in homes:
         candidates.append(os.path.join(
             h, "workspace/opt/chromium-headless/chrome-headless-shell"))
@@ -4480,6 +4600,9 @@ def _find_chrome():
     candidates += [shutil.which(n) or "" for n in
                    ("chromium", "chromium-browser", "google-chrome", "chrome")]
     chrome = next((c for c in candidates if c and os.path.exists(c)), None)
+    if not chrome and os.name == "nt":
+        fail("Chrome/Edge missing. Set DESIGN_CHROME to chrome.exe or msedge.exe, "
+             "or run python -m playwright install chromium")
     if not chrome:
         fail("headless chrome missing, reinstall with: pip install --target ~/workspace/opt/pylibs playwright && "
              "PYTHONPATH=~/workspace/opt/pylibs python3 -m playwright install chromium-headless-shell, "
@@ -4719,13 +4842,50 @@ def cmd_verify(path):
         _remaining = _deadline - time.monotonic()
         if _remaining <= 0:
             raise subprocess.TimeoutExpired(argv, 0)
-        return subprocess.run(argv, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace",
-                              timeout=min(25, _remaining))
+        # Full Chrome/Edge must run headless in a fresh profile. Never
+        # attach --dump-dom to the user's existing desktop session.
+        profile = tempfile.TemporaryDirectory(prefix="design-browser-")
+        try:
+            argv[1:1] = ["--headless", "--no-first-run", "--no-default-browser-check",
+                         "--disable-background-networking", "--disable-breakpad",
+                         "--user-data-dir=" + profile.name]
+            argv[0] = os.path.abspath(argv[0])
+            return subprocess.run(argv, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace",
+                                  cwd=os.path.dirname(argv[0]),
+                                  timeout=min(25, _remaining))
+        finally:
+            # Chromium helpers may still have open files after --dump-dom
+            # exits. Windows denies deletion until the last handle closes.
+            for delay in (0, .05, .1, .2, .4, .8):
+                time.sleep(delay)
+                try:
+                    profile.cleanup()
+                    break
+                except PermissionError:
+                    continue
+            else:
+                warn(f"warning: could not clean browser profile {profile.name}")
     def _render(width, use_axe, extra_flags=()):
         """Returns parsed probe dict, or None when it could not run."""
         nonce = secrets.token_hex(6)
         runner = VERIFY_RUNNER.replace("__GEO__", GEO_JS).replace("__NONCE__", nonce)
+        # Full Chromium on Windows clamps the top-level window to ~500px
+        # and reserves height for its toolbar even when headless. A srcdoc
+        # frame inherits the probe's base URL and has an exact CSS viewport.
+        framed = os.name == "nt" and "shell" not in os.path.basename(chrome).lower()
+        if framed:
+            runner = runner.replace("document.body.appendChild(pre);",
+                                    "parent.document.body.appendChild(pre);")
+
+        def viewport(source):
+            if not framed:
+                return source
+            from html import escape
+            return ('<!doctype html><meta charset="utf-8"><body style="margin:0">'
+                    f'<iframe style="border:0;width:{width}px;height:900px" '
+                    f'srcdoc="{escape(source)}"></iframe></body>')
+
         inject = (f"<script>{axe_js}</script>" if use_axe else "") + runner
         matches = list(re.finditer(r"</body\s*>", html, re.I))
         page = (html[:matches[-1].start()] + inject + html[matches[-1].start():]
@@ -4747,7 +4907,7 @@ def cmd_verify(path):
                     else:
                         page = f'<head><base href="{base}"></head>' + page
             with os.fdopen(fd, "w", encoding="utf-8") as f:
-                f.write(page)
+                f.write(viewport(page))
             import atexit, signal as _signal
             def _cleanup(tmp=tmp):
                 try:
@@ -4762,7 +4922,8 @@ def cmd_verify(path):
                 except (ValueError, OSError):
                     pass
             for attempt in (0, 1):
-                run = _run_chrome([chrome, "--disable-gpu", "--no-sandbox",
+                run = _run_chrome([chrome, "--disable-gpu",
+                     *([] if os.name == "nt" else ["--no-sandbox"]),
                      "--disable-extensions", "--hide-scrollbars",
                      "--proxy-server=127.0.0.1:9",
                      "--proxy-bypass-list=<-loopback>"] + list(extra_flags) +
@@ -4772,6 +4933,8 @@ def cmd_verify(path):
                                run.stdout, re.S)
                 if mm:
                     parsed = json.loads(mm.group(1))
+                    if parsed.get("width") != width:
+                        fail(f"requested {width}px but browser rendered {parsed.get('width')}px")
                     import html as _html_mod
                     parsed["issues"] = [_html_mod.unescape(i)
                                         for i in parsed["issues"]]
@@ -4782,7 +4945,7 @@ def cmd_verify(path):
                     # Probe injection point may have been inside a
                     # template or comment; retry appended at the end.
                     with open(tmp, "w", encoding="utf-8") as f:
-                        f.write(html + inject)
+                        f.write(viewport(html + inject))
             return None
         finally:
             if tmp and os.path.exists(tmp):
@@ -4995,7 +5158,7 @@ def cmd_master(path, keyword=None, offset=0):
     print(body[offset:offset + 5000])
     if offset + 5000 < len(body):
         print(f"[truncated at {offset + 5000} of {len(body)} chars, continue "
-              f"with: python3 "
+              f"with: {PYTHON_CMD} "
               f"{shell_arg(os.path.join(ROOT, 'scripts', 'design.py'))} "
               f"master {shell_arg(path)} "
               f"{shell_arg(keyword)} {offset + 5000}]")
@@ -6186,7 +6349,13 @@ def _main():
 if __name__ == "__main__":
     _exit_code = 0
     try:
+        if os.name == "nt" and len(sys.argv) > 1 and sys.argv[1] in {
+                "search", "system", "verify", "validate"}:
+            _windows_process_tree()
         _main()
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"error: {disp(str(exc))}", file=sys.stderr)
+        _exit_code = 2
     except SystemExit as _e:
         _exit_code = _e.code if isinstance(_e.code, int) else 2
     except KeyboardInterrupt:

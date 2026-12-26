@@ -8,11 +8,43 @@ vendored open-source community tooling instead of hand-written rules.
 
 Copy this folder into your agent's skills directory, e.g.
 `~/.claude/skills/lean-design-system/` or `~/.codex/skills/`.
-Requires python3. The `verify` command also needs a headless
-Chromium/Chrome: it looks at `$DESIGN_CHROME`, then
+Requires Python 3.10+ (Windows tested with Python 3.12). The `verify`
+command also needs Chromium. On Unix it looks at `$DESIGN_CHROME`, then
 `~/workspace/opt/chromium-headless/`, then the Playwright cache, then
-`chromium`/`google-chrome` on PATH. On Windows, install Chrome and
-set `DESIGN_CHROME` to its path if it is not on PATH.
+`chromium`/`google-chrome` on PATH.
+
+### Windows (PowerShell)
+
+From the skill folder, use the real Python interpreter on PATH. If
+`python` opens the Microsoft Store, substitute `py -3` or the absolute
+path to python.exe. Keep this directory named `lean-design-system`.
+
+```powershell
+python -I -X utf8 scripts/design.py validate
+python -I -X utf8 scripts/design.py search "仪表盘 配色" --domain color
+python -I -X utf8 scripts/design.py system "analytics dashboard" -p "示例" --density 9
+python -I -X utf8 scripts/design.py verify "C:\Projects\My App\index.html"
+```
+
+Windows checks `DESIGN_CHROME`, the Playwright cache (including
+`PLAYWRIGHT_BROWSERS_PATH`), standard Chrome and Edge installations,
+then PATH. To override discovery, set
+`$env:DESIGN_CHROME = 'C:\Program Files\Google\Chrome\Application\chrome.exe'`.
+Use trusted HTML only. Full Windows Chrome/Edge runs the probe in a
+fixed-size srcdoc frame to avoid minimum window sizes. Pages that need
+top-level navigation or rely on their URL may behave differently.
+Prefer Playwright's headless shell for these pages.
+
+For MCP, set the example's `command` to the full path from
+`(Get-Command python.exe).Source`, and the last argument to the absolute
+path to `scripts/mcp_server.py`. Use forward slashes in JSON paths.
+For the skill alone, copy `SKILL.md`, `skill.yaml`, `UPSTREAM.md`,
+`scripts/`, `references/` and `upstream/` together to the skill directory.
+Restart the client or start a fresh session after installing.
+
+Run `python -I -X utf8 tests/test_runtime.py` in a full checkout for
+CLI, concurrent persistence, recovery, browser and seven MCP tool checks.
+Tests write only temporary projects and use the bundled HTML fixtures.
 
 ## Use
 

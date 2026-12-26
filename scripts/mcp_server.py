@@ -256,9 +256,24 @@ WRITE_BLOCK_DIRS = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc",
 WRITE_BLOCK_EXACT = ("/", "/home", "/Users") + HOMES
 
 
+if os.name == "nt":
+    _system = tuple(os.environ[k] for k in
+                    ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
+                    if os.environ.get(k))
+    READ_BLOCK_DIRS += _system
+    WRITE_BLOCK_DIRS += _system
+
+
 def _under(path, dirs):
-    return any(path == d or path.startswith(d.rstrip("/") + "/")
-               for d in dirs)
+    path = os.path.normcase(path)
+    for d in dirs:
+        base = os.path.normcase(os.path.abspath(d))
+        try:
+            if os.path.commonpath([path, base]) == base:
+                return True
+        except ValueError:  # different drives
+            continue
+    return False
 
 
 def clean(s, cap=ECHO_CAP):
@@ -302,7 +317,7 @@ class ToolError(Exception):
 def run_design(argv, timeout=120):
     try:
         r = subprocess.run([sys.executable, "-I", "-X", "utf8", DESIGN]
-                           + argv, capture_output=True, text=True,
+                           + argv, capture_output=True, text=True, encoding="utf-8",
                            timeout=timeout)
     except subprocess.TimeoutExpired:
         raise ToolError(f"command timed out after {timeout}s, retry or "
@@ -340,7 +355,9 @@ def check_path(path, suffixes, what):
 
 def check_write_dir(out):
     real = os.path.realpath(out)
-    if real in WRITE_BLOCK_EXACT or _under(real, WRITE_BLOCK_DIRS):
+    if os.path.dirname(real) == real or any(
+            os.path.normcase(real) == os.path.normcase(os.path.abspath(d))
+            for d in WRITE_BLOCK_EXACT) or _under(real, WRITE_BLOCK_DIRS):
         raise ToolError(f"output_dir {clean(out)!r} is a system, home, "
                         "credential or skill directory, refusing to "
                         "write there; pass a project subdirectory")

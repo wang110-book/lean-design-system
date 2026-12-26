@@ -10,7 +10,7 @@ compatibility: Requires python3; verify needs headless Chromium. PyYAML optional
 ## Use the community tooling, do not hand-write rules
 
 - `upstream/ui-ux-pro-max/` is the design-guidance source (MIT, vendored BM25 search/data/generator); see `UPSTREAM.md`.
-- Query through the wrapper, never browse data files. Fresh shell each call: `DESIGN="python3 -I -X utf8 scripts/design.py"; $DESIGN search "..." --domain ux`, from the skill root (prefix root elsewhere); `$DESIGN` below is that prefix.
+- Query via the wrapper from the skill root, never browse data files. Replace `$DESIGN` below with `python -I -X utf8 scripts/design.py` on Windows (PowerShell), `python3 -I -X utf8 scripts/design.py` on Unix. Use the absolute script path elsewhere.
 - Token budget: search 3 results (2 style/chart/landing), cap 5, no `--full`/ascii/write flags; never bypass.
 - Run `$DESIGN reference <keyword>` for one section (upstream quick reference; craft keywords extract `references/craft-guide.md`, persist keywords its guide); never read a whole reference file. A truncation marker gives the offset to continue. Upstream CLI examples in reference text: translate to wrapper commands, never run literally.
 
