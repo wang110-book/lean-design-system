@@ -1,0 +1,166 @@
+{
+  "pages": [
+    {
+      "path": "craft-rerun/plugin/t1-dashboard.html",
+      "group": "analytics",
+      "flows": [
+        {
+          "name": "Favorite and sync",
+          "steps": [
+            {
+              "expect": "[data-fav=\"0\"]",
+              "attribute": [
+                "aria-pressed",
+                "true"
+              ]
+            },
+            {
+              "click": "[data-fav=\"0\"]",
+              "feedbackMs": 100
+            },
+            {
+              "expect": "[data-fav=\"0\"]",
+              "attribute": [
+                "aria-pressed",
+                "false"
+              ]
+            },
+            {
+              "expect": "#favSummary",
+              "text": "已同步"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "landing-fix/blind/page-a.html",
+      "group": "site",
+      "flows": [
+        {
+          "name": "Annual pricing",
+          "steps": [
+            {
+              "click": "#bill-y",
+              "feedbackMs": 100
+            },
+            {
+              "expect": "#bill-y",
+              "attribute": [
+                "aria-pressed",
+                "true"
+              ]
+            },
+            {
+              "expect": "span[data-y=\"¥14\"]",
+              "text": "¥14"
+            },
+            {
+              "click": "#bill-m"
+            },
+            {
+              "expect": "span[data-y=\"¥14\"]",
+              "text": "¥18"
+            }
+          ]
+        },
+        {
+          "name": "Waitlist validation and success",
+          "steps": [
+            {
+              "click": "#wl-btn"
+            },
+            {
+              "expect": "#wl-email",
+              "attribute": [
+                "aria-invalid",
+                "true"
+              ]
+            },
+            {
+              "expect": "#wl-email",
+              "focused": true
+            },
+            {
+              "fill": "#wl-email",
+              "value": "qa@example.invalid"
+            },
+            {
+              "press": "Enter"
+            },
+            {
+              "expect": "#wl-btn",
+              "enabled": false
+            },
+            {
+              "expect": "#wl-msg",
+              "text": "收到了"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "craft-rerun/plugin/t3-settings.html",
+      "group": "account",
+      "flows": [
+        {
+          "name": "Dialog keyboard escape",
+          "steps": [
+            {
+              "click": "#deleteBtn"
+            },
+            {
+              "expect": "#overlay",
+              "visible": true
+            },
+            {
+              "expect": "#cancelBtn",
+              "focused": true
+            },
+            {
+              "press": "Escape"
+            },
+            {
+              "expect": "#overlay",
+              "visible": false
+            },
+            {
+              "expect": "#deleteBtn",
+              "focused": true
+            }
+          ]
+        },
+        {
+          "name": "Device empty and retry",
+          "steps": [
+            {
+              "click": "#tab-security"
+            },
+            {
+              "click": "[data-state=\"empty\"]"
+            },
+            {
+              "expect": "#stateZone",
+              "text": "没有其他登录设备"
+            },
+            {
+              "click": "[data-state=\"error\"]"
+            },
+            {
+              "expect": "#retryBtn",
+              "visible": true
+            },
+            {
+              "click": "#retryBtn"
+            },
+            {
+              "expect": "#stateZone",
+              "text": "当前"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

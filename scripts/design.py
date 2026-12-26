@@ -32,6 +32,9 @@
       骨架屏 extract references/craft-guide.md; persist keywords
       extract references/persist-guide.md), offset continues a
       truncated section.
+  design.py review <plan.json|file.html> [--previous report.json] [--baseline report.json]
+      Capture screenshots, run declared interactions, compare components
+      and write evidence for AI repairs. See references/review-guide.md.
   design.py verify <file.html>
       Smoke check at 390/768/1280 px: vendored axe-core (WCAG semantics
       and contrast) plus geometry smoke (overflow, 44/24px touch
@@ -6130,6 +6133,11 @@ def cmd_validate():
         problems.append("wrapper DOMAINS table drifted from expected set")
     for rel in ("SKILL.md", "skill.yaml", "UPSTREAM.md",
                 os.path.join("scripts", "recommend.py"),
+                os.path.join("scripts", "review.py"),
+                os.path.join("scripts", "review_probe.js"),
+                os.path.join("scripts", "review_report.html"),
+                os.path.join("scripts", "review-requirements.txt"),
+                os.path.join("references", "review-guide.md"),
                 os.path.join("scripts", "mcp_server.py"),
                 os.path.join("references", "mcp-config.example.json"),
                 os.path.join("upstream", "ui-ux-pro-max", "LICENSE")):
@@ -6340,6 +6348,33 @@ def cmd_validate():
         sys.exit(1)
     print("local references ok")
 
+def cmd_review(args):
+    opts, paths = parse_args(args, {"previous": ["--previous"], "baseline": ["--baseline"]}, {})
+    if len(paths) != 1:
+        fail("usage: review <plan.json|file.html> [--previous report.json] [--baseline report.json]")
+    source = Path(paths[0]).resolve()
+    if not source.is_file() or source.suffix.lower() not in (".json", ".html", ".htm"):
+        fail("review expects an existing plan.json or local HTML page")
+    runtime = Path.home() / ".cache/lean-design-system/review-v1"
+    python = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    python = os.environ.get("DESIGN_REVIEW_PYTHON") or (str(python) if python.is_file() else sys.executable)
+    worker = os.path.join(ROOT, "scripts", "review.py")
+    try:
+        result = subprocess.run([python, "-I", "-X", "utf8", worker, str(source),
+                                 os.path.abspath(_find_chrome()), opts.get("previous", ""),
+                                 opts.get("baseline", "")], timeout=180, encoding="utf8",
+                                errors="replace", capture_output=True, preexec_fn=(
+                                    None if os.name == "nt" else _pdeath_preexec))
+    except subprocess.TimeoutExpired:
+        fail("review exceeded 180 seconds. Split the plan. No passing result.")
+    if result.stderr:
+        warn(result.stderr[-1000:])
+    if result.returncode not in (0, 1) or not result.stdout.startswith("Review "):
+        fail("browser review incomplete, check the plan, runtime and references/review-guide.md")
+    print(result.stdout.rstrip())
+    sys.exit(result.returncode)
+
+
 def _main():
         args = sys.argv[1:]
         if not args:
@@ -6357,7 +6392,7 @@ def _main():
             if not _cmd_system_designmd(args[1:]):
                 cmd_system(args[1:])
         elif len(args) == 2 and args[0] in ("search", "system", "registries",
-                                            "reference", "verify", "master", "validate") \
+                                            "reference", "verify", "review", "master", "validate") \
                 and args[1] in ("--help", "-h"):
             print(__doc__)
         elif args[0] == "registries":
@@ -6368,6 +6403,8 @@ def _main():
             if len(args) not in (2, 3) or (len(args) == 3 and not re.fullmatch(r"[0-9]{1,9}", args[2])):
                 fail("usage: design.py reference <keyword> [offset]")
             cmd_reference(args[1], int(args[2]) if len(args) == 3 else 0)
+        elif args[0] == "review":
+            cmd_review(args[1:])
         elif args[0] == "verify":
             if len(args) != 2:
                 fail("usage: design.py verify <file.html>")
@@ -6389,7 +6426,7 @@ if __name__ == "__main__":
     _exit_code = 0
     try:
         if os.name == "nt" and len(sys.argv) > 1 and sys.argv[1] in {
-                "search", "system", "verify", "validate"}:
+                "search", "system", "verify", "review", "validate"}:
             _windows_process_tree()
         _main()
     except (OSError, subprocess.TimeoutExpired) as exc:

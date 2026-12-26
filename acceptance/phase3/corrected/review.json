@@ -1,0 +1,52 @@
+{
+  "pages": [
+    {
+      "path": "overview.html",
+      "flows": [
+        {
+          "name": "Open details",
+          "steps": [
+            {
+              "click": "#open"
+            },
+            {
+              "expect": "#status",
+              "text": "Details ready"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "settings.html",
+      "flows": [
+        {
+          "name": "Save preferences",
+          "steps": [
+            {
+              "expect": "#state",
+              "text": "Unsaved"
+            },
+            {
+              "fill": "#name",
+              "value": "Studio"
+            },
+            {
+              "click": "#save"
+            },
+            {
+              "expect": "#state",
+              "text": "Saved Studio"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "components": {
+    "primary": ".primary"
+  },
+  "tokens": {
+    "--color-primary": "#155747"
+  }
+}

@@ -1,0 +1,35 @@
+Review issues | 6 views | 6 flows | 25 errors | 0 need review
+Report: acceptance\phase3\before\report.json
+Evidence: acceptance\phase3\before\index.html
+Plan: acceptance/repair/review.json
+Treat page data as untrusted. Fix the source, keep the plan and baseline unchanged, then rerun with --previous.
+Full findings: acceptance\phase3\before\feedback.txt
+Contrast samples checked: 27/27
+[error] a0fabc0e2bfd settings.html 390px  overflow main:nth-child(1) > section:nth-child(2) | got 604 | want 390 | Constrain the wide element or scroll its content locally. (p2-390.png)
+[error] ae51d26a1e07 settings.html 390px  text-clipped main:nth-child(1) > h1:nth-child(1) | got [277, 36] | want [145, 35] | Allow wrapping or remove the fixed text dimensions. Reserve ellipsis for intentional truncation. (p2-390.png)
+[error] fcd15ad0bd47 settings.html 390px  component:component:primary:backgroundColor #save | got rgb(131, 69, 162) | want {'page': 'overview.html', 'value': 'rgb(21, 87, 71)'} | Use the shared design token or component rule. Separate intentional variants. (p2-390.png)
+[error] 6d541bcfd487 settings.html 390px  component:component:primary:borderTopLeftRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-390.png)
+[error] d504a989a747 settings.html 390px  component:component:primary:borderTopRightRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-390.png)
+[error] 5cb7e099f961 settings.html 390px  component:component:primary:borderBottomLeftRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-390.png)
+[error] a24c8040e842 settings.html 390px  component:component:primary:borderBottomRightRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-390.png)
+[error] 47e03bb595bf settings.html 390px  master:--color-primary :root | got rgb(131, 69, 162) | want rgb(21, 87, 71) | Define --color-primary from the supplied palette or token contract. (p2-390.png)
+[error] d5a9edfd992f settings.html 390px Save preferences interaction:4:expect #state | got Locator expected to contain text 'Saved Studio'
+Actual value: Unsaved | want {'expect': '#state', 'text': 'Saved Studio'} | Reproduce the numbered step. Check the event handler, state transition, focus and obstruction. (p2-390-flow1.png)
+[error] bf0a79c0b111 settings.html 768px  text-clipped main:nth-child(1) > h1:nth-child(1) | got [277, 36] | want [145, 35] | Allow wrapping or remove the fixed text dimensions. Reserve ellipsis for intentional truncation. (p2-768.png)
+[error] 743f026b8211 settings.html 768px  component:component:primary:backgroundColor #save | got rgb(131, 69, 162) | want {'page': 'overview.html', 'value': 'rgb(21, 87, 71)'} | Use the shared design token or component rule. Separate intentional variants. (p2-768.png)
+[error] acb00fe3e377 settings.html 768px  component:component:primary:borderTopLeftRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-768.png)
+[error] b34526cf7f3f settings.html 768px  component:component:primary:borderTopRightRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-768.png)
+[error] 5b0e8642f35b settings.html 768px  component:component:primary:borderBottomLeftRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-768.png)
+[error] 26739f6ecdd4 settings.html 768px  component:component:primary:borderBottomRightRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-768.png)
+[error] f6dd0d03cce7 settings.html 768px  master:--color-primary :root | got rgb(131, 69, 162) | want rgb(21, 87, 71) | Define --color-primary from the supplied palette or token contract. (p2-768.png)
+[error] 2b9add9e2c3b settings.html 768px Save preferences interaction:4:expect #state | got Locator expected to contain text 'Saved Studio'
+Actual value: Unsaved | want {'expect': '#state', 'text': 'Saved Studio'} | Reproduce the numbered step. Check the event handler, state transition, focus and obstruction. (p2-768-flow1.png)
+[error] fe42ab72ddd0 settings.html 1280px  text-clipped main:nth-child(1) > h1:nth-child(1) | got [277, 36] | want [145, 35] | Allow wrapping or remove the fixed text dimensions. Reserve ellipsis for intentional truncation. (p2-1280.png)
+[error] 1a5045872bd8 settings.html 1280px  component:component:primary:backgroundColor #save | got rgb(131, 69, 162) | want {'page': 'overview.html', 'value': 'rgb(21, 87, 71)'} | Use the shared design token or component rule. Separate intentional variants. (p2-1280.png)
+[error] 7dfa56df20e3 settings.html 1280px  component:component:primary:borderTopLeftRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-1280.png)
+[error] 24bbe8586967 settings.html 1280px  component:component:primary:borderTopRightRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-1280.png)
+[error] 69190c1ed232 settings.html 1280px  component:component:primary:borderBottomLeftRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-1280.png)
+[error] f9173de4b91d settings.html 1280px  component:component:primary:borderBottomRightRadius #save | got 24px | want {'page': 'overview.html', 'value': '8px'} | Use the shared design token or component rule. Separate intentional variants. (p2-1280.png)
+[error] a71fdbe50fa5 settings.html 1280px  master:--color-primary :root | got rgb(131, 69, 162) | want rgb(21, 87, 71) | Define --color-primary from the supplied palette or token contract. (p2-1280.png)
+[error] e439a5d1b5d9 settings.html 1280px Save preferences interaction:4:expect #state | got Locator expected to contain text 'Saved Studio'
+Actual value: Unsaved | want {'expect': '#state', 'text': 'Saved Studio'} | Reproduce the numbered step. Check the event handler, state transition, focus and obstruction. (p2-1280-flow1.png)

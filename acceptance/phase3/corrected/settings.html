@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace settings</title><link rel="stylesheet" href="base.css">
+<style>
+section { max-width: 580px; }
+</style></head><body><main><h1>Workspace settings</h1>
+<section><label for="name">Display name</label><input id="name" value="Team">
+<button id="save" class="primary">Save preferences</button>
+<p id="state" role="status">Unsaved</p></section></main>
+<script>
+document.querySelector('#save').onclick = () => {
+  document.querySelector('#state').textContent = 'Saved ' + document.querySelector('#name').value;
+};
+</script>
+</body></html>

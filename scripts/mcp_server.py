@@ -170,6 +170,22 @@ TOOLS = [
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
     {
+        "name": "review_ui",
+        "description": (
+            "Review a trusted local HTML page or a JSON plan with multiple pages and "
+            "scripted user flows. Captures screenshots in a new local report directory. "
+            "Returns findings, repair instructions and report paths. Fix source files "
+            "and repeat the same plan with previous set to the prior report.json. "
+            "Use baseline only for a separately approved passing screenshot reference. "
+            "Exit 1 indicates findings, 2 means incomplete. See references/review-guide.md."),
+        "inputSchema": _schema({
+            "path": _str("Local plan.json or trusted HTML path", maxLength=1000),
+            "previous": _str("Previous report.json from the same plan", maxLength=1000),
+            "baseline": _str("Approved report.json for visual comparison", maxLength=1000),
+        }, ["path"]),
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
         "name": "verify_page",
         "description": (
             "Smoke-check a generated HTML file at 390/768/1280px: "
@@ -431,6 +447,12 @@ def call_tool(name, args):
         if args.get("offset"):
             argv.append(str(args["offset"]))
         return run_design(argv)
+    if name == "review_ui":
+        argv = ["review", check_path(args["path"], (".json", ".html", ".htm"), "review")]
+        for key in ("previous", "baseline"):
+            if key in args:
+                argv += ["--" + key, check_path(args[key], (".json",), key)]
+        return run_design(argv, timeout=200)
     if name == "verify_page":
         path = check_path(args["path"], (".html", ".htm"), "verify")
         return run_design(["verify", path], timeout=300)
@@ -712,7 +734,7 @@ def main():
                     "instructions": "Design-system guidance with token "
                                     "caps. One generate_system plus at "
                                     "most two search_design plus "
-                                    "verify_page is the default path.",
+                                    "verify_page is the default path. Use review_ui with a plan for screenshots, interactions and shared components.",
                 })
             continue
         if method == "ping":
@@ -747,7 +769,7 @@ def main():
             try:
                 text_out, code = call_tool(name, args)
                 is_error = code not in (0, 1) or (
-                    name != "verify_page" and code != 0)
+                    name not in ("verify_page", "review_ui") and code != 0)
                 # verify exit 1 means issues found, a normal result
                 result = {"content": [{"type": "text",
                                        "text": text_out}],

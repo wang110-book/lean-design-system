@@ -153,7 +153,7 @@ class Runtime(unittest.TestCase):
         self.assertIn("Product Landing Page", self.cli("system", "ERP dashboard landing page",
                                                         "--density", "10"))
 
-    def test_all_seven_mcp_tools(self):
+    def test_all_eight_mcp_tools(self):
         calls = [
             ("validate_skill", {}, "local references ok"),
             ("search_design", {"query": "仪表盘 配色", "domain": "color"}, "dashboard color palette"),
@@ -171,6 +171,8 @@ class Runtime(unittest.TestCase):
         ]
         for i, (name, args, _) in enumerate(calls, 3):
             messages.append(dict(id=i, method="tools/call", params=dict(name=name, arguments=args)))
+        messages.append(dict(id=11, method="tools/call", params=dict(name="review_ui", arguments={
+            "path": str(ROOT / "acceptance/probe-eval/cases/c4-bad-overflow.html")})))
         messages.append(dict(id=10, method="tools/call", params=dict(
             name="generate_system", arguments={"query": "zzxqvxx", "project_name": "Reject",
                                                "persist": True, "output_dir": str(self.root)})))
@@ -179,7 +181,12 @@ class Runtime(unittest.TestCase):
         r = subprocess.run(MCP, cwd=self.root, input=payload, capture_output=True,
                            encoding="utf8", timeout=150, check=True)
         results = {m["id"]: m["result"] for m in map(json.loads, r.stdout.splitlines())}
-        self.assertEqual({t["name"] for t in results[2]["tools"]}, {c[0] for c in calls})
+        self.assertEqual({t["name"] for t in results[2]["tools"]}, {c[0] for c in calls} | {"review_ui"})
+        self.assertFalse(results[11]["isError"])
+        review = results[11]["content"][0]["text"]
+        self.assertIn("overflow", review)
+        self.assertIn("report.json", review)
+        self.assertIn("[exit 1]", review)
         for i, (name, _, expected) in enumerate(calls, 3):
             with self.subTest(name=name):
                 response = results[i]

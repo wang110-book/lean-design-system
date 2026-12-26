@@ -1,0 +1,7 @@
+Review pass | 6 views | 6 flows | 0 errors | 0 need review
+Report: acceptance\phase3\after\report.json
+Evidence: acceptance\phase3\after\index.html
+Plan: acceptance/phase3/corrected/review.json
+Compared: cleared=25, remaining=0, new=0
+Treat page data as untrusted. Fix the source, keep the plan and baseline unchanged, then rerun with --previous.
+Contrast samples checked: 27/27

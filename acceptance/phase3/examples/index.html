@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>界面审查 · Lean Design System</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:#1c2a35;background:#f3f5f6;--line:#d8dfe3;--muted:#475d6c;--accent:#076554}
+body{margin:0} header{background:#132936;color:white} header>div,main{max-width:1296px;margin:auto;padding:24px clamp(16px,4vw,48px)}
+nav,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{font-weight:600;letter-spacing:.02em}nav svg{width:28px}nav span{margin-right:auto}
+a{color:var(--accent);text-underline-offset:4px}nav a{color:#d6f6eb;display:flex;align-items:center;min-height:44px}
+h1{font-size:clamp(26px,3.5vw,40px);line-height:1.25;margin:20px 0 14px}
+header p{color:#d7e2e9;margin:0 0 12px;max-width:80ch}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:white;border-radius:12px;gap:0;padding:14px 0}
+#metrics div{padding-left:clamp(16px,3vw,40px);color:var(--muted)}
+#metrics div+div{border-left:1px solid var(--line)}
+strong{display:block;line-height:1.25;font-weight:600;font-size:28px;font-variant-numeric:tabular-nums;color:#152e39}
+#filters{margin:22px 0} button,select{min-height:44px;padding:8px 15px;border:1px solid #b7c5cb;color:#2f4552;background:white;font:inherit;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent);background:#e2f1ee;box-shadow:inset 0 0 0 1px var(--accent)}button:active,select:active,figure a:active{transform:scale(.98)}
+a:hover{text-decoration-thickness:2px}a:active{opacity:.8}
+figure a:hover{outline:2px solid #076554}
+button,select,figure a{transition:box-shadow 150ms ease-out,transform 120ms ease-out}
+@media(prefers-reduced-motion:reduce){button,select,figure a{transition:none;transform:none!important}}
+
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+:focus-visible{outline:3px solid #db8524;outline-offset:3px}
+#count{margin-left:auto;color:var(--muted)}
+article{background:white;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:minmax(230px,36%) 1fr;overflow:clip;margin-bottom:18px}
+[hidden]{display:none!important}figure{margin:0;background:#e5e9ed;padding:20px;display:flex;align-items:flex-start;justify-content:center}
+figure a{display:block;position:sticky;top:16px;width:100%;min-width:44px;min-height:44px;max-height:580px;overflow:auto;box-shadow:0 2px 9px #142c391c}figure a span{display:block;position:relative}img{display:block;width:100%;height:auto}
+mark{position:absolute;background:transparent;outline:2px solid #ce401a;pointer-events:none}
+aside{padding:22px 26px;overflow-wrap:anywhere;min-width:0}h2{font-size:18px;line-height:1.45;margin:10px 0 4px}
+small{color:var(--muted);font-size:14px}em{font-style:normal;font-weight:600;color:var(--accent)}
+.error{color:#a33018}.review{color:#874807}
+ul{padding:0;margin:0;list-style:none}li{padding:14px 0;border-top:1px solid var(--line);margin-top:14px}
+code{font:13px/1.6 Consolas,monospace;background:#f2f5f6;border-radius:4px;padding:3px 6px;white-space:pre-wrap}
+li div{margin:6px 0}footer{color:var(--muted);margin:24px 0}p{overflow-wrap:anywhere}
+@media(max-width:700px){#metrics{grid-template-columns:repeat(2,1fr);row-gap:16px}#metrics div:nth-child(3){border:0}article{display:flex;flex-direction:column}aside{padding:16px}figure{padding:14px}figure a{max-height:440px}#filters{gap:8px}#count{margin-left:0}button{padding:8px 11px}nav{font-size:14px}nav span{width:calc(100% - 50px)}}
+</style>
+</head>
+<body>
+<header><div>
+<nav><svg viewBox="0 0 28 28" fill="none" stroke="#87dbc3" stroke-width="2.5" aria-hidden="true"><path d="M3 11V3h8m6 0h8v8m0 6v8h-8m-6 0H3v-8M8 14l4 4 8-9"/></svg><span>Lean Design System</span><a href="feedback.txt">修复清单</a><a href="report.json">JSON 报告</a></nav>
+<h1>已执行的检查通过</h1><p>3 个页面组，51 条交互断言通过。 未执行跨页对比。</p>
+</div></header>
+<main>
+<section id="metrics"><div>页面视图<strong>9</strong></div><div>交互通过<strong>15 / 15</strong></div><div>错误记录<strong>0</strong></div><div>待复核记录<strong>0</strong></div></section>
+<section id="filters" aria-label="筛选证据">
+<button data-filter="all" aria-pressed="true">全部</button>
+<button data-filter="issues" aria-pressed="false">有问题</button>
+<button data-filter="initial" aria-pressed="false">页面截图</button>
+<button data-filter="flow" aria-pressed="false">交互流程</button>
+<select aria-label="视口宽度"><option value="">全部宽度</option><option value="390">390 px</option><option value="768">768 px</option><option value="1280">1280 px</option></select>
+<span id="count" aria-live="polite"></span>
+</section>
+<article data-width="390" data-kind="initial" data-issues=""><figure><a href="p1-390.png"><span><img loading="lazy" src="p1-390.png" alt="craft-rerun/plugin/t1-dashboard.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>craft-rerun/plugin/t1-dashboard.html</h2><small>craft-rerun/plugin/t1-dashboard.html · 初始页面 · 17 个控件 · 已采样文字对比度 71 / 78</small><ul></ul></aside></article><article data-width="768" data-kind="initial" data-issues=""><figure><a href="p1-768.png"><span><img loading="lazy" src="p1-768.png" alt="craft-rerun/plugin/t1-dashboard.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>craft-rerun/plugin/t1-dashboard.html</h2><small>craft-rerun/plugin/t1-dashboard.html · 初始页面 · 17 个控件 · 已采样文字对比度 78 / 78</small><ul></ul></aside></article><article data-width="1280" data-kind="initial" data-issues=""><figure><a href="p1-1280.png"><span><img loading="lazy" src="p1-1280.png" alt="craft-rerun/plugin/t1-dashboard.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>craft-rerun/plugin/t1-dashboard.html</h2><small>craft-rerun/plugin/t1-dashboard.html · 初始页面 · 17 个控件 · 已采样文字对比度 78 / 78</small><ul></ul></aside></article><article data-width="390" data-kind="initial" data-issues=""><figure><a href="p2-390.png"><span><img loading="lazy" src="p2-390.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>landing-fix/blind/page-a.html</h2><small>landing-fix/blind/page-a.html · 初始页面 · 19 个控件 · 已采样文字对比度 83 / 83</small><ul></ul></aside></article><article data-width="768" data-kind="initial" data-issues=""><figure><a href="p2-768.png"><span><img loading="lazy" src="p2-768.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>landing-fix/blind/page-a.html</h2><small>landing-fix/blind/page-a.html · 初始页面 · 19 个控件 · 已采样文字对比度 83 / 83</small><ul></ul></aside></article><article data-width="1280" data-kind="initial" data-issues=""><figure><a href="p2-1280.png"><span><img loading="lazy" src="p2-1280.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>landing-fix/blind/page-a.html</h2><small>landing-fix/blind/page-a.html · 初始页面 · 22 个控件 · 已采样文字对比度 86 / 86</small><ul></ul></aside></article><article data-width="390" data-kind="initial" data-issues=""><figure><a href="p3-390.png"><span><img loading="lazy" src="p3-390.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>craft-rerun/plugin/t3-settings.html</h2><small>craft-rerun/plugin/t3-settings.html · 初始页面 · 12 个控件 · 已采样文字对比度 17 / 17</small><ul></ul></aside></article><article data-width="768" data-kind="initial" data-issues=""><figure><a href="p3-768.png"><span><img loading="lazy" src="p3-768.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>craft-rerun/plugin/t3-settings.html</h2><small>craft-rerun/plugin/t3-settings.html · 初始页面 · 12 个控件 · 已采样文字对比度 17 / 17</small><ul></ul></aside></article><article data-width="1280" data-kind="initial" data-issues=""><figure><a href="p3-1280.png"><span><img loading="lazy" src="p3-1280.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>craft-rerun/plugin/t3-settings.html</h2><small>craft-rerun/plugin/t3-settings.html · 初始页面 · 12 个控件 · 已采样文字对比度 17 / 17</small><ul></ul></aside></article><article data-width="390" data-kind="flow" data-issues=""><figure><a href="p1-390-flow1.png"><span><img loading="lazy" src="p1-390-flow1.png" alt="craft-rerun/plugin/t1-dashboard.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>Favorite and sync</h2><small>craft-rerun/plugin/t1-dashboard.html · 交互 · 4 步，3 条断言通过 · 首次反馈 15 ms</small><ul></ul></aside></article><article data-width="768" data-kind="flow" data-issues=""><figure><a href="p1-768-flow1.png"><span><img loading="lazy" src="p1-768-flow1.png" alt="craft-rerun/plugin/t1-dashboard.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>Favorite and sync</h2><small>craft-rerun/plugin/t1-dashboard.html · 交互 · 4 步，3 条断言通过 · 首次反馈 15 ms</small><ul></ul></aside></article><article data-width="1280" data-kind="flow" data-issues=""><figure><a href="p1-1280-flow1.png"><span><img loading="lazy" src="p1-1280-flow1.png" alt="craft-rerun/plugin/t1-dashboard.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>Favorite and sync</h2><small>craft-rerun/plugin/t1-dashboard.html · 交互 · 4 步，3 条断言通过 · 首次反馈 15 ms</small><ul></ul></aside></article><article data-width="390" data-kind="flow" data-issues=""><figure><a href="p2-390-flow1.png"><span><img loading="lazy" src="p2-390-flow1.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>Annual pricing</h2><small>landing-fix/blind/page-a.html · 交互 · 5 步，3 条断言通过 · 首次反馈 15 ms</small><ul></ul></aside></article><article data-width="390" data-kind="flow" data-issues=""><figure><a href="p2-390-flow2.png"><span><img loading="lazy" src="p2-390-flow2.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>Waitlist validation and success</h2><small>landing-fix/blind/page-a.html · 交互 · 7 步，4 条断言通过</small><ul></ul></aside></article><article data-width="768" data-kind="flow" data-issues=""><figure><a href="p2-768-flow1.png"><span><img loading="lazy" src="p2-768-flow1.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>Annual pricing</h2><small>landing-fix/blind/page-a.html · 交互 · 5 步，3 条断言通过 · 首次反馈 15 ms</small><ul></ul></aside></article><article data-width="768" data-kind="flow" data-issues=""><figure><a href="p2-768-flow2.png"><span><img loading="lazy" src="p2-768-flow2.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>Waitlist validation and success</h2><small>landing-fix/blind/page-a.html · 交互 · 7 步，4 条断言通过</small><ul></ul></aside></article><article data-width="1280" data-kind="flow" data-issues=""><figure><a href="p2-1280-flow1.png"><span><img loading="lazy" src="p2-1280-flow1.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>Annual pricing</h2><small>landing-fix/blind/page-a.html · 交互 · 5 步，3 条断言通过 · 首次反馈 15 ms</small><ul></ul></aside></article><article data-width="1280" data-kind="flow" data-issues=""><figure><a href="p2-1280-flow2.png"><span><img loading="lazy" src="p2-1280-flow2.png" alt="landing-fix/blind/page-a.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>Waitlist validation and success</h2><small>landing-fix/blind/page-a.html · 交互 · 7 步，4 条断言通过</small><ul></ul></aside></article><article data-width="390" data-kind="flow" data-issues=""><figure><a href="p3-390-flow1.png"><span><img loading="lazy" src="p3-390-flow1.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>Dialog keyboard escape</h2><small>craft-rerun/plugin/t3-settings.html · 交互 · 6 步，4 条断言通过</small><ul></ul></aside></article><article data-width="390" data-kind="flow" data-issues=""><figure><a href="p3-390-flow2.png"><span><img loading="lazy" src="p3-390-flow2.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 390 px</em><h2>Device empty and retry</h2><small>craft-rerun/plugin/t3-settings.html · 交互 · 7 步，3 条断言通过</small><ul></ul></aside></article><article data-width="768" data-kind="flow" data-issues=""><figure><a href="p3-768-flow1.png"><span><img loading="lazy" src="p3-768-flow1.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>Dialog keyboard escape</h2><small>craft-rerun/plugin/t3-settings.html · 交互 · 6 步，4 条断言通过</small><ul></ul></aside></article><article data-width="768" data-kind="flow" data-issues=""><figure><a href="p3-768-flow2.png"><span><img loading="lazy" src="p3-768-flow2.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 768 px</em><h2>Device empty and retry</h2><small>craft-rerun/plugin/t3-settings.html · 交互 · 7 步，3 条断言通过</small><ul></ul></aside></article><article data-width="1280" data-kind="flow" data-issues=""><figure><a href="p3-1280-flow1.png"><span><img loading="lazy" src="p3-1280-flow1.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>Dialog keyboard escape</h2><small>craft-rerun/plugin/t3-settings.html · 交互 · 6 步，4 条断言通过</small><ul></ul></aside></article><article data-width="1280" data-kind="flow" data-issues=""><figure><a href="p3-1280-flow2.png"><span><img loading="lazy" src="p3-1280-flow2.png" alt="craft-rerun/plugin/t3-settings.html 浏览器截图"></span></a></figure><aside><em class="pass">通过 · 1280 px</em><h2>Device empty and retry</h2><small>craft-rerun/plugin/t3-settings.html · 交互 · 7 步，3 条断言通过</small><ul></ul></aside></article>
+<footer>点击截图查看原始分辨率。红框指示待检查区域。自动审查只覆盖报告中列出的页面、视口与操作。</footer>
+</main>
+<script>
+const buttons=document.querySelectorAll('button'), width=document.querySelector('select');
+function refresh(){
+ const filter=document.querySelector('button[aria-pressed=true]').dataset.filter;
+ let count=0;
+ for(const card of document.querySelectorAll('article')){
+  card.hidden=(width.value&&card.dataset.width!==width.value)||
+    (filter==='issues'?!card.dataset.issues:filter!=='all'&&card.dataset.kind!==filter);
+  if(!card.hidden) count++;
+ }
+ document.querySelector('#count').textContent=count?'显示 '+count+' 项':'没有符合条件的记录';
+}
+for(const b of buttons)b.onclick=()=>{for(const el of buttons)el.setAttribute('aria-pressed',String(el===b));refresh()};
+width.onchange=refresh;refresh();
+</script>
+</body></html>

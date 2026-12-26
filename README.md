@@ -42,9 +42,30 @@ For the skill alone, copy `SKILL.md`, `skill.yaml`, `UPSTREAM.md`,
 `scripts/`, `references/` and `upstream/` together to the skill directory.
 Restart the client or start a fresh session after installing.
 
-Run `python -I -X utf8 tests/test_runtime.py` in a full checkout for
-CLI, concurrent persistence, recovery, browser and seven MCP tool checks.
-Tests write only temporary projects and use the bundled HTML fixtures.
+## Review the running UI
+
+Keep `verify` for quick accessibility and geometry checks. For screenshots,
+cross-page design rules and real browser interaction, install the optional
+review worker once in the isolated runtime described in the
+[review guide](references/review-guide.md). Then run
+
+```powershell
+python -I -X utf8 scripts/design.py review acceptance/ui-review.json
+python -I -X utf8 scripts/design.py review acceptance/repair/review.json
+```
+
+The second fixture is deliberately broken. Expect exit 1. The HTML report
+links to full-resolution evidence and repair notes. Give the AI the plan
+and feedback, fix source files in a disposable copy, and rerun the unchanged
+plan with `--previous <report.json>`. Use `--baseline` only for approved
+screenshots. The same workflow is available via MCP `review_ui`. Reports
+and screenshots stay under `~/.cache/lean-design-system/reviews/`.
+Use only trusted local fixtures and test data. Browser actions are explicit.
+
+For full regression coverage run `python -I -X utf8 -m unittest discover -s tests -v`
+in a checkout with review dependencies installed. Tests include CLI,
+persistence recovery, seven original MCP tools, the new browser review
+tool, malformed plans, negative controls and image comparisons.
 
 ## Matching a design to a brief
 

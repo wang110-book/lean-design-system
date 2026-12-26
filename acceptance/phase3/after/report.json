@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "plan": "671b03c3dee545e9e8a88d5d5276c2a8b2ab1f5f7b95976dc0eab21b3cd4e5b8",
+  "source": "acceptance/phase3/corrected/review.json",
+  "chromium": "157.0.8103.15",
+  "theme": "light",
+  "status": "pass",
+  "multi": true,
+  "groups": {
+    "default": 2
+  },
+  "views": [
+    {
+      "key": "p1-390",
+      "page": "overview.html",
+      "width": 390,
+      "image": "p1-390.png",
+      "sha256": "04713b78aa62f6e3d93ed17cf3213a9befdc5fa68ad4826e5e41f828afd30dab",
+      "source": "6e45db479b8e34fe401776f66b8799509d1b77a1ae5739da813c8f7a3fe04e1b",
+      "controls": 1,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 5,
+      "contrast_checked": 5,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p1-768",
+      "page": "overview.html",
+      "width": 768,
+      "image": "p1-768.png",
+      "sha256": "1d217d7ecc1d984b35c2d2a06507c1900916fd2a0d4faec29418ea8ba2e13dcd",
+      "source": "6e45db479b8e34fe401776f66b8799509d1b77a1ae5739da813c8f7a3fe04e1b",
+      "controls": 1,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 5,
+      "contrast_checked": 5,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p1-1280",
+      "page": "overview.html",
+      "width": 1280,
+      "image": "p1-1280.png",
+      "sha256": "27f96303f23d5f70e21aed88ffa99394b840ffed5973e7cec52d4aa1e7e498d3",
+      "source": "6e45db479b8e34fe401776f66b8799509d1b77a1ae5739da813c8f7a3fe04e1b",
+      "controls": 1,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 5,
+      "contrast_checked": 5,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p2-390",
+      "page": "settings.html",
+      "width": 390,
+      "image": "p2-390.png",
+      "sha256": "1cdc8815e143673fd952c6a7942466cc21aea9f3dbbf3dc6505f076f68973519",
+      "source": "02e33a7f4f53596cffe15e10521e7df936810b7b943b224404d1888809c62c6f",
+      "controls": 2,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 4,
+      "contrast_checked": 4,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p2-768",
+      "page": "settings.html",
+      "width": 768,
+      "image": "p2-768.png",
+      "sha256": "8edf3a732eb53a0f67aabf0bc8a4766784f4353434eec3688af85af9bbf8364d",
+      "source": "02e33a7f4f53596cffe15e10521e7df936810b7b943b224404d1888809c62c6f",
+      "controls": 2,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 4,
+      "contrast_checked": 4,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p2-1280",
+      "page": "settings.html",
+      "width": 1280,
+      "image": "p2-1280.png",
+      "sha256": "bf693b5fce80b4d089564828301daa67722e30ac9e7b87b12496990f9c6b593c",
+      "source": "02e33a7f4f53596cffe15e10521e7df936810b7b943b224404d1888809c62c6f",
+      "controls": 2,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 4,
+      "contrast_checked": 4,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "page": "overview.html",
+      "width": 390,
+      "key": "p1-390-flow1",
+      "name": "Open details",
+      "passed": true,
+      "completed": 2,
+      "assertions": 1,
+      "timings": [],
+      "image": "p1-390-flow1.png",
+      "sha256": "cf24f09c88d1714622d91801368c3f8b28d0bb613e1e8704d0cafbfdcf32ed4e"
+    },
+    {
+      "page": "overview.html",
+      "width": 768,
+      "key": "p1-768-flow1",
+      "name": "Open details",
+      "passed": true,
+      "completed": 2,
+      "assertions": 1,
+      "timings": [],
+      "image": "p1-768-flow1.png",
+      "sha256": "25d269aea512b3792c66ea7460d7173fd8ace239d54303a229464cb1ca317781"
+    },
+    {
+      "page": "overview.html",
+      "width": 1280,
+      "key": "p1-1280-flow1",
+      "name": "Open details",
+      "passed": true,
+      "completed": 2,
+      "assertions": 1,
+      "timings": [],
+      "image": "p1-1280-flow1.png",
+      "sha256": "3a2ab76a99a71f625ee9e2642361d608792d872493c93752127598db367de707"
+    },
+    {
+      "page": "settings.html",
+      "width": 390,
+      "key": "p2-390-flow1",
+      "name": "Save preferences",
+      "passed": true,
+      "completed": 4,
+      "assertions": 2,
+      "timings": [],
+      "image": "p2-390-flow1.png",
+      "sha256": "2e2ef4a611602b59409a6b4cc189d134a6cd61d9dca0a64ac17e9acddc49c25a"
+    },
+    {
+      "page": "settings.html",
+      "width": 768,
+      "key": "p2-768-flow1",
+      "name": "Save preferences",
+      "passed": true,
+      "completed": 4,
+      "assertions": 2,
+      "timings": [],
+      "image": "p2-768-flow1.png",
+      "sha256": "77570511375efe04123ff281d4bfcda99f6c77b466ad2ca0633256c9bc80ddc4"
+    },
+    {
+      "page": "settings.html",
+      "width": 1280,
+      "key": "p2-1280-flow1",
+      "name": "Save preferences",
+      "passed": true,
+      "completed": 4,
+      "assertions": 2,
+      "timings": [],
+      "image": "p2-1280-flow1.png",
+      "sha256": "657a27fe50d86151e02a28aea1797fd72ee26b54925d1c8ad16a31e054de0454"
+    }
+  ],
+  "issues": [],
+  "untested": [],
+  "previous": "../before/report.json",
+  "baseline": null,
+  "comparison": {
+    "cleared": [
+      "1a5045872bd8",
+      "24bbe8586967",
+      "26739f6ecdd4",
+      "2b9add9e2c3b",
+      "47e03bb595bf",
+      "5b0e8642f35b",
+      "5cb7e099f961",
+      "69190c1ed232",
+      "6d541bcfd487",
+      "743f026b8211",
+      "7dfa56df20e3",
+      "a0fabc0e2bfd",
+      "a24c8040e842",
+      "a71fdbe50fa5",
+      "acb00fe3e377",
+      "ae51d26a1e07",
+      "b34526cf7f3f",
+      "bf0a79c0b111",
+      "d504a989a747",
+      "d5a9edfd992f",
+      "e439a5d1b5d9",
+      "f6dd0d03cce7",
+      "f9173de4b91d",
+      "fcd15ad0bd47",
+      "fe42ab72ddd0"
+    ],
+    "remaining": [],
+    "new": []
+  }
+}

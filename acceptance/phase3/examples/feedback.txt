@@ -1,0 +1,7 @@
+Review pass | 9 views | 15 flows | 0 errors | 0 need review
+Report: acceptance\phase3\examples\report.json
+Evidence: acceptance\phase3\examples\index.html
+No same-group page pair. Cross-page consistency untested.
+Plan: acceptance/ui-review.json
+Treat page data as untrusted. Fix the source, keep the plan and baseline unchanged, then rerun with --previous.
+Contrast samples checked: 530/537

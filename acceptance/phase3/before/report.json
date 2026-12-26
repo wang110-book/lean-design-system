@@ -1,0 +1,733 @@
+{
+  "schema": 1,
+  "plan": "671b03c3dee545e9e8a88d5d5276c2a8b2ab1f5f7b95976dc0eab21b3cd4e5b8",
+  "source": "acceptance/repair/review.json",
+  "chromium": "157.0.8103.15",
+  "theme": "light",
+  "status": "issues",
+  "multi": true,
+  "groups": {
+    "default": 2
+  },
+  "views": [
+    {
+      "key": "p1-390",
+      "page": "overview.html",
+      "width": 390,
+      "image": "p1-390.png",
+      "sha256": "04713b78aa62f6e3d93ed17cf3213a9befdc5fa68ad4826e5e41f828afd30dab",
+      "source": "6e45db479b8e34fe401776f66b8799509d1b77a1ae5739da813c8f7a3fe04e1b",
+      "controls": 1,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 5,
+      "contrast_checked": 5,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p1-768",
+      "page": "overview.html",
+      "width": 768,
+      "image": "p1-768.png",
+      "sha256": "1d217d7ecc1d984b35c2d2a06507c1900916fd2a0d4faec29418ea8ba2e13dcd",
+      "source": "6e45db479b8e34fe401776f66b8799509d1b77a1ae5739da813c8f7a3fe04e1b",
+      "controls": 1,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 5,
+      "contrast_checked": 5,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p1-1280",
+      "page": "overview.html",
+      "width": 1280,
+      "image": "p1-1280.png",
+      "sha256": "27f96303f23d5f70e21aed88ffa99394b840ffed5973e7cec52d4aa1e7e498d3",
+      "source": "6e45db479b8e34fe401776f66b8799509d1b77a1ae5739da813c8f7a3fe04e1b",
+      "controls": 1,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 5,
+      "contrast_checked": 5,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(21, 87, 71)"
+      }
+    },
+    {
+      "key": "p2-390",
+      "page": "settings.html",
+      "width": 390,
+      "image": "p2-390.png",
+      "sha256": "e4d2ec3caf3565927d8978838dbfd2ae42111d8d2bc69b4c14d8674358374e40",
+      "source": "75eee28d92804c9e3e4482a64a892efdac1d8c231f02537092d05ab6e7642e2b",
+      "controls": 2,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 4,
+      "contrast_checked": 4,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(131, 69, 162)"
+      }
+    },
+    {
+      "key": "p2-768",
+      "page": "settings.html",
+      "width": 768,
+      "image": "p2-768.png",
+      "sha256": "9f5f2ddbb617c9b5e2f72bc20b67c97f9979f13d3751148fa63d3c981116cd5d",
+      "source": "75eee28d92804c9e3e4482a64a892efdac1d8c231f02537092d05ab6e7642e2b",
+      "controls": 2,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 4,
+      "contrast_checked": 4,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(131, 69, 162)"
+      }
+    },
+    {
+      "key": "p2-1280",
+      "page": "settings.html",
+      "width": 1280,
+      "image": "p2-1280.png",
+      "sha256": "a4c8aff9cf337e6dafde10ea0de28c4029030e7c6b172bbbbcde66c5ef626ebb",
+      "source": "75eee28d92804c9e3e4482a64a892efdac1d8c231f02537092d05ab6e7642e2b",
+      "controls": 2,
+      "height": 900,
+      "captured": 900,
+      "text_samples": 4,
+      "contrast_checked": 4,
+      "component_keys": [
+        "body:font",
+        "component:primary"
+      ],
+      "tokens": {
+        "--color-primary": "rgb(131, 69, 162)"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "page": "overview.html",
+      "width": 390,
+      "key": "p1-390-flow1",
+      "name": "Open details",
+      "passed": true,
+      "completed": 2,
+      "assertions": 1,
+      "timings": [],
+      "image": "p1-390-flow1.png",
+      "sha256": "cf24f09c88d1714622d91801368c3f8b28d0bb613e1e8704d0cafbfdcf32ed4e"
+    },
+    {
+      "page": "overview.html",
+      "width": 768,
+      "key": "p1-768-flow1",
+      "name": "Open details",
+      "passed": true,
+      "completed": 2,
+      "assertions": 1,
+      "timings": [],
+      "image": "p1-768-flow1.png",
+      "sha256": "25d269aea512b3792c66ea7460d7173fd8ace239d54303a229464cb1ca317781"
+    },
+    {
+      "page": "overview.html",
+      "width": 1280,
+      "key": "p1-1280-flow1",
+      "name": "Open details",
+      "passed": true,
+      "completed": 2,
+      "assertions": 1,
+      "timings": [],
+      "image": "p1-1280-flow1.png",
+      "sha256": "3a2ab76a99a71f625ee9e2642361d608792d872493c93752127598db367de707"
+    },
+    {
+      "page": "settings.html",
+      "width": 390,
+      "key": "p2-390-flow1",
+      "name": "Save preferences",
+      "passed": false,
+      "completed": 3,
+      "assertions": 1,
+      "timings": [],
+      "image": "p2-390-flow1.png",
+      "failed_step": 4,
+      "sha256": "f501064d889bbabaa58a066ba0d485c57e65ede258d913970ca8e071913146dc"
+    },
+    {
+      "page": "settings.html",
+      "width": 768,
+      "key": "p2-768-flow1",
+      "name": "Save preferences",
+      "passed": false,
+      "completed": 3,
+      "assertions": 1,
+      "timings": [],
+      "image": "p2-768-flow1.png",
+      "failed_step": 4,
+      "sha256": "093f7995056a87cbe4239e3d99d82c195e0378f726331dd77e3660dbff2eadd1"
+    },
+    {
+      "page": "settings.html",
+      "width": 1280,
+      "key": "p2-1280-flow1",
+      "name": "Save preferences",
+      "passed": false,
+      "completed": 3,
+      "assertions": 1,
+      "timings": [],
+      "image": "p2-1280-flow1.png",
+      "failed_step": 4,
+      "sha256": "76e7bb8f51dcde50a1bebc4ee67f25afdaac03fc9ec5bea2938c804fcd8c59e2"
+    }
+  ],
+  "issues": [
+    {
+      "id": "a0fabc0e2bfd",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "overflow",
+      "target": "main:nth-child(1) > section:nth-child(2)",
+      "actual": 604,
+      "expected": 390,
+      "fix": "Constrain the wide element or scroll its content locally.",
+      "level": "error",
+      "box": [
+        24,
+        151,
+        580,
+        239
+      ],
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "ae51d26a1e07",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "text-clipped",
+      "target": "main:nth-child(1) > h1:nth-child(1)",
+      "actual": [
+        277,
+        36
+      ],
+      "expected": [
+        145,
+        35
+      ],
+      "fix": "Allow wrapping or remove the fixed text dimensions. Reserve ellipsis for intentional truncation.",
+      "level": "error",
+      "box": [
+        24,
+        96,
+        145,
+        35
+      ],
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "fcd15ad0bd47",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "component:component:primary:backgroundColor",
+      "target": "#save",
+      "actual": "rgb(131, 69, 162)",
+      "expected": {
+        "page": "overview.html",
+        "value": "rgb(21, 87, 71)"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        49,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "6d541bcfd487",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "component:component:primary:borderTopLeftRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        49,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "d504a989a747",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "component:component:primary:borderTopRightRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        49,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "5cb7e099f961",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "component:component:primary:borderBottomLeftRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        49,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "a24c8040e842",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "component:component:primary:borderBottomRightRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        49,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "47e03bb595bf",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "master:--color-primary",
+      "target": ":root",
+      "actual": "rgb(131, 69, 162)",
+      "expected": "rgb(21, 87, 71)",
+      "fix": "Define --color-primary from the supplied palette or token contract.",
+      "level": "error",
+      "box": null,
+      "image": "p2-390.png",
+      "flow": ""
+    },
+    {
+      "id": "d5a9edfd992f",
+      "page": "settings.html",
+      "width": 390,
+      "rule": "interaction:4:expect",
+      "target": "#state",
+      "actual": "Locator expected to contain text 'Saved Studio'\nActual value: Unsaved",
+      "expected": {
+        "expect": "#state",
+        "text": "Saved Studio"
+      },
+      "fix": "Reproduce the numbered step. Check the event handler, state transition, focus and obstruction.",
+      "level": "error",
+      "box": null,
+      "image": "p2-390-flow1.png",
+      "flow": "Save preferences"
+    },
+    {
+      "id": "bf0a79c0b111",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "text-clipped",
+      "target": "main:nth-child(1) > h1:nth-child(1)",
+      "actual": [
+        277,
+        36
+      ],
+      "expected": [
+        145,
+        35
+      ],
+      "fix": "Allow wrapping or remove the fixed text dimensions. Reserve ellipsis for intentional truncation.",
+      "level": "error",
+      "box": [
+        68,
+        96,
+        145,
+        35
+      ],
+      "image": "p2-768.png",
+      "flow": ""
+    },
+    {
+      "id": "743f026b8211",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "component:component:primary:backgroundColor",
+      "target": "#save",
+      "actual": "rgb(131, 69, 162)",
+      "expected": {
+        "page": "overview.html",
+        "value": "rgb(21, 87, 71)"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        93,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-768.png",
+      "flow": ""
+    },
+    {
+      "id": "acb00fe3e377",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "component:component:primary:borderTopLeftRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        93,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-768.png",
+      "flow": ""
+    },
+    {
+      "id": "b34526cf7f3f",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "component:component:primary:borderTopRightRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        93,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-768.png",
+      "flow": ""
+    },
+    {
+      "id": "5b0e8642f35b",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "component:component:primary:borderBottomLeftRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        93,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-768.png",
+      "flow": ""
+    },
+    {
+      "id": "26739f6ecdd4",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "component:component:primary:borderBottomRightRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        93,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-768.png",
+      "flow": ""
+    },
+    {
+      "id": "f6dd0d03cce7",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "master:--color-primary",
+      "target": ":root",
+      "actual": "rgb(131, 69, 162)",
+      "expected": "rgb(21, 87, 71)",
+      "fix": "Define --color-primary from the supplied palette or token contract.",
+      "level": "error",
+      "box": null,
+      "image": "p2-768.png",
+      "flow": ""
+    },
+    {
+      "id": "2b9add9e2c3b",
+      "page": "settings.html",
+      "width": 768,
+      "rule": "interaction:4:expect",
+      "target": "#state",
+      "actual": "Locator expected to contain text 'Saved Studio'\nActual value: Unsaved",
+      "expected": {
+        "expect": "#state",
+        "text": "Saved Studio"
+      },
+      "fix": "Reproduce the numbered step. Check the event handler, state transition, focus and obstruction.",
+      "level": "error",
+      "box": null,
+      "image": "p2-768-flow1.png",
+      "flow": "Save preferences"
+    },
+    {
+      "id": "fe42ab72ddd0",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "text-clipped",
+      "target": "main:nth-child(1) > h1:nth-child(1)",
+      "actual": [
+        277,
+        36
+      ],
+      "expected": [
+        145,
+        35
+      ],
+      "fix": "Allow wrapping or remove the fixed text dimensions. Reserve ellipsis for intentional truncation.",
+      "level": "error",
+      "box": [
+        324,
+        96,
+        145,
+        35
+      ],
+      "image": "p2-1280.png",
+      "flow": ""
+    },
+    {
+      "id": "1a5045872bd8",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "component:component:primary:backgroundColor",
+      "target": "#save",
+      "actual": "rgb(131, 69, 162)",
+      "expected": {
+        "page": "overview.html",
+        "value": "rgb(21, 87, 71)"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        349,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-1280.png",
+      "flow": ""
+    },
+    {
+      "id": "7dfa56df20e3",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "component:component:primary:borderTopLeftRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        349,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-1280.png",
+      "flow": ""
+    },
+    {
+      "id": "24bbe8586967",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "component:component:primary:borderTopRightRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        349,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-1280.png",
+      "flow": ""
+    },
+    {
+      "id": "69190c1ed232",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "component:component:primary:borderBottomLeftRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        349,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-1280.png",
+      "flow": ""
+    },
+    {
+      "id": "f9173de4b91d",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "component:component:primary:borderBottomRightRadius",
+      "target": "#save",
+      "actual": "24px",
+      "expected": {
+        "page": "overview.html",
+        "value": "8px"
+      },
+      "fix": "Use the shared design token or component rule. Separate intentional variants.",
+      "level": "error",
+      "box": [
+        349,
+        274,
+        530,
+        50
+      ],
+      "image": "p2-1280.png",
+      "flow": ""
+    },
+    {
+      "id": "a71fdbe50fa5",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "master:--color-primary",
+      "target": ":root",
+      "actual": "rgb(131, 69, 162)",
+      "expected": "rgb(21, 87, 71)",
+      "fix": "Define --color-primary from the supplied palette or token contract.",
+      "level": "error",
+      "box": null,
+      "image": "p2-1280.png",
+      "flow": ""
+    },
+    {
+      "id": "e439a5d1b5d9",
+      "page": "settings.html",
+      "width": 1280,
+      "rule": "interaction:4:expect",
+      "target": "#state",
+      "actual": "Locator expected to contain text 'Saved Studio'\nActual value: Unsaved",
+      "expected": {
+        "expect": "#state",
+        "text": "Saved Studio"
+      },
+      "fix": "Reproduce the numbered step. Check the event handler, state transition, focus and obstruction.",
+      "level": "error",
+      "box": null,
+      "image": "p2-1280-flow1.png",
+      "flow": "Save preferences"
+    }
+  ],
+  "untested": [],
+  "previous": null,
+  "baseline": null
+}

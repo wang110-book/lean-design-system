@@ -1,0 +1,436 @@
+{
+  "schema": 1,
+  "plan": "ea4955fb5af6d2c58a4ca626fc44d22a7040951c36e6843ca5d45dcd413f123f",
+  "source": "acceptance/ui-review.json",
+  "chromium": "157.0.8103.15",
+  "theme": "light",
+  "status": "pass",
+  "multi": false,
+  "groups": {
+    "analytics": 1,
+    "site": 1,
+    "account": 1
+  },
+  "views": [
+    {
+      "key": "p1-390",
+      "page": "craft-rerun/plugin/t1-dashboard.html",
+      "width": 390,
+      "image": "p1-390.png",
+      "sha256": "025b35feff55d8f1ccf6ee4e1159a38f0559dd52443aa4b7416d970b04ed6679",
+      "source": "2b5fd434f18754cd27f03903567f9eb205f8c1bad4d138e378349001cd2ed378",
+      "controls": 17,
+      "height": 1946,
+      "captured": 1946,
+      "text_samples": 78,
+      "contrast_checked": 71,
+      "component_keys": [
+        "body:font"
+      ],
+      "tokens": {
+        "--accent": "rgb(180, 83, 9)",
+        "--primary": "rgb(30, 64, 175)"
+      }
+    },
+    {
+      "key": "p1-768",
+      "page": "craft-rerun/plugin/t1-dashboard.html",
+      "width": 768,
+      "image": "p1-768.png",
+      "sha256": "e3defbad8a11af3ed0d418c3c44ed57f42056649503a8f8fc1ee17d342a872a7",
+      "source": "2b5fd434f18754cd27f03903567f9eb205f8c1bad4d138e378349001cd2ed378",
+      "controls": 17,
+      "height": 1893,
+      "captured": 1893,
+      "text_samples": 78,
+      "contrast_checked": 78,
+      "component_keys": [
+        "body:font"
+      ],
+      "tokens": {
+        "--accent": "rgb(180, 83, 9)",
+        "--primary": "rgb(30, 64, 175)"
+      }
+    },
+    {
+      "key": "p1-1280",
+      "page": "craft-rerun/plugin/t1-dashboard.html",
+      "width": 1280,
+      "image": "p1-1280.png",
+      "sha256": "63c22a90d6b4386f1450b426a5e896c4b9f2698a69483a3daf77d53ec1f14e28",
+      "source": "2b5fd434f18754cd27f03903567f9eb205f8c1bad4d138e378349001cd2ed378",
+      "controls": 17,
+      "height": 1229,
+      "captured": 1229,
+      "text_samples": 78,
+      "contrast_checked": 78,
+      "component_keys": [
+        "body:font"
+      ],
+      "tokens": {
+        "--accent": "rgb(180, 83, 9)",
+        "--primary": "rgb(30, 64, 175)"
+      }
+    },
+    {
+      "key": "p2-390",
+      "page": "landing-fix/blind/page-a.html",
+      "width": 390,
+      "image": "p2-390.png",
+      "sha256": "d3d75a6526e26fd4dcf66a9e71faf145afe30eb40745e708cd339070b735edcf",
+      "source": "b120426e2dbee4e08e626376ef97bf5fe2ff900f1d27d81a9d761178a2f86573",
+      "controls": 19,
+      "height": 5374,
+      "captured": 5374,
+      "text_samples": 83,
+      "contrast_checked": 83,
+      "component_keys": [
+        "auto:primary",
+        "body:font"
+      ],
+      "tokens": {
+        "--radius-sm": "8px",
+        "--accent": "rgb(15, 118, 110)",
+        "--shadow-sm": "0 1px 2px rgba(27,30,35,.05)",
+        "--shadow-md": "0 4px 14px rgba(27,30,35,.08)",
+        "--shadow-lg": "0 16px 40px rgba(27,30,35,.12)",
+        "--radius-md": "12px",
+        "--radius-lg": "16px"
+      }
+    },
+    {
+      "key": "p2-768",
+      "page": "landing-fix/blind/page-a.html",
+      "width": 768,
+      "image": "p2-768.png",
+      "sha256": "f9137382afa031113719d09295e4639fc6f66ffb816391ee6d41f12ccf052ded",
+      "source": "b120426e2dbee4e08e626376ef97bf5fe2ff900f1d27d81a9d761178a2f86573",
+      "controls": 19,
+      "height": 4799,
+      "captured": 4799,
+      "text_samples": 83,
+      "contrast_checked": 83,
+      "component_keys": [
+        "auto:primary",
+        "body:font"
+      ],
+      "tokens": {
+        "--radius-sm": "8px",
+        "--accent": "rgb(15, 118, 110)",
+        "--shadow-sm": "0 1px 2px rgba(27,30,35,.05)",
+        "--shadow-md": "0 4px 14px rgba(27,30,35,.08)",
+        "--shadow-lg": "0 16px 40px rgba(27,30,35,.12)",
+        "--radius-md": "12px",
+        "--radius-lg": "16px"
+      }
+    },
+    {
+      "key": "p2-1280",
+      "page": "landing-fix/blind/page-a.html",
+      "width": 1280,
+      "image": "p2-1280.png",
+      "sha256": "90237d4c7118abb1bc56ef6de15af37470cb10e460ac78a6641784fa79d0ff08",
+      "source": "b120426e2dbee4e08e626376ef97bf5fe2ff900f1d27d81a9d761178a2f86573",
+      "controls": 22,
+      "height": 3267,
+      "captured": 3267,
+      "text_samples": 86,
+      "contrast_checked": 86,
+      "component_keys": [
+        "auto:primary",
+        "body:font"
+      ],
+      "tokens": {
+        "--radius-sm": "8px",
+        "--accent": "rgb(15, 118, 110)",
+        "--shadow-sm": "0 1px 2px rgba(27,30,35,.05)",
+        "--shadow-md": "0 4px 14px rgba(27,30,35,.08)",
+        "--shadow-lg": "0 16px 40px rgba(27,30,35,.12)",
+        "--radius-md": "12px",
+        "--radius-lg": "16px"
+      }
+    },
+    {
+      "key": "p3-390",
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 390,
+      "image": "p3-390.png",
+      "sha256": "40ad34417616fddbecb255c277f3e7845f82d32f08db0d26c27beb9d35f24a2f",
+      "source": "2d3a25ed049d13d56d1ada30d72beb5fb40f4f0ae5e1ac7a78d85ab1719c5f43",
+      "controls": 12,
+      "height": 1454,
+      "captured": 1454,
+      "text_samples": 17,
+      "contrast_checked": 17,
+      "component_keys": [
+        "body:font"
+      ],
+      "tokens": {
+        "--accent": "rgb(194, 65, 12)",
+        "--primary": "rgb(37, 99, 235)"
+      }
+    },
+    {
+      "key": "p3-768",
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 768,
+      "image": "p3-768.png",
+      "sha256": "e0df6fcb94d3f156219c2920d75032a33601dc98fd1cfa9558c775aed3fcb02f",
+      "source": "2d3a25ed049d13d56d1ada30d72beb5fb40f4f0ae5e1ac7a78d85ab1719c5f43",
+      "controls": 12,
+      "height": 1366,
+      "captured": 1366,
+      "text_samples": 17,
+      "contrast_checked": 17,
+      "component_keys": [
+        "body:font"
+      ],
+      "tokens": {
+        "--accent": "rgb(194, 65, 12)",
+        "--primary": "rgb(37, 99, 235)"
+      }
+    },
+    {
+      "key": "p3-1280",
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 1280,
+      "image": "p3-1280.png",
+      "sha256": "b7ec0f328274d987aa73e980b1855ba47141aa3b9dce7310623b1be336688456",
+      "source": "2d3a25ed049d13d56d1ada30d72beb5fb40f4f0ae5e1ac7a78d85ab1719c5f43",
+      "controls": 12,
+      "height": 1043,
+      "captured": 1043,
+      "text_samples": 17,
+      "contrast_checked": 17,
+      "component_keys": [
+        "body:font"
+      ],
+      "tokens": {
+        "--accent": "rgb(194, 65, 12)",
+        "--primary": "rgb(37, 99, 235)"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "page": "craft-rerun/plugin/t1-dashboard.html",
+      "width": 390,
+      "key": "p1-390-flow1",
+      "name": "Favorite and sync",
+      "passed": true,
+      "completed": 4,
+      "assertions": 3,
+      "timings": [
+        {
+          "step": 2,
+          "feedbackMs": 15,
+          "limit": 100
+        }
+      ],
+      "image": "p1-390-flow1.png",
+      "sha256": "70d9627ccbb43f1e402671cc52a0f341d0d123ba1ce63a5ac024e247e4c4dc4a"
+    },
+    {
+      "page": "craft-rerun/plugin/t1-dashboard.html",
+      "width": 768,
+      "key": "p1-768-flow1",
+      "name": "Favorite and sync",
+      "passed": true,
+      "completed": 4,
+      "assertions": 3,
+      "timings": [
+        {
+          "step": 2,
+          "feedbackMs": 15,
+          "limit": 100
+        }
+      ],
+      "image": "p1-768-flow1.png",
+      "sha256": "cb1c662b24783f261d48d24158f1425ba8201a7b6e5948a4ec246a8ba0eeb440"
+    },
+    {
+      "page": "craft-rerun/plugin/t1-dashboard.html",
+      "width": 1280,
+      "key": "p1-1280-flow1",
+      "name": "Favorite and sync",
+      "passed": true,
+      "completed": 4,
+      "assertions": 3,
+      "timings": [
+        {
+          "step": 2,
+          "feedbackMs": 15,
+          "limit": 100
+        }
+      ],
+      "image": "p1-1280-flow1.png",
+      "sha256": "ae748f25b799e5039348a7431f521df245cb919c7ff613b2fe17d43d093954ff"
+    },
+    {
+      "page": "landing-fix/blind/page-a.html",
+      "width": 390,
+      "key": "p2-390-flow1",
+      "name": "Annual pricing",
+      "passed": true,
+      "completed": 5,
+      "assertions": 3,
+      "timings": [
+        {
+          "step": 1,
+          "feedbackMs": 15,
+          "limit": 100
+        }
+      ],
+      "image": "p2-390-flow1.png",
+      "sha256": "daf5f2592bb63d5032577c1898d5189242c12e59ba3f8d440496c8192a19dfff"
+    },
+    {
+      "page": "landing-fix/blind/page-a.html",
+      "width": 390,
+      "key": "p2-390-flow2",
+      "name": "Waitlist validation and success",
+      "passed": true,
+      "completed": 7,
+      "assertions": 4,
+      "timings": [],
+      "image": "p2-390-flow2.png",
+      "sha256": "03a25d92486cf6ef64558ae5797dd5b3ecb9a87a86011ed2e3755fe23095567a"
+    },
+    {
+      "page": "landing-fix/blind/page-a.html",
+      "width": 768,
+      "key": "p2-768-flow1",
+      "name": "Annual pricing",
+      "passed": true,
+      "completed": 5,
+      "assertions": 3,
+      "timings": [
+        {
+          "step": 1,
+          "feedbackMs": 15,
+          "limit": 100
+        }
+      ],
+      "image": "p2-768-flow1.png",
+      "sha256": "126218cfd8fe54631fff72ede3997806797c0ae4cd263335a36a223e86969b88"
+    },
+    {
+      "page": "landing-fix/blind/page-a.html",
+      "width": 768,
+      "key": "p2-768-flow2",
+      "name": "Waitlist validation and success",
+      "passed": true,
+      "completed": 7,
+      "assertions": 4,
+      "timings": [],
+      "image": "p2-768-flow2.png",
+      "sha256": "32efe979b6e56901d9de2f82779567df2275682086d268c8b11557a2e195d717"
+    },
+    {
+      "page": "landing-fix/blind/page-a.html",
+      "width": 1280,
+      "key": "p2-1280-flow1",
+      "name": "Annual pricing",
+      "passed": true,
+      "completed": 5,
+      "assertions": 3,
+      "timings": [
+        {
+          "step": 1,
+          "feedbackMs": 15,
+          "limit": 100
+        }
+      ],
+      "image": "p2-1280-flow1.png",
+      "sha256": "8bb61217941d4992885674b3b3c447b76bad39e59b14885dfb6060149a2bcbc8"
+    },
+    {
+      "page": "landing-fix/blind/page-a.html",
+      "width": 1280,
+      "key": "p2-1280-flow2",
+      "name": "Waitlist validation and success",
+      "passed": true,
+      "completed": 7,
+      "assertions": 4,
+      "timings": [],
+      "image": "p2-1280-flow2.png",
+      "sha256": "68f9401c785ec9b7ea9946a75598422722ded7f3e5f6d5013a8c9e7c90b54cb6"
+    },
+    {
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 390,
+      "key": "p3-390-flow1",
+      "name": "Dialog keyboard escape",
+      "passed": true,
+      "completed": 6,
+      "assertions": 4,
+      "timings": [],
+      "image": "p3-390-flow1.png",
+      "sha256": "74ddab30ad60e498bc3ade53fb622c8fa5f6edef51accb719e8bd0a4f78a10d5"
+    },
+    {
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 390,
+      "key": "p3-390-flow2",
+      "name": "Device empty and retry",
+      "passed": true,
+      "completed": 7,
+      "assertions": 3,
+      "timings": [],
+      "image": "p3-390-flow2.png",
+      "sha256": "3666fb84d396f1c28460530b69a6df4e79210a5a440f64e3f976ed2481eac960"
+    },
+    {
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 768,
+      "key": "p3-768-flow1",
+      "name": "Dialog keyboard escape",
+      "passed": true,
+      "completed": 6,
+      "assertions": 4,
+      "timings": [],
+      "image": "p3-768-flow1.png",
+      "sha256": "b031586f61d2bd531ff1ec1cc71f16f97ce007c36b9d04abc21bf3d79c17407f"
+    },
+    {
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 768,
+      "key": "p3-768-flow2",
+      "name": "Device empty and retry",
+      "passed": true,
+      "completed": 7,
+      "assertions": 3,
+      "timings": [],
+      "image": "p3-768-flow2.png",
+      "sha256": "a3d6eec147f255c216dd988cd397f64377549a76aa51c376b93f16269c0c40c3"
+    },
+    {
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 1280,
+      "key": "p3-1280-flow1",
+      "name": "Dialog keyboard escape",
+      "passed": true,
+      "completed": 6,
+      "assertions": 4,
+      "timings": [],
+      "image": "p3-1280-flow1.png",
+      "sha256": "4c9a4a0a664eb1b12be288c71f39b6965d665144e7cf62cb85106518eddfcc6e"
+    },
+    {
+      "page": "craft-rerun/plugin/t3-settings.html",
+      "width": 1280,
+      "key": "p3-1280-flow2",
+      "name": "Device empty and retry",
+      "passed": true,
+      "completed": 7,
+      "assertions": 3,
+      "timings": [],
+      "image": "p3-1280-flow2.png",
+      "sha256": "dbada5817bc722f5a940933c995f6fbdc552530bebdca025234a462dede9f295"
+    }
+  ],
+  "issues": [],
+  "untested": [],
+  "previous": null,
+  "baseline": null
+}
