@@ -1,6 +1,13 @@
 # Agent integration
 
-The portable unit is a single `lean-design-system/` skill directory. Hosts
+Native packages contain one copy under `skills/lean-design-system/`.
+The Codex manifest resolves the worker from the plugin working directory.
+Antigravity expands `${PLUGIN_ROOT}` and uses the short server name `ui`
+to keep namespaced tools within its length limit. ZCode expands
+`${ZCODE_PLUGIN_ROOT}`. Discover actual tool names via the host instead of
+assuming a fixed prefix. No MCP configuration edits are needed for a native install.
+
+The portable skill-only unit is a single `lean-design-system/` directory. Hosts
 that discover Agent Skills read `SKILL.md`. A host can separately start
 `scripts/mcp_server.py` over stdio using its Python interpreter and the
 installed path. See `mcp-config.example.json`. Resolve paths at install time.

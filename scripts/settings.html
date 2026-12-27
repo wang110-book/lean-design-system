@@ -92,7 +92,14 @@ function send(msg) {
 }
 let ready=false, loaded=false, pending=0, seq=1;
 function show(result, written=false) {
-  const state=result?.structuredContent;
+  let state=result?.structuredContent;
+  // Some clients forward only text through their app bridge.
+  if(!state && !result?.isError){
+    const text=result?.content?.find?.(part=>part.type==="text")?.text;
+    if(typeof text==="string" && text.length<1024){
+      try{state=JSON.parse(text)}catch{}
+    }
+  }
   if(result?.isError || !["parallel","serial"].includes(state?.mode)) {
     if(loaded)field.disabled=save.disabled=reset.disabled=false;
     status("设置不可用，请通过 Agent 重试。",true);
@@ -136,7 +143,7 @@ function unavailable(){
   if(!loaded){saved.textContent="等待宿主";status("请在 Agent 中打开检查设置。",true)}
 }
 if(window.parent!==window){
-  send({id:1,method:"ui/initialize",params:{appInfo:{name:"lean-design-system",version:"1.0.0"},
+  send({id:1,method:"ui/initialize",params:{appInfo:{name:"lean-design-system",version:"1.1.0"},
     appCapabilities:{},protocolVersion:"2026-01-26"}});
   setTimeout(unavailable,8000);
 }else unavailable();

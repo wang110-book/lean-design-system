@@ -66,6 +66,7 @@ compatibility: Requires python3; verify needs Chromium. Optional review needs Pl
 ## Check preferences
 
 For 检查设置 or browser scheduling, call `get_browser_settings` in the connected
-lean-design-system MCP server. Use `set_browser_mode` only on explicit user
+plugin's MCP server (the host may prefix tool names, e.g. Antigravity uses
+the plugin's `ui` server). Use `set_browser_mode` only on explicit user
 request, with mode `serial` (default) or `parallel`. Do not create launchers,
 start web servers or modify host preferences. See `references/integration.md`.

@@ -48,12 +48,17 @@ def check(output, temp, chrome):
             page.expose_function("rpc", rpc)
             page.set_content("""<style>*{margin:0;border:0}iframe{width:100%;height:100vh}</style>
               <iframe sandbox="allow-scripts"></iframe><script>
+              let textOnly=false;
               window.onmessage=async e=>{
                 const {id,method,params}=e.data;
                 const send=m=>e.source.postMessage({jsonrpc:"2.0",...m},"*");
                 if(method==="ui/initialize")send({id,result:{protocolVersion:"2026-01-26"}});
-                if(method==="ui/notifications/initialized")send({method:"ui/notifications/tool-result",
-                    params:await rpc("tools/call",{name:"get_browser_settings",arguments:{}})});
+                if(method==="ui/notifications/initialized"){
+                  const state=await rpc("tools/call",{name:"get_browser_settings",arguments:{}});
+                  if(textOnly)delete state.structuredContent;
+                  textOnly=true;
+                  send({method:"ui/notifications/tool-result",params:state});
+                }
                 if(method==="tools/call")send({id,result:await rpc(method,params)});
               }</script>""")
             def mount():

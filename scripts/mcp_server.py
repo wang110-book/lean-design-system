@@ -757,7 +757,7 @@ def main():
                     else PROTOCOL,
                     "capabilities": {"tools": {"listChanged": False}, "resources": {}},
                     "serverInfo": {"name": "lean-design-system",
-                                   "version": "1.0.0"},
+                                   "version": "1.1.0"},
                     "instructions": "Design-system guidance with token "
                                     "caps. One generate_system plus at "
                                     "most two search_design plus "

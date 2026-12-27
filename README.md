@@ -6,6 +6,27 @@ vendored open-source community tooling instead of hand-written rules.
 
 ## Install
 
+Choose one installation method per host. A **local marketplace** includes
+the skill and MCP tools together. The **skill-only** archive is for hosts
+that only load Agent Skills or already have a separate MCP registration.
+Avoid registering both copies of the same service.
+
+### 本地插件市场
+
+将 `lean-tools-windows.zip` 解压到稳定的短路径，保留隐藏目录。运行环境需要能在
+PATH 中找到 Python 3.10+ 的 `python`。检查功能依赖见[审查说明](references/review-guide.md)。
+
+| 宿主 | 选择的本地目录 |
+| --- | --- |
+| Codex | 添加包含 `.agents/plugins/marketplace.json` 的解压根目录，再安装 lean-design-system |
+| Antigravity | 从解压根目录下的 `lean-design-system` 文件夹安装插件 |
+| ZCode | 将包含 `marketplace.json` 的解压根目录添加为本地市场，再安装 lean-design-system |
+
+更新后开启新会话。若以前已单独配置同名 MCP 和 Skill，请保留一种方式以免重复注册。
+常规检查使用串行模式。宿主是否可展示设置面板取决于其 MCP Apps 支持情况。
+
+### Skill only
+
 Copy this folder into your agent's skills directory, e.g.
 `~/.claude/skills/lean-design-system/` or `~/.codex/skills/`.
 Requires Python 3.10+ (Windows tested with Python 3.12). The `verify`
@@ -38,7 +59,7 @@ Prefer Playwright's headless shell for these pages.
 For MCP, set the example's `command` to the full path from
 `(Get-Command python.exe).Source`, and the last argument to the absolute
 path to `scripts/mcp_server.py`. Use forward slashes in JSON paths.
-The runtime ZIP contains a single `lean-design-system/` directory. Extract
+The skill-only ZIP contains a single `lean-design-system/` directory. Extract
 that directory into the host's skills folder. The root `SKILL.md` is the
 Agent Skill entry point. Register the optional stdio server separately
 when the host supports MCP. No desktop setup or HTTP service is required.
