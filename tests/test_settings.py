@@ -1,14 +1,13 @@
 """Run settings requests in a temporary profile without opening the user's browser."""
-from http.client import HTTPConnection
+import subprocess
+import sys
 import importlib.util
 import json
 import os
 from pathlib import Path
 import tempfile
-import threading
 import unittest
 from unittest.mock import patch
-from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("browser_settings", ROOT / "scripts/browser_settings.py")
@@ -50,32 +49,31 @@ class Settings(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), b"serial\n")
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
 
-    def test_panel_limits_requests_and_persists(self):
-        with settings.panel(self.path) as server:
-            thread = threading.Thread(target=server.serve_forever, args=(.03,), daemon=True)
-            thread.start()
-            url = urlsplit(server.url)
-            def post(payload, route=url.path, **extra):
-                headers = {"Origin":"http://" + url.netloc, "Content-Type":"application/json", **extra}
-                conn = HTTPConnection(url.netloc, timeout=5)
-                try:
-                    conn.request("POST", route + "mode", json.dumps(payload), headers)
-                    response = conn.getresponse()
-                    return response.status, json.loads(response.read())
-                finally:
-                    conn.close()
-            try:
-                self.assertEqual(post("parallel", "/")[0], 403)
-                self.assertEqual(post("parallel", Origin="null")[0], 403)
-                self.assertEqual(post("parallel", Host="other.invalid")[0], 403)
-                for payload in (None, "random", {}, ["serial"], "x"*100):
-                    self.assertEqual(post(payload)[0], 400)
-                self.assertFalse(self.path.exists())
-                self.assertEqual(post("parallel")[1]["mode"], "parallel")
-                self.assertEqual(settings.preference(self.path), ("parallel", False))
-            finally:
-                server.shutdown()
-                thread.join(5)
+    def test_stdio_settings_and_resource(self):
+        calls = [("initialize", {"protocolVersion":"2025-11-25"}), ("resources/list", {}),
+                 ("resources/read", {"uri":"file:///not-allowed"}),
+                 ("resources/read", {"uri":"ui://lean-design-system/settings.html"})]
+        for mode in (None, "other", "parallel", None, "serial"):
+            calls.append(("tools/call", dict(name="set_browser_mode" if mode else "get_browser_settings",
+                                            arguments={"mode":mode} if mode else {})))
+        payload = "".join(json.dumps(dict(id=i, jsonrpc="2.0", method=m, params=p))+"\n"
+                          for i,(m,p) in enumerate(calls))
+        home = str(self.path.parent.parent)
+        env = dict(os.environ, HOME=home, USERPROFILE=home, DESIGN_SERIAL="1")
+        r = subprocess.run([sys.executable,"-I","-X","utf8",str(ROOT/"scripts/mcp_server.py")],
+                           cwd=home, env=env, input=payload, capture_output=True,
+                           encoding="utf8", timeout=20, check=True)
+        rows = [json.loads(line) for line in r.stdout.splitlines()]
+        self.assertIn("resources",rows[0]["result"]["capabilities"])
+        view = rows[3]["result"]["contents"][0]
+        self.assertEqual(rows[1]["result"]["resources"][0]["uri"], view["uri"])
+        self.assertIn("ui/initialize", view["text"])
+        self.assertNotIn("fetch(", view["text"])
+        self.assertEqual(rows[2]["error"]["code"], -32002)
+        self.assertEqual(rows[5]["error"]["code"], -32602)
+        self.assertEqual([rows[i]["result"]["structuredContent"]["mode"] for i in (4,6,7,8)],
+                         ["serial","parallel","parallel","serial"])
+        self.assertEqual((Path(home)/".config/lean-design-system/browser-mode").read_bytes(), b"serial\n")
 
 
 if __name__ == "__main__":

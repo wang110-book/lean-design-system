@@ -62,3 +62,10 @@ compatibility: Requires python3; verify needs Chromium. Optional review needs Pl
 ## MCP form
 
 - Same tooling as an MCP stdio server: `python3 -I -X utf8 scripts/mcp_server.py` from the skill root; config example in `references/mcp-config.example.json`. Tools: `search_design`, `generate_system` (write operation only when persist=true, annotated destructive), `list_registries`, `get_reference`, `verify_page`, `review_ui`, `get_master_section`, `validate_skill`. Prefer MCP when the host supports it; budgets, warnings and guardrails are identical because it calls the same wrapper.
+
+## Check preferences
+
+For 检查设置 or browser scheduling, call `get_browser_settings` in the connected
+lean-design-system MCP server. Use `set_browser_mode` only on explicit user
+request, with mode `serial` (default) or `parallel`. Do not create launchers,
+start web servers or modify host preferences. See `references/integration.md`.

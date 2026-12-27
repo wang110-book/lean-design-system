@@ -52,7 +52,7 @@ button:disabled{cursor:default;background:#e5ecec;color:#4f6567}
 </style>
 </head>
 <body>
-<header><nav><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 11V3h8m6 0h8v8m0 6v8h-8m-6 0H3v-8M8 14l4 4 8-9"/></svg>Lean Design System<span>本机设置</span></nav></header>
+<header><nav><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 11V3h8m6 0h8v8m0 6v8h-8m-6 0H3v-8M8 14l4 4 8-9"/></svg>Lean Design System<span>插件设置</span></nav></header>
 <main>
 <h1>检查设置</h1>
 <p>快速检查和视觉审查共用此设置。保存后，从下一次检查开始生效。</p>
@@ -69,7 +69,7 @@ button:disabled{cursor:default;background:#e5ecec;color:#4f6567}
 </fieldset>
 <footer><span id="message" role="status" aria-live="polite"></span><button id="reset" disabled>恢复默认</button><button id="save" disabled>保存设置</button></footer>
 </section>
-<p class="note">所有本机客户端共享设置。切换方式不会减少检查项、交互步骤或截图。</p>
+<p class="note">同一系统用户的插件实例共享设置。切换方式不会减少检查项、交互步骤或截图。</p>
 </main>
 <script>
 const field = document.querySelector("fieldset"), save = document.querySelector("#save"),
@@ -87,31 +87,59 @@ function edit(){
 }
 field.onchange=edit;
 reset.onclick=()=>{field.querySelector('[value="serial"]').checked=true;edit()};
-async function update(write) {
-  field.disabled=save.disabled=reset.disabled=true;
-  status(write ? "正在保存…" : "");
-  try {
-    const r=await fetch("./mode",write ? {method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(selection())} : {});
-    if(!r.ok) throw Error(r.status);
-    const state=await r.json();
-    current=state.mode;
-    broken=state.broken;
-    field.querySelector('[value="'+current+'"]').checked=true;
-    saved.textContent="当前使用"+(current==="parallel"&&state.cpus>=4?"并行检查":"串行检查");
-    if(state.cpus<4)document.querySelector("#limit").textContent="本机不足 4 个逻辑处理器，即使选择并行也会按串行运行。";
-    field.disabled=reset.disabled=false;
-    save.disabled=!broken;
-    if(broken)status("设置无效，已按串行运行，请重新保存。",true);
-    else status(write ? "已保存，下次检查生效" : "");
-  } catch(e) {
-    if(!write)saved.textContent="读取失败";
-    if(write)field.disabled=save.disabled=reset.disabled=false;
-    status(e.message==="500"?"保存失败，请检查设置目录的写入权限。":"无法连接，请重新打开检查设置。",true);
-  }
+function send(msg) {
+  window.parent.postMessage({jsonrpc:"2.0", ...msg}, "*");
 }
-save.onclick=()=>update(true);
-update(false);
+let ready=false, loaded=false, pending=0, seq=1;
+function show(result, written=false) {
+  const state=result?.structuredContent;
+  if(result?.isError || !["parallel","serial"].includes(state?.mode)) {
+    if(loaded)field.disabled=save.disabled=reset.disabled=false;
+    status("设置不可用，请通过 Agent 重试。",true);
+    return;
+  }
+  loaded=true;
+  current=state.mode;
+  broken=state.broken;
+  field.querySelector('[value="'+current+'"]').checked=true;
+  saved.textContent="当前使用"+(state.maxConcurrent===2?"并行检查":"串行检查");
+  if(state.cpus<4)document.querySelector("#limit").textContent="本机不足 4 个逻辑处理器，即使选择并行也会按串行运行。";
+  field.disabled=reset.disabled=false;
+  save.disabled=!broken;
+  if(broken)status("设置无效，已按串行运行，请重新保存。",true);
+  else status(written ? "已保存，下次检查生效" : "");
+}
+window.addEventListener("message", e=>{
+  const msg=e.data;
+  if(e.source!==window.parent || msg?.jsonrpc!=="2.0")return;
+  if(msg.id===1 && !ready && msg.result){
+    ready=true;
+    send({method:"ui/notifications/initialized",params:{}});
+  }else if(ready && !loaded && msg.method==="ui/notifications/tool-result"){
+    show(msg.params);
+  }else if(pending && msg.id===pending && !msg.method){
+    pending=0;
+    show(msg.result,true);
+  }else if(msg.method==="ui/resource-teardown"){
+    send({id:msg.id,result:{}});
+  }
+});
+save.onclick=()=>{
+  if(!ready || !loaded || pending)return;
+  field.disabled=save.disabled=reset.disabled=true;
+  status("正在保存…");
+  const id=pending=++seq;
+  send({id,method:"tools/call",params:{name:"set_browser_mode",arguments:{mode:selection()}}});
+  setTimeout(()=>{if(pending===id){pending=0;show(null)}},30000);
+};
+function unavailable(){
+  if(!loaded){saved.textContent="等待宿主";status("请在 Agent 中打开检查设置。",true)}
+}
+if(window.parent!==window){
+  send({id:1,method:"ui/initialize",params:{appInfo:{name:"lean-design-system",version:"1.0.0"},
+    appCapabilities:{},protocolVersion:"2026-01-26"}});
+  setTimeout(unavailable,8000);
+}else unavailable();
 </script>
 </body>
 </html>

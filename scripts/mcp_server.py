@@ -3,9 +3,9 @@
 
 Minimal stdlib JSON-RPC 2.0 implementation of the Model Context
 Protocol (2025-06-18): initialize, notifications/initialized,
-tools/list, tools/call, ping. The official Python SDK is not vendored
+tools/list, tools/call, resources/list, resources/read, ping. The official Python SDK is not vendored
 because it pulls pydantic and a large dependency tree for what is, on
-stdio, newline-delimited JSON-RPC; see UPSTREAM.md. Every tool shells
+stdio, newline-delimited JSON-RPC; see UPSTREAM.md. Design tools shell
 out to scripts/design.py with an argument list (never a shell), so all
 wrapper guardrails, token caps and verify network blocking apply
 unchanged. Stdout carries protocol messages only; logs go to stderr.
@@ -15,11 +15,15 @@ import os
 import re
 import subprocess
 import sys
+import runpy
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESIGN = os.path.join(ROOT, "scripts", "design.py")
 PROTOCOL = "2025-06-18"
-SUPPORTED = {"2025-06-18", "2025-03-26", "2024-11-05"}
+SUPPORTED = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
+SETTINGS_UI = {"uri": "ui://lean-design-system/settings.html",
+               "name": "Browser checks", "mimeType": "text/html;profile=mcp-app"}
 MAX_OUT = 12000
 # One protocol message per line; tool arguments are capped far below
 # this, so 1MB is generous for initialize/clientInfo while keeping a
@@ -241,7 +245,30 @@ TOOLS = [
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
 ]
+TOOLS.extend([
+    {"name": "get_browser_settings", "description": "Show browser check settings (检查设置).",
+     "inputSchema": _schema({}), "_meta": {"ui": {"resourceUri": SETTINGS_UI["uri"]}},
+     "annotations": {"readOnlyHint": True, "openWorldHint": False}},
+    {"name": "set_browser_mode",
+     "description": "Save the user's browser check mode only when explicitly requested. Applies to future checks.",
+     "inputSchema": _schema({"mode": _str("Scheduling preference", enum=["serial", "parallel"])}, ["mode"]),
+     "annotations": {"readOnlyHint": False, "destructiveHint": True,
+                     "idempotentHint": True, "openWorldHint": False}},
+])
 TOOL_MAP = {t["name"]: t for t in TOOLS}
+
+
+def browser_settings(args):
+    config = runpy.run_path(str(Path(__file__).with_name("browser_settings.py")))
+    path = config["preference_path"]()
+    if "mode" in args:
+        config["save"](path, args["mode"])
+    mode, broken = config["preference"](path)
+    cpus = os.cpu_count() or 1
+    state = dict(mode=mode, broken=broken, cpus=cpus,
+                 maxConcurrent=2 if mode == "parallel" and cpus >= 4 else 1)
+    return {"structuredContent": state, "content": [{"type": "text", "text": json.dumps(state)}],
+            "isError": False}
 
 
 def _homes():
@@ -728,7 +755,7 @@ def main():
                 reply(mid, {
                     "protocolVersion": wanted if wanted in SUPPORTED
                     else PROTOCOL,
-                    "capabilities": {"tools": {"listChanged": False}},
+                    "capabilities": {"tools": {"listChanged": False}, "resources": {}},
                     "serverInfo": {"name": "lean-design-system",
                                    "version": "1.0.0"},
                     "instructions": "Design-system guidance with token "
@@ -744,7 +771,21 @@ def main():
             error(mid, -32600, "invalid request: not initialized, "
                                "send initialize first")
             continue
-        if method == "tools/list":
+        if method == "resources/list":
+            reply(mid, {"resources": [SETTINGS_UI]})
+        elif method == "resources/templates/list":
+            reply(mid, {"resourceTemplates": []})
+        elif method == "resources/read":
+            if params.get("uri") != SETTINGS_UI["uri"]:
+                error(mid, -32002, "unknown resource")
+                continue
+            try:
+                html = Path(__file__).with_name("settings.html").read_text("utf8")
+                reply(mid, {"contents": [{"uri": SETTINGS_UI["uri"],
+                        "mimeType": SETTINGS_UI["mimeType"], "text": html}]})
+            except OSError:
+                error(mid, -32603, "settings resource unavailable")
+        elif method == "tools/list":
             reply(mid, {"tools": TOOLS})
         elif method == "tools/call":
             name = params.get("name")
@@ -767,6 +808,9 @@ def main():
                 error(mid, -32602, problem)
                 continue
             try:
+                if name in ("get_browser_settings", "set_browser_mode"):
+                    reply(mid, browser_settings(args))
+                    continue
                 text_out, code = call_tool(name, args)
                 is_error = code not in (0, 1) or (
                     name not in ("verify_page", "review_ui") and code != 0)
@@ -774,6 +818,14 @@ def main():
                 result = {"content": [{"type": "text",
                                        "text": text_out}],
                           "isError": bool(is_error)}
+                if name in ("verify_page", "review_ui"):
+                    status = {0: "pass", 1: "findings"}.get(code, "incomplete")
+                    state = {"schemaVersion": 1, "status": status, "exitCode": code}
+                    if name == "review_ui" and code in (0, 1):
+                        lines = text_out.splitlines()
+                        if len(lines) >= 2 and lines[1].startswith("Report: "):
+                            state["reportPath"] = lines[1][8:]
+                    result["structuredContent"] = state
                 reply(mid, result)
             except ToolError as e:
                 reply(mid, {"content": [{"type": "text",

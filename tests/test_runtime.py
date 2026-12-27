@@ -153,7 +153,7 @@ class Runtime(unittest.TestCase):
         self.assertIn("Product Landing Page", self.cli("system", "ERP dashboard landing page",
                                                         "--density", "10"))
 
-    def test_all_eight_mcp_tools(self):
+    def test_design_tools_and_settings_discovery(self):
         calls = [
             ("validate_skill", {}, "local references ok"),
             ("search_design", {"query": "仪表盘 配色", "domain": "color"}, "dashboard color palette"),
@@ -181,8 +181,13 @@ class Runtime(unittest.TestCase):
         r = subprocess.run(MCP, cwd=self.root, input=payload, capture_output=True,
                            encoding="utf8", timeout=150, check=True)
         results = {m["id"]: m["result"] for m in map(json.loads, r.stdout.splitlines())}
-        self.assertEqual({t["name"] for t in results[2]["tools"]}, {c[0] for c in calls} | {"review_ui"})
+        self.assertEqual({t["name"] for t in results[2]["tools"]},
+                         {c[0] for c in calls} | {"review_ui", "get_browser_settings", "set_browser_mode"})
         self.assertFalse(results[11]["isError"])
+        state = results[11]["structuredContent"]
+        self.assertEqual(state["status"], "findings")
+        self.assertTrue(Path(state["reportPath"]).is_file())
+        self.assertEqual(results[9]["structuredContent"]["status"], "pass")
         review = results[11]["content"][0]["text"]
         self.assertIn("overflow", review)
         self.assertIn("report.json", review)

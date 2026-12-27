@@ -99,9 +99,9 @@ come from vendored axe-core, not hand-written rules.
   a large dependency tree, while the stdio transport is
   newline-delimited JSON-RPC 2.0. scripts/mcp_server.py is a minimal
   stdlib implementation (initialize, notifications/initialized,
-  tools/list, tools/call, ping; -32700/-32600/-32601/-32602 errors;
-  notifications never answered; stdout protocol only). Every tool
-  invokes scripts/design.py with an argument list, never a shell, so
+  tools/list, tools/call, resources/list, resources/read, ping; -32700/-32600/-32601/-32602 errors;
+  notifications never answered; stdout protocol only). Design tools each
+  invoke scripts/design.py with an argument list, never a shell, so
   wrapper guardrails, token caps and verify network blocking hold on
   the MCP path too. Revisit vendoring the SDK if HTTP transport or
   resources/prompts are ever needed.

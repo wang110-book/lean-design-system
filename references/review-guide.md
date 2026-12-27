@@ -52,14 +52,11 @@ Browser discovery follows `verify`, including `DESIGN_CHROME`.
 
 ## Plan
 
-`review` and `verify` run one browser check at a time by default. On Windows
-double-click `检查设置.pyw` in the installed skill, select 并行检查 and click
-保存设置 for up to two checks on hosts with at least four logical CPUs.
-Choose 恢复默认 and save to return to serial. The short-lived local panel
-listens only on loopback. The current user's preference lives outside
-projects in `~/.config/lean-design-system/browser-mode`. Saved choices take
-priority over the legacy environment flag. Unreadable or malformed settings
-fall back to serial. Nothing is written just by opening the panel.
+`review` and `verify` run one browser check at a time by default. Ask the agent
+to open check settings. MCP Apps hosts can display the embedded UI.
+Plain MCP clients can call the same two tools. See [integration](integration.md).
+Preferences are per OS user in `~/.config/lean-design-system/browser-mode`.
+Missing settings honor legacy automation. Invalid settings fall back to serial.
 Large HTML inputs over
 2 Mi characters still run serially in `verify`. Each flow starts in a clean
 context. Reference pages follow plan order within each width. Keep the
