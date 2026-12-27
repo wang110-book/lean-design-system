@@ -67,7 +67,7 @@ _prefixes = {sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix}
 sys.path = [_p for _p in sys.path if _p and (_p.endswith(".zip") or any(
     _p == _pre or _p.startswith(_pre.rstrip(os.sep) + os.sep)
     for _pre in _prefixes))]
-import codecs, datetime, glob, hashlib, json, re, secrets, shlex, subprocess, tempfile, time, unicodedata
+import codecs, datetime, glob, hashlib, io, json, re, secrets, shlex, subprocess, tempfile, time, unicodedata
 from pathlib import Path
 # Do not pass interpreter-env hazards to child processes (upstream,
 # multi-page persist chain): PYTHONPATH shadowing, PYTHONINSPECT REPL
@@ -245,6 +245,9 @@ class _CappedStream:
             return None
         if self.error is not None:
             return self.error
+        if isinstance(self._raw, io.StringIO):
+            # The enclosing command already checked the real output fd.
+            return None if not self._raw.closed else ValueError("closed buffer")
         try:
             os.write(self._raw.fileno(), b"")
         except Exception as e:
@@ -873,11 +876,10 @@ def run_capture(script, args, *, payload=None):
         for _k in list(env):
             if _k.startswith("_DESIGN_INCLUDED"):
                 env.pop(_k, None)
-        # No -I here: upstream scripts import siblings (core) via their
-        # script dir, which isolated mode drops from sys.path. The
-        # PYTHON* hazards are already popped from os.environ above.
+        # These workers use only stdlib and the vendored scripts. Skip
+        # system site hooks. Upstream entry points need their sibling imports.
         return subprocess.run([sys.executable] + (["-I"] if payload is not None else [])
-                              + ["-X", "utf8", path] + args, input=payload,
+                              + ["-S", "-X", "utf8", path] + args, input=payload,
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=30, env=env,
                               preexec_fn=None if os.name == "nt" else _pdeath_preexec)
@@ -1410,28 +1412,34 @@ def _windows_page(args, chain):
     # Windows cannot pass POSIX flock descriptors to a subprocess. Keep
     # the same lock owner across all pages and share only internal state.
     from contextlib import redirect_stdout, redirect_stderr
-    with tempfile.TemporaryFile("w+", encoding="utf-8") as out, \
-            tempfile.TemporaryFile("w+", encoding="utf-8") as err:
+    # Both streams have a hard character cap. No temporary log files are
+    # needed, even for a chain with the maximum number of pages.
+    with io.StringIO() as out, io.StringIO() as err:
         code = 0
         with redirect_stdout(_CappedStream(out)), redirect_stderr(_CappedStream(err)):
             try:
                 cmd_system(args, chain)
             except SystemExit as exc:
                 code = exc.code
-        out.seek(0)
-        err.seek(0)
-        return subprocess.CompletedProcess(args, code, out.read(), err.read())
+        return subprocess.CompletedProcess(args, code, out.getvalue(), err.getvalue())
 
 
-def _recommendation(query):
+def _load_policy():
     # Load only the sibling module even when Python is started in isolated mode.
     import importlib.util
     spec = importlib.util.spec_from_file_location("recommend", os.path.join(ROOT, "scripts", "recommend.py"))
     policy = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(policy)
+    return policy
+
+
+def _recommendation(query, batch=None):
+    policy = batch["policy"] if batch is not None else _load_policy()
     translated = translate_query(query)
 
     def product_lookup(terms):
+        if batch is not None and terms in batch["products"]:
+            return batch["products"][terms]
         result = run_capture("search.py", [terms, "--domain", "product", "-n", "1", "--json"])
         if result.returncode:
             fail("product lookup failed, run validate")
@@ -1439,7 +1447,10 @@ def _recommendation(query):
             rows = json.loads(result.stdout).get("results", [])
         except ValueError:
             fail("invalid catalog response, run validate")
-        return rows[0]["Product Type"] if rows else None
+        product = rows[0]["Product Type"] if rows else None
+        if batch is not None:
+            batch["products"][terms] = product
+        return product
     try:
         plan = policy.decide(query, translated, product_lookup)
     except ValueError as exc:
@@ -1454,6 +1465,28 @@ def _recommendation(query):
     warn(f"recommendation: {route} ({plan['evidence']}) | catalog query: {plan['seed']} | "
          f"{source} style: {plan['style'] or 'catalog'} | mode: {plan['mode'] or 'auto'}")
     return policy, plan
+
+
+def _catalog_digest(batch=None, *, verify=False):
+    """Retain the legacy digest order, never reuse a digest across commands."""
+    paths = [os.path.join(folder, name)
+             for folder, _, files in os.walk(os.path.join(ROOT, "upstream", "ui-ux-pro-max", "data"))
+             for name in sorted(files) if name.endswith(".csv")]
+    if batch is not None and not verify:
+        stamp = [(path, st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+                 for path in paths for st in (os.stat(path),)]
+        if batch.get("catalog_stamp") == stamp:
+            return batch["catalog_digest"]
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(_read_file(path, "rb"))
+    result = digest.hexdigest()
+    if batch is not None:
+        if batch.get("catalog_digest", result) != result:
+            fail("catalog changed during multi-page save; retry the whole command")
+        if not verify:
+            batch.update(catalog_stamp=stamp, catalog_digest=result)
+    return result
 
 
 def cmd_system(args, _windows_chain=None):
@@ -1746,7 +1779,10 @@ def cmd_system(args, _windows_chain=None):
         _ds_dir = _ds_pre
         _wrote_any = False
         _buffered = []
-        _recommendation(_pos[0])  # abstain before creating the lock directory
+        # Share only across pages of this invocation, never across projects
+        # or MCP calls. Each write still takes the normal journal/marker path.
+        _batch = {"policy": _load_policy(), "products": {}}
+        _recommendation(_pos[0], _batch)  # abstain before directory creation
         _chain_id = secrets.token_hex(16)
         _child_box = {}
         def _kill_child(signum, frame):
@@ -1807,7 +1843,7 @@ def cmd_system(args, _windows_chain=None):
             if _term_idx is None:
                 sub += ["--page", pg]
             if os.name == "nt":
-                r = _windows_page(sub, (_chain_id, idx, tuple(_seen_slugs), _chain_lock_fh))
+                r = _windows_page(sub, (_chain_id, idx, tuple(_seen_slugs), _chain_lock_fh, _batch))
             else:
                 env = dict(os.environ)
                 for _k in list(env):
@@ -1932,8 +1968,9 @@ def cmd_system(args, _windows_chain=None):
     # Bound digit length before int(): an absurd fd/index must demote
     # to an ordinary persist, not raise OverflowError/ValueError
     # (int-max-str-digits) as a traceback. Real fds fit a C int.
+    _batch = None
     if _windows_chain is not None:
-        _chain_id, _chain_idx, slugs, _owner = _windows_chain
+        _chain_id, _chain_idx, slugs, _owner, _batch = _windows_chain
         _included_pages = set(slugs)
         _chain_total = len(slugs)
         _in_multi_chain = True
@@ -2167,15 +2204,12 @@ def cmd_system(args, _windows_chain=None):
                 fail(f"{_k} name is a Windows reserved name, choose another")
             if not any(c.isalnum() for c in opts[_k]):
                 fail(f"{_k} name has no letters or digits, use a textual name")
-    policy, plan = _recommendation(pos[0])
+    policy, plan = _recommendation(pos[0], _batch)
     still = "motion" in plan["avoid"]
     if still and opts.get("motion"):
         warn("warning: explicit no-motion requirement overrides --motion")
     if CJK.search(pos[0]) and "lang" not in opts:
         opts["lang"] = "zh-Hant" if lang_key("", pos[0]) == "hant" else "zh-Hans"
-
-    def generate(options):
-        return run_capture("recommend.py", [], payload=json.dumps(dict(plan=plan, opts=options)))
 
     def snapshot():
         snap = {}
@@ -2193,7 +2227,8 @@ def cmd_system(args, _windows_chain=None):
                     except OSError:
                         pass
         return snap
-    before = snapshot()
+    # Only a snapshot taken under the lock can be used for comparison.
+    before = {}
     lock_fh = None
     _pending_path = None
     _stored_gen = None
@@ -2318,18 +2353,15 @@ def cmd_system(args, _windows_chain=None):
     if opts.get("persist"):
         _lang = lang_key(opts.get("lang", ""), pos[0], opts.get("project", ""))
         _dial = lambda k: str(int(opts[k])) if k in opts else ""
-        _dh = hashlib.sha256()
-        _dd = os.path.join(ROOT, "upstream", "ui-ux-pro-max", "data")
-        for _dp, _, _fs in os.walk(_dd):
-            for _fn in sorted(_fs):
-                if _fn.endswith(".csv"):
-                    _dh.update(_read_file(os.path.join(_dp, _fn), "rb"))
+        _data_hash = _catalog_digest(_batch)
         pre_fingerprint = hashlib.sha256("|".join([
             " ".join(t.strip(".,;:!?\"\'") for t in pos[0].lower().split(" ")
                      if t.strip(".,;:!?\"\'")),
             safe_slug(opts.get("project", "")), _lang,
             _dial("variance"), _dial("motion"), _dial("density"),
-            _dh.hexdigest()[:16], policy.REVISION, json.dumps(plan, sort_keys=True)]).encode()).hexdigest()[:16]
+            _data_hash[:16], policy.REVISION, json.dumps(plan, sort_keys=True)]).encode()).hexdigest()[:16]
+        if _batch is not None and _batch.get("fingerprint", pre_fingerprint) != pre_fingerprint:
+            fail("generation inputs changed during multi-page save; retry the whole command")
         _slug_dir = os.path.join(opts["output"], "design-system",
                                  safe_slug(opts.get("project", "")))
         _fp = os.path.join(_slug_dir, ".generation")
@@ -2501,14 +2533,40 @@ def cmd_system(args, _windows_chain=None):
                      "remove that directory manually, then re-run with "
                      "--force plus --page/--tokens flags covering every "
                      "existing page and token file. Nothing was written.")
+        # The matching in-flight chain already has a durable journal.
+        # Never skip initial creation, recovery or the final marker checks.
+        if not _chain_match:
+            try:
+                atomic_write_text(
+                    _pending_path,
+                    pre_fingerprint + "\n"
+                    + (_chain_id if _in_multi_chain else "-") + "\n")
+            except OSError as e:
+                fail(f"cannot write persist journal safely: {e}")
+    # A token export and its diagnostics must describe the same model.
+    # The isolated worker can return both renderings in one response.
+    payload = dict(plan=plan, opts=opts)
+    if opts.get("page") and pre_fingerprint:
+        payload["fingerprint"] = pre_fingerprint
+    diagnostics = bool(opts.get("tokens") and not opts.get("persist"))
+    if diagnostics:
+        payload["warnings"] = True
+    if _batch is not None:
+        if "system" in _batch:
+            payload["cached"] = _batch["system"]
+        else:
+            payload["share"] = True
+    r = run_capture("recommend.py", [], payload=json.dumps(payload))
+    if not r.returncode and (diagnostics or payload.get("share")):
         try:
-            atomic_write_text(
-                _pending_path,
-                pre_fingerprint + "\n"
-                + (_chain_id if _in_multi_chain else "-") + "\n")
-        except OSError as e:
-            fail(f"cannot write persist journal safely: {e}")
-    r = generate(opts)
+            packet = json.loads(r.stdout)
+            r.stdout = packet["output"] + "\n"
+            if diagnostics:
+                warning_markdown = _esc_splitlines(packet["markdown"])
+            if payload.get("share"):
+                _batch.update(system=packet["system"], fingerprint=pre_fingerprint)
+        except (TypeError, KeyError, ValueError):
+            fail("invalid response from generation worker; run validate")
     out = re.sub(r"/\* === \w+ === \*/\s*:root \{\s*\}\n?", "",
                  _esc_splitlines(r.stdout))
     out = out.replace("Do not edit directly - modify tokens.json instead",
@@ -2635,6 +2693,10 @@ def cmd_system(args, _windows_chain=None):
             like a completed generation change."""
             if _in_multi_chain and not _chain_last:
                 return
+            # A restored timestamp or a same-size edit can defeat a metadata
+            # check. Rehash all bytes before publishing or clearing the journal.
+            if _batch is not None:
+                _catalog_digest(_batch, verify=True)
             # Pre-flip validation, the backstop against a forged chain
             # payload or a file swapped in mid-run: every existing
             # file's marker must already match the target fingerprint
@@ -2815,14 +2877,8 @@ def cmd_system(args, _windows_chain=None):
                     warn("warning: page override is too large or not a "
                          "regular file, left untouched without design "
                          "markers; check it belongs to this generation.")
-                else:
-                    _pt = re.sub(r"(?m)^<!-- design-(page|generation): .* -->\n?",
-                                 "", _pt)
-                    _pt = policy.page_text(opts["page"], plan, _pt)
-                    _safe_name = opts["page"].replace("-->", "-- >")
-                    _pt = _pt.rstrip("\n") + \
-                        f"\n\n<!-- design-page: {_safe_name} -->\n" \
-                        f"<!-- design-generation: {fingerprint} -->\n"
+                elif not _pt.endswith(policy.marked_page("", opts["page"], fingerprint)):
+                    _pt = policy.marked_page(_pt, opts["page"], fingerprint)
                     try:
                         atomic_write_text(_page_file, _pt)
                     except OSError as e:
@@ -2831,6 +2887,7 @@ def cmd_system(args, _windows_chain=None):
                              "--force covering every existing file.")
         _master_path = os.path.join(opts["output"], "design-system", slug,
                                     "MASTER.md")
+        _mt = None
         _token_files = [f for f in ("tokens.css", "tokens.json")
                         if os.path.isfile(os.path.join(
                             opts["output"], "design-system", slug, f))]
@@ -2896,6 +2953,11 @@ def cmd_system(args, _windows_chain=None):
         master_text = ""
         for f in written + master_unchanged:
             if f.endswith("MASTER.md") and not _is_link(f):
+                # Diagnostics only. Final generation validation independently
+                # rereads the on-disk markers, even for a newly written master.
+                if f == _master_path and _mt is not None and len(_mt) <= 512 * 1024:
+                    master_text = _mt
+                    continue
                 try:
                     master_text = read_full(f, 2 * 1024 * 1024)
                 except OSError:
@@ -2945,28 +3007,7 @@ def cmd_system(args, _windows_chain=None):
         print(_craft_token_export(out, opts.get("tokens", ""), still)
               if r.returncode == 0 and "tokens" in opts else out, end="")
         if r.returncode == 0:
-            if "tokens" in opts:
-                # Token exports (dtcg/css) carry no pattern, style or
-                # checklist text, so warnings computed from them
-                # alone silently drop pattern/contrast traps.
-                # Regenerate the markdown form (deterministic for
-                # the same query/dials) purely to compute the same
-                # warnings the markdown exit emits.
-                try:
-                    _md = generate({k: v for k, v in opts.items() if k != "tokens"})
-                    _warn_text = _md.stdout if _md.returncode == 0 else ""
-                except SystemExit:
-                    _warn_text = ""
-                if _warn_text:
-                    _all_system_warnings(_warn_text, pos[0])
-                else:
-                    warn("warning: could not regenerate the system "
-                         "markdown to compute contrast/pattern "
-                         "warnings for this token export, check the "
-                         "palette and pattern manually")
-                    _all_system_warnings(out, pos[0])
-            else:
-                _all_system_warnings(out, pos[0])
+            _all_system_warnings(warning_markdown if diagnostics else out, pos[0])
         if r.returncode == 0 and "tokens" not in opts:
             print("Craft tokens: static feedback, all durations 0ms." if still else CRAFT_NOTE)
             print("Check workflow and style against the brief. Catalog matches are suggestions.")
@@ -4781,7 +4822,40 @@ def _inline_local_css(html, base_dir):
                   html, flags=re.I | re.S)
     return html, warnings
 
+def _parallel_checks():
+    # Load the trusted sibling explicitly. Isolated Python excludes scripts/
+    # from sys.path. Read once per invocation, including in a long-lived MCP.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "browser_settings", os.path.join(ROOT, "scripts", "browser_settings.py"))
+    settings = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(settings)
+    return settings.allow_parallel()
+
+
 def cmd_verify(path):
+    delayed = []
+    try:
+        return _verify_page(path, delayed)
+    finally:
+        # On Windows late Chromium handles can outlive --dump-dom. Retry
+        # only our own profiles as a group after the other widths have run.
+        # Do not spend each width's render budget waiting for earlier ones.
+        for delay in (0, .2, .4, .8, 1.6):
+            if not delayed:
+                break
+            time.sleep(delay)
+            for profile in delayed.copy():
+                try:
+                    profile.cleanup()
+                    delayed.remove(profile)
+                except OSError:
+                    continue
+        for profile in delayed:
+            warn(f"warning: could not clean browser profile {profile.name}")
+
+
+def _verify_page(path, delayed):
     if not os.path.isfile(path):
         fail(f"verify: not a file: {path}")
     if os.path.getsize(path) > 8 * 1024 * 1024:
@@ -4791,6 +4865,10 @@ def cmd_verify(path):
     try:
         axe_raw, _st = _read_regular(axe_path, 4 * 1024 * 1024)
         axe_js = axe_raw.decode("utf-8", "replace")
+        # Only link a local, regular, bounded bundle. Never turn a UNC
+        # installation into a browser network request.
+        axe_uri = Path(axe_path).resolve().as_uri()
+        linked_axe = axe_uri.startswith("file:///") and len(axe_raw) == _st.st_size
     except OSError:
         fail("verify: vendored axe-core missing at upstream/axe-core/axe.min.js, "
              "restore it per UPSTREAM.md")
@@ -4888,7 +4966,8 @@ def cmd_verify(path):
         profile = tempfile.TemporaryDirectory(prefix="design-browser-")
         try:
             argv[1:1] = ["--headless", "--no-first-run", "--no-default-browser-check",
-                         "--disable-background-networking", "--disable-breakpad",
+                         "--disable-background-networking", "--disable-breakpad", "--disable-logging",
+                         "--disable-gpu-shader-disk-cache", "--disk-cache-size=1",
                          "--user-data-dir=" + profile.name]
             argv[0] = os.path.abspath(argv[0])
             return subprocess.run(argv, capture_output=True, text=True,
@@ -4898,15 +4977,15 @@ def cmd_verify(path):
         finally:
             # Chromium helpers may still have open files after --dump-dom
             # exits. Windows denies deletion until the last handle closes.
-            for delay in (0, .05, .1, .2, .4, .8):
+            for delay in (0, .05, .1):
                 time.sleep(delay)
                 try:
                     profile.cleanup()
                     break
-                except PermissionError:
+                except OSError:
                     continue
             else:
-                warn(f"warning: could not clean browser profile {profile.name}")
+                delayed.append(profile)
     def _render(width, use_axe, extra_flags=()):
         """Returns parsed probe dict, or None when it could not run."""
         nonce = secrets.token_hex(6)
@@ -4927,7 +5006,15 @@ def cmd_verify(path):
                     f'<iframe style="border:0;width:{width}px;height:900px" '
                     f'srcdoc="{escape(source)}"></iframe></body>')
 
-        inject = (f"<script>{axe_js}</script>" if use_axe else "") + runner
+        # Never accept a green check when the browser could not load axe.
+        # On engines restricting file: scripts the second attempt uses the
+        # original inline bundle, including for srcdoc and read-only paths.
+        if use_axe:
+            runner = runner.replace("if (window.axe) {",
+                                    "if (typeof window.axe?.run !== 'function') return; if (window.axe) {")
+        axe_tag = (f'<script charset="utf-8" src="{axe_uri}"></script>'
+                   if linked_axe else f"<script>{axe_js}</script>") if use_axe else ""
+        inject = axe_tag + runner
         matches = list(re.finditer(r"</body\s*>", html, re.I))
         page = (html[:matches[-1].start()] + inject + html[matches[-1].start():]
                 if matches else html + inject)
@@ -4985,8 +5072,9 @@ def cmd_verify(path):
                 if attempt == 0:
                     # Probe injection point may have been inside a
                     # template or comment; retry appended at the end.
+                    fallback = (f"<script>{axe_js}</script>" if use_axe else "") + runner
                     with open(tmp, "w", encoding="utf-8") as f:
-                        f.write(viewport(html + inject))
+                        f.write(viewport(html + fallback))
             return None
         finally:
             if tmp and os.path.exists(tmp):
@@ -4998,13 +5086,39 @@ def cmd_verify(path):
     has_keyframe = False
     unique_issues = set()
     seen_warnings = set()
+    # Independent profiles share no cookies or DOM state. Limit peak
+    # memory for large inputs. Keep the existing reporting order, deadlines
+    # and first-width attribution even when the second probe finishes first.
+    parallel = len(html) <= 2 * 1024 * 1024 and _parallel_checks()
+    dark = ("dark", ["--blink-settings=preferredColorScheme=0"])
+    reduced = ("reduced-motion", ["--force-prefers-reduced-motion"])
+    pending = {}
+
+    def render_width(width):
+        if width in pending:
+            return pending.pop(width).result()
+        pair = None
+        if width == 390:
+            pair = (768, 768, False, [])
+        elif width == 1280 and (has_dark or has_animation or has_keyframe):
+            # Prefetch only a pass already required by the earlier widths.
+            label, flags = dark if has_dark else reduced
+            pair = (label, 390, True, flags)
+        if not parallel or pair is None:
+            return _render(width, use_axe=(width != 768))
+        from concurrent.futures import ThreadPoolExecutor
+        key, other_width, axe, flags = pair
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pending[key] = pool.submit(_render, other_width, axe, flags)
+            return _render(width, use_axe=(width != 768))
+
     for width in (390, 768, 1280):
         if hung:
             could_not_check += 1
             print(f"{width}px: skipped, earlier width timed out")
             continue
         try:
-            parsed = _render(width, use_axe=(width != 768))
+            parsed = render_width(width)
         except subprocess.TimeoutExpired:
             hung = True
             parsed = None
@@ -5043,16 +5157,17 @@ def cmd_verify(path):
     # reduced motion, reporting only issues not already seen.
     extra_passes = []
     if has_dark:
-        extra_passes.append(("dark", ["--blink-settings=preferredColorScheme=0"]))
+        extra_passes.append(dark)
     if has_animation or has_keyframe:
-        extra_passes.append(("reduced-motion", ["--force-prefers-reduced-motion"]))
+        extra_passes.append(reduced)
     for label, flags in extra_passes:
         if hung:
             could_not_check += 1
             print(f"390px {label}: skipped, earlier width timed out")
             continue
         try:
-            parsed = _render(390, use_axe=True, extra_flags=flags)
+            parsed = (pending.pop(label).result() if label in pending else
+                      _render(390, use_axe=True, extra_flags=flags))
         except (OSError, subprocess.TimeoutExpired):
             parsed = None
         if parsed is None:
@@ -6363,6 +6478,7 @@ def cmd_review(args):
         result = subprocess.run([python, "-I", "-X", "utf8", worker, str(source),
                                  os.path.abspath(_find_chrome()), opts.get("previous", ""),
                                  opts.get("baseline", "")], timeout=180, encoding="utf8",
+                                env=dict(os.environ, DESIGN_SERIAL="0" if _parallel_checks() else "1"),
                                 errors="replace", capture_output=True, preexec_fn=(
                                     None if os.name == "nt" else _pdeath_preexec))
     except subprocess.TimeoutExpired:

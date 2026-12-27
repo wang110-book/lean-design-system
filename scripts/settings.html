@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检查设置 · Lean Design System</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:#142f35;background:#f2f6f6;--muted:#4c6469;--accent:#056352}
+body,h1,h2,p,fieldset{margin:0}
+header{background:#132936;color:#fff}
+nav,main{width:min(704px,92%);margin:auto}
+nav,footer,label,.bar,button{display:flex;align-items:center;gap:12px}
+nav{height:68px;font-weight:600}
+nav svg{width:28px;color:#87dbc3}
+nav span{margin-left:auto;color:#c6dadd;font-size:14px;font-weight:400}
+main{padding:clamp(28px,6vh,72px) 0}
+h1{font-size:clamp(28px,4vw,34px);line-height:1.28;letter-spacing:.02em}
+p{color:var(--muted);margin-top:8px}
+section{margin:26px 0 16px;background:white;border:1px solid #ccd9dc;border-radius:16px;box-shadow:0 6px 22px #14353b07;overflow:hidden}
+.bar,fieldset,footer{padding:0 clamp(16px,4vw,30px)}
+.bar{padding-top:24px;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:19px}
+#saved{font-size:14px;color:var(--accent)}
+fieldset{border:0;min-width:0;padding-top:18px;padding-bottom:22px}
+fieldset:disabled{background:#f3f6f6;color:#4c6469}
+fieldset:disabled label{cursor:wait}
+label{padding:18px 16px;border:1px solid #b3c5c9;border-radius:10px;cursor:pointer;transition:background 150ms,border-color 150ms}
+label+label{margin-top:12px}
+label:has(:checked){border-color:#08735f;background:#effaf6;box-shadow:inset 0 0 0 1px #08735f}
+label:hover{border-color:var(--accent);background:#f4faf8}
+label:active{background:#e0f2ef}
+label:has(:focus-visible),button:focus-visible{outline:3px solid #b85412;outline-offset:3px}
+input{margin:0;width:19px;height:19px;flex:none;accent-color:var(--accent)}
+label span{flex:1}
+small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+em{font-size:13px;font-weight:500;font-style:normal;color:var(--accent);margin-left:10px}
+label svg{width:68px;color:#547879}
+label:has(:checked) svg{color:#06725f}
+footer{border-top:1px solid #e1e9eb;min-height:84px;padding-block:16px;justify-content:flex-end;flex-wrap:wrap}
+button{min-height:44px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;justify-content:center;cursor:pointer;border-radius:8px;border:0;background:#076554;color:white;transition:background 150ms,transform 120ms}
+button:hover{background:#064b40}
+button:active{transform:scale(.98)}
+button:disabled{cursor:default;background:#e5ecec;color:#4f6567}
+#reset{background:white;color:var(--accent)}
+#reset:hover{background:#eff7f6}
+#message{flex:1;min-width:11em;color:var(--accent);font-size:14px}
+#message.error{color:#a52f13}
+.note{font-size:14px;margin:0 3px}
+@media(max-width:540px){nav span,label svg{display:none}label{padding:15px 12px}#message{flex-basis:100%}button{flex:1}footer{gap:6px}.bar{gap:4px}}
+@media(prefers-reduced-motion:reduce){button,label{transition:none}button:active{transform:none}}
+</style>
+</head>
+<body>
+<header><nav><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 11V3h8m6 0h8v8m0 6v8h-8m-6 0H3v-8M8 14l4 4 8-9"/></svg>Lean Design System<span>本机设置</span></nav></header>
+<main>
+<h1>检查设置</h1>
+<p>快速检查和视觉审查共用此设置。保存后，从下一次检查开始生效。</p>
+<section aria-labelledby="heading">
+<div class="bar"><h2 id="heading">浏览器运行方式</h2><span id="saved">正在读取设置…</span></div>
+<fieldset aria-labelledby="heading" disabled>
+<label><input type="radio" name="mode" value="serial" checked>
+<span><b>串行检查</b><em>默认</em><small>每次检查一个视图，降低 CPU 和内存占用。适合同时运行其他软件。</small></span>
+<svg viewBox="0 0 68 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M4 10h14m9 10h14m9 10h14"/></svg></label>
+<label><input type="radio" name="mode" value="parallel">
+<span><b>并行检查</b><small>同时检查最多两个视图，可能更快，也会占用更多 CPU 和内存。</small></span>
+<svg viewBox="0 0 68 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M4 14h24m12 0h24M4 26h24"/></svg></label>
+<p id="limit" class="note" style="margin-top:16px">少于 4 个逻辑处理器时自动串行。大型页面的快速检查也会串行运行。</p>
+</fieldset>
+<footer><span id="message" role="status" aria-live="polite"></span><button id="reset" disabled>恢复默认</button><button id="save" disabled>保存设置</button></footer>
+</section>
+<p class="note">所有本机客户端共享设置。切换方式不会减少检查项、交互步骤或截图。</p>
+</main>
+<script>
+const field = document.querySelector("fieldset"), save = document.querySelector("#save"),
+      reset = document.querySelector("#reset"), message = document.querySelector("#message"),
+      saved = document.querySelector("#saved"), selection = () => field.querySelector(":checked").value;
+let current, broken;
+function status(text, error=false) {
+  message.classList.toggle("error",error);
+  message.textContent=text;
+}
+function edit(){
+  const changed = selection() !== current || broken;
+  save.disabled = !changed;
+  status(changed ? "有未保存的更改" : "已是当前设置");
+}
+field.onchange=edit;
+reset.onclick=()=>{field.querySelector('[value="serial"]').checked=true;edit()};
+async function update(write) {
+  field.disabled=save.disabled=reset.disabled=true;
+  status(write ? "正在保存…" : "");
+  try {
+    const r=await fetch("./mode",write ? {method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(selection())} : {});
+    if(!r.ok) throw Error(r.status);
+    const state=await r.json();
+    current=state.mode;
+    broken=state.broken;
+    field.querySelector('[value="'+current+'"]').checked=true;
+    saved.textContent="当前使用"+(current==="parallel"&&state.cpus>=4?"并行检查":"串行检查");
+    if(state.cpus<4)document.querySelector("#limit").textContent="本机不足 4 个逻辑处理器，即使选择并行也会按串行运行。";
+    field.disabled=reset.disabled=false;
+    save.disabled=!broken;
+    if(broken)status("设置无效，已按串行运行，请重新保存。",true);
+    else status(write ? "已保存，下次检查生效" : "");
+  } catch(e) {
+    if(!write)saved.textContent="读取失败";
+    if(write)field.disabled=save.disabled=reset.disabled=false;
+    status(e.message==="500"?"保存失败，请检查设置目录的写入权限。":"无法连接，请重新打开检查设置。",true);
+  }
+}
+save.onclick=()=>update(true);
+update(false);
+</script>
+</body>
+</html>

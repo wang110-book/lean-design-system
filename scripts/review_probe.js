@@ -9,11 +9,18 @@
     return r.width > 1 && r.height > 1 && s.visibility === 'visible' &&
       el.checkVisibility({opacityProperty: true, visibilityProperty: true});
   };
+  // All reads here precede the temporary color probes. Index siblings
+  // once per parent instead of rescanning from the first child per path.
+  const position = new WeakMap();
   const selector = el => {
     const parts = [];
     while (el && el !== document.body && parts.length < 6) {
       if (el.id) {parts.unshift('#' + CSS.escape(el.id)); break;}
-      const n = Array.prototype.indexOf.call(el.parentElement.children, el) + 1;
+      if (!position.has(el)) {
+        let index = 1;
+        for (const child of el.parentElement.children) position.set(child, index++);
+      }
+      const n = position.get(el);
       parts.unshift(el.localName + ':nth-child(' + n + ')');
       el = el.parentElement;
     }
@@ -50,17 +57,24 @@
     }
   }
   // Center hit testing catches a visually covered or pointer-inert control.
+  const modalOpen = document.querySelector('dialog:modal');
+  const byParent = new Map();
   for (const el of items) {
+    if (!byParent.has(el.parentElement)) byParent.set(el.parentElement, []);
+    byParent.get(el.parentElement).push(el);
     const r = el.getBoundingClientRect(), x = r.x + r.width/2, y = r.y + r.height/2;
     if (x<0 || y<0 || x>=innerWidth || y>=innerHeight || el.matches(':disabled,[aria-disabled=true]') ||
-        el.closest('[inert]') || (document.querySelector('dialog:modal') && !el.closest('dialog:modal'))) continue;
+        el.closest('[inert]') || (modalOpen && !el.closest('dialog:modal'))) continue;
     const hit = document.elementFromPoint(x,y);
     if (hit && !el.contains(hit) && hit.closest('label')?.control !== el)
       add('covered-control', el, selector(hit), 'unobstructed center', 'Move the covering layer or reserve space for the fixed bar.');
   }
   // Compare adjacent siblings only. Never compare an element with its own descendants.
-  for (const group of new Set(items.map(e => e.parentElement))) {
-    const kids = Array.from(group.children).filter(e => e.matches(clickable) && visible(e));
+  for (const [group, kids] of byParent) {
+    if (kids.length < 2) continue;
+    const segmented = group.matches('[role=group],[role=tablist],[role=radiogroup]') &&
+      kids.every(k=>k.hasAttribute('aria-pressed') || k.hasAttribute('data-state') ||
+                    k.matches('[role=tab],[role=radio]'));
     for (let i=1; i<kids.length; i++) {
       const a=kids[i-1], b=kids[i], ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
       const dx=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left);
@@ -68,9 +82,6 @@
       if (dx>2 && dy>2)
         add('overlap', b, {sibling:selector(a), pixels:[Math.round(dx),Math.round(dy)]},
             'separate hit areas', 'Remove negative margins or allow the row to wrap.');
-      const segmented = group.matches('[role=group],[role=tablist],[role=radiogroup]') &&
-        kids.every(k=>k.hasAttribute('aria-pressed') || k.hasAttribute('data-state') ||
-                      k.matches('[role=tab],[role=radio]'));
       if (!segmented && dy>0.8*Math.min(ra.height,rb.height) && dx<0 && -dx<4)
         add('tight-gap', b, Math.round(-dx), 'review spacing', 'Check whether these controls should form a segmented group.', 'review');
     }
@@ -105,6 +116,7 @@
           'Review heading size, weight and emphasis relative to body copy.', 'review');
   }
   const textSamples = [];
+  let textCount = 0;
   for (const el of nodes) {
     if (!el.matches('h1,h2,h3,p,label,button,a,span,small,li,td,th') || el.childElementCount ||
         !el.textContent.trim() || el.matches(':disabled')) continue;
@@ -113,6 +125,8 @@
     const range = document.createRange(); range.selectNodeContents(el);
     const r = range.getClientRects()[0];
     if (!r || r.width < 10 || r.height < 8) continue;
+    textCount++;
+    if (textSamples.length >= 250) continue;
     textSamples.push({target:selector(el), color:c.slice(1).map(Number),
       box:[r.x+scrollX,r.y+scrollY,r.width,r.height].map(Math.round),
       required:parseFloat(s.fontSize)>=24 || (parseFloat(s.fontSize)>=18.66 && Number(s.fontWeight)>=700)?3:4.5});
@@ -155,6 +169,6 @@
   if (Object.keys(variables).length > 300 || Object.keys(styles).length > 200)
     throw Error('Too many component or token keys');
   return {width:innerWidth, height:doc.scrollHeight, issues, styles, variables,
-          textSamples:textSamples.slice(0,250), textCount:textSamples.length,
+          textSamples, textCount,
           controls:items.length, text:!!document.body.innerText.trim()};
 }

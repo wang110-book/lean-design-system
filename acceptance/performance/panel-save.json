@@ -1,0 +1,40 @@
+{
+  "save-8": {
+    "before": {
+      "fingerprint_read": {
+        "count": 72,
+        "bytes": 3738882
+      },
+      "atomic_write": {
+        "count": 16,
+        "bytes": 26487
+      },
+      "project_walk": {
+        "count": 22,
+        "bytes": 0
+      },
+      "master_read": {
+        "count": 31,
+        "bytes": 147406
+      }
+    },
+    "after": {
+      "fingerprint_read": {
+        "count": 72,
+        "bytes": 3738882
+      },
+      "atomic_write": {
+        "count": 16,
+        "bytes": 26487
+      },
+      "project_walk": {
+        "count": 15,
+        "bytes": 0
+      },
+      "master_read": {
+        "count": 23,
+        "bytes": 99638
+      }
+    }
+  }
+}

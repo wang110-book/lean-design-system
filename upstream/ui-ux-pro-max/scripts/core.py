@@ -545,8 +545,17 @@ _SYNONYM_RULES = [
     for pattern_str, replacement in [_synonym_rule(variant, canonical)]
 ]
 
+# Local performance patch: factor the identical Unicode word boundaries
+# out of the alternation. CJK rules have different boundaries and can
+# only match a string containing a CJK character. This is only a gate:
+# substitution below retains the original global longest-first order.
 _SYNONYM_CANDIDATE_RE = re.compile(
-    "(?:" + "|".join(_synonym_rule(variant, canonical)[0] for variant, canonical in _SORTED_SYNONYMS) + ")",
+    r"(?<!\w)(?:" + "|".join(
+        re.escape(v) for v, _ in _SORTED_SYNONYMS if not _CJK_CHAR_RE.search(v)
+    ) + r")(?!\w)", re.IGNORECASE,
+)
+_CJK_SYNONYM_RE = re.compile(
+    "|".join(_synonym_rule(v, c)[0] for v, c in _SORTED_SYNONYMS if _CJK_CHAR_RE.search(v)),
     re.IGNORECASE,
 )
 
@@ -554,7 +563,8 @@ _SYNONYM_CANDIDATE_RE = re.compile(
 def _normalize(text):
     """Apply Arabic diacritic stripping and longest-first synonym substitution at token boundaries."""
     normalized = _ARABIC_DIACRITICS_RE.sub("", str(text))
-    if not _SYNONYM_CANDIDATE_RE.search(normalized):
+    if not _SYNONYM_CANDIDATE_RE.search(normalized) and not (
+            _CJK_CHAR_RE.search(normalized) and _CJK_SYNONYM_RE.search(normalized)):
         return normalized
     for pattern, canonical in _SYNONYM_RULES:
         normalized = pattern.sub(canonical, normalized)
@@ -605,18 +615,19 @@ class BM25:
 
     def score(self, query):
         """Score all documents against query"""
-        query_tokens = self.tokenize(query)
+        # Resolve weights once but preserve repetitions and original summation
+        # order: the thresholds and ties depend on the exact floating result.
+        terms = [(word, self.idf[word]) for word in self.tokenize(query) if word in self.idf]
         scores = []
 
         for idx in range(self.N):
-            score = 0
+            score = 0.0 if terms else 0
             doc_len = self.doc_lengths[idx]
             term_freqs = self._term_freqs[idx]
 
-            for token in query_tokens:
-                if token in self.idf:
-                    tf = term_freqs.get(token, 0)
-                    idf = self.idf[token]
+            for token, idf in terms:
+                tf = term_freqs.get(token, 0)
+                if tf:
                     numerator = tf * (self.k1 + 1)
                     denominator = tf + self.k1 * (1 - self.b + self.b * doc_len / self.avgdl)
                     score += idf * numerator / denominator

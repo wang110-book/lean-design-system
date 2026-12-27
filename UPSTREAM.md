@@ -28,6 +28,17 @@ come from vendored axe-core, not hand-written rules.
   persistence; DTCG and CSS token export; --lang for CJK font pairing.
   Upstream --preview, --rtl and --direction are intentionally not exposed
   through the wrapper.
+- Local performance changes in two MIT Python files must be carried over
+  when updating this snapshot. In `core.py`, the synonym prefilter shares
+  word boundaries and checks CJK alternatives separately. Substitutions
+  remain longest-first and BM25 skips zero-frequency contributions. In
+  `design_system.py`, `persist_design_system` accepts optional keyword-only
+  `page_content` for a workflow already resolved by the local adapter.
+  Passing None keeps upstream page generation. For non-overwriting saves,
+  `_write_persisted_file` skips the temporary write for existing targets
+  while retaining exclusive publication for new files. Reapply these changes
+  before testing an update, then run `tests/test_optimizations.py` and
+  `acceptance/performance/compare_catalog.py` against the previous checkout.
 - Update procedure:
   1. Back up the current upstream/ and references/quick-reference.md.
   2. Re-clone, copy data, scripts and LICENSE, delete files upstream

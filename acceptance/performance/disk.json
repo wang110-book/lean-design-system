@@ -1,0 +1,56 @@
+{
+  "save-8": {
+    "before": {
+      "log_temp": {
+        "count": 16,
+        "bytes": 0
+      },
+      "fingerprint_read": {
+        "count": 288,
+        "bytes": 14955528
+      },
+      "atomic_write": {
+        "count": 38,
+        "bytes": 70477
+      }
+    },
+    "after": {
+      "fingerprint_read": {
+        "count": 72,
+        "bytes": 3738882
+      },
+      "atomic_write": {
+        "count": 16,
+        "bytes": 26487
+      }
+    }
+  },
+  "verify": {
+    "before": {
+      "probe_write": {
+        "count": 4,
+        "bytes": 2330108
+      }
+    },
+    "after": {
+      "probe_write": {
+        "count": 4,
+        "bytes": 369281
+      }
+    }
+  },
+  "review": {
+    "before": {
+      "source_read": {
+        "count": 32,
+        "bytes": 23182
+      }
+    },
+    "after": {
+      "source_read": {
+        "count": 6,
+        "bytes": 4280
+      }
+    }
+  }
+}

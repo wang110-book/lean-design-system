@@ -1,5 +1,7 @@
 """Offline browser review worker invoked by design.py review."""
+import asyncio
 import hashlib
+import os
 import html
 import io
 import json
@@ -14,7 +16,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 try:
     from PIL import Image, ImageChops
-    from playwright.sync_api import sync_playwright, expect, Error as BrowserError
+    from playwright.async_api import async_playwright, expect, Error as BrowserError
 except ImportError:
     print("Review dependencies missing. See references/review-guide.md for setup.", file=sys.stderr)
     sys.exit(2)
@@ -52,6 +54,33 @@ def read(path, limit=8 * 1024 * 1024):
         data = stream.read(limit + 1)
     require(len(data) <= limit, f"File exceeds {limit} bytes")
     return data
+
+
+class ReviewInputs:
+    """Bounded, per-run source snapshot. Evidence and baselines never use it."""
+    def __init__(self, limit=32 * 1024 * 1024):
+        self.remaining = limit
+        self.assets = {}
+        self.hashes = {}
+
+    def load(self, path):
+        if path in self.assets:
+            return self.assets[path]
+        data = read(path)
+        sha = digest(data)
+        require(self.hashes.setdefault(path, sha) == sha, "Source changed during review")
+        if len(data) <= self.remaining and len(self.assets) < 256:
+            self.assets[path] = data
+            self.remaining -= len(data)
+        return data
+
+    def verify(self):
+        # Read again from disk before accepting, including same-size changes
+        # with unchanged mtime. Do not let an old snapshot certify a new file.
+        self.assets.clear()
+        for path, sha in self.hashes.items():
+            require(path.resolve(strict=True) == path and digest(read(path)) == sha,
+                    f"Source changed during review: {path.name}")
 
 
 def local(root, name, suffixes):
@@ -94,7 +123,7 @@ def validate_step(step):
     require(set(step) == keys, "Unexpected step property")
 
 
-def parse_plan(source):
+def parse_plan(source, inputs=None):
     root = source.parent
     if source.suffix.lower() in (".html", ".htm"):
         plan = {"pages": [{"path": source.name}]}
@@ -128,7 +157,7 @@ def parse_plan(source):
         path = local(root, item.get("path"), {".html", ".htm"})
         require(path not in paths, "Duplicate page")
         paths.add(path)
-        require(read(path).strip(), "Empty source page")
+        require((inputs.load(path) if inputs else read(path)).strip(), "Empty source page")
         require(string(item.setdefault("group", "default")), "Invalid comparison group")
         flows = item.setdefault("flows", [])
         require(isinstance(flows, list) and len(flows) <= 10, "Invalid flows")
@@ -173,15 +202,22 @@ def prior(path, signature, plan, baseline=False):
         require(digest(data) == view["sha256"], "Prior screenshot changed")
     if baseline:
         require(report["status"] == "pass" and not report["issues"], "Use a reviewed passing baseline")
+    if baseline:
+        return path.parent, {v["key"]: v for v in report["views"] + report["flows"]}
     return path.parent, report
 
 
-def delta(image, baseline, key):
-    directory, report = baseline
-    saved = next((r for r in report["views"] + report["flows"] if r["key"] == key), None)
+def delta(image, baseline, key, sha):
+    directory, index = baseline
+    saved = index.get(key)
     require(saved, "Missing baseline viewport")
+    # Recheck at point of use in case the file changed after preflight.
     data = read(local(directory, saved["image"], {".png"}), 25000000)
     require(digest(data) == saved["sha256"], "Baseline screenshot changed")
+    # Equal encoded bytes imply equal pixels. Different encodings still
+    # take the full visual diff, even if the dimensions are identical.
+    if saved["sha256"] == sha:
+        return None
     old = Image.open(io.BytesIO(data))
     require(old.width * old.height <= MAX_IMAGE, "Oversized baseline")
     if image.size != old.size:
@@ -234,13 +270,13 @@ def inspect_pixels(image, samples, issue):
     return checked
 
 
-def timed_click(page, loc, limit):
+async def timed_click(page, loc, limit):
     # Measure in the page's clock, excluding driver/IPC latency. Only changes
     # observable on the target or a live status region count as feedback.
-    loc.scroll_into_view_if_needed()
-    loc.hover()
-    page.wait_for_timeout(320)
-    loc.evaluate("""button => {
+    await loc.scroll_into_view_if_needed()
+    await loc.hover()
+    await page.wait_for_timeout(320)
+    await loc.evaluate("""button => {
       const sample = () => {
         const s = getComputedStyle(button);
         const statuses = [...document.querySelectorAll('[role=status],[aria-live],[role=alert]')]
@@ -260,52 +296,55 @@ def timed_click(page, loc, limit):
         requestAnimationFrame(poll);
       }, {once:true,capture:true});
     }""")
-    loc.click(delay=80)
-    page.wait_for_function("() => Number.isFinite(window.__leanFeedback)", timeout=limit+400)
-    measured = page.evaluate("window.__leanFeedback")
+    await loc.click(delay=80)
+    await page.wait_for_function("() => Number.isFinite(window.__leanFeedback)", timeout=limit+400)
+    measured = await page.evaluate("window.__leanFeedback")
     if measured > limit:
         raise AssertionError(f"First feedback {measured}ms exceeds {limit}ms")
     return measured
 
 
-def action(page, step):
+async def action(page, step):
     op = next(iter(ACTIONS.intersection(step)))
     if op == "press":
-        page.keyboard.press(step[op])
+        await page.keyboard.press(step[op])
         return
     loc = page.locator(step[op])
     if "feedbackMs" in step:
-        return timed_click(page, loc, step["feedbackMs"])
+        return await timed_click(page, loc, step["feedbackMs"])
     if op != "expect":
         if op == "fill":
-            loc.fill(step["value"])
+            await loc.fill(step["value"])
         elif op == "select":
-            loc.select_option(value=step["value"])
+            await loc.select_option(value=step["value"])
         else:
-            getattr(loc, op)()
+            await getattr(loc, op)()
         return
     check = next(iter(CHECKS.intersection(step)))
     target = step[check]
     assertion = expect(loc)
     if check == "text":
-        assertion.to_contain_text(target)
-        assertion.to_be_visible()
+        await assertion.to_contain_text(target)
+        await assertion.to_be_visible()
     elif check == "attribute":
-        assertion.to_have_attribute(*target)
+        await assertion.to_have_attribute(*target)
     elif check == "value":
-        assertion.to_have_value(target)
+        await assertion.to_have_value(target)
     else:
         # Negative checks must not pass simply because a selector was misspelled.
-        assertion.to_have_count(1)
-        getattr(assertion, ("to_be_" if target else "not_to_be_") + check)()
+        await assertion.to_have_count(1)
+        await getattr(assertion, ("to_be_" if target else "not_to_be_") + check)()
 
 
-def capture(page, folder, name):
-    width, height = page.evaluate("() => [innerWidth, Math.max(innerHeight, document.documentElement.scrollHeight)]")
+async def capture(page, folder, name):
+    width, height = await page.evaluate("() => [innerWidth, Math.max(innerHeight, document.documentElement.scrollHeight)]")
     height = min(height, 12000, MAX_IMAGE // width)
-    data = page.screenshot(animations="disabled", caret="hide", timeout=7000,
+    data = await page.screenshot(animations="disabled", caret="hide", timeout=7000,
                            clip=dict(x=0, y=0, width=width, height=height), full_page=True)
-    image = Image.open(io.BytesIO(data)).convert("RGB")
+    image = Image.open(io.BytesIO(data))
+    image.load()
+    if image.mode != "RGB":
+        image = image.convert("RGB")
     require(image.width == width and image.height == height, "Incomplete browser screenshot")
     (folder / name).write_bytes(data)
     return image, digest(data)
@@ -315,13 +354,13 @@ ASSETS = {".html", ".htm", ".css", ".js", ".mjs", ".png", ".jpg", ".jpeg", ".svg
           ".webp", ".gif", ".avif", ".woff2", ".woff", ".ttf", ".ico"}
 
 
-def open_page(browser, root, item, width, blocked, errors, theme):
-    ctx = browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=1,
+async def open_page(browser, root, item, width, blocked, errors, theme, inputs):
+    ctx = await browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=1,
                               service_workers="block", accept_downloads=False, locale="zh-CN",
                               timezone_id="UTC", color_scheme=theme)
     ctx.set_default_timeout(1800)
 
-    def serve(route):
+    async def serve(route):
         url = urlsplit(route.request.url)
         if url.netloc == "review.invalid" and url.scheme == "https" and route.request.method == "GET":
             name = unquote(url.path[1:])
@@ -329,7 +368,7 @@ def open_page(browser, root, item, width, blocked, errors, theme):
                 asset = local(root, name, ASSETS)
                 mime = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
                         ".html": "text/html", ".htm": "text/html"}.get(asset.suffix.lower())
-                route.fulfill(body=read(asset), content_type=mime or mimetypes.guess_type(name)[0] or
+                await route.fulfill(body=inputs.load(asset), content_type=mime or mimetypes.guess_type(name)[0] or
                               "application/octet-stream", headers={"Content-Security-Policy":
                               "connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'"})
                 return
@@ -338,118 +377,158 @@ def open_page(browser, root, item, width, blocked, errors, theme):
                     errors.add("missing or unsupported local resource: " + name[:100])
         else:
             blocked.add(route.request.resource_type)
-        route.abort()
+        await route.abort()
 
-    ctx.route("**/*", serve)
-    ctx.route_web_socket("**/*", lambda ws: ws.close())
-    page = ctx.new_page()
+    async def reject_socket(ws):
+        await ws.close()
+
+    await ctx.route("**/*", serve)
+    await ctx.route_web_socket("**/*", reject_socket)
+    page = await ctx.new_page()
     page.on("pageerror", lambda exc: errors.add((str(exc) or "Page script error").splitlines()[0][:140]))
-    response = page.goto(ORIGIN + "/" + quote(Path(item["path"]).as_posix()), wait_until="load", timeout=10000)
+    response = await page.goto(ORIGIN + "/" + quote(Path(item["path"]).as_posix()), wait_until="load", timeout=10000)
     require(response and response.ok and page.url.startswith(ORIGIN + "/"), "Page failed to load")
-    page.evaluate("() => document.fonts.ready.then(() => true)")
-    page.wait_for_timeout(200)
+    await page.evaluate("() => document.fonts.ready.then(() => true)")
+    await page.wait_for_timeout(200)
     return ctx, page
 
 
-def review(browser, root, folder, plan, baseline):
+async def review_view(browser, root, folder, plan, baseline, shared, index, item, width, inputs):
+    flows, issues = [], []
+    key = f"p{index+1}-{width}"
+    name = key + ".png"
+    blocked, errors = set(), set()
+    ctx, page = await open_page(browser, root, item, width, blocked, errors, plan["theme"], inputs)
+    state = await page.evaluate(PROBE, dict(components=plan["components"], tokens=list(plan["tokens"])))
+    require(state["width"] == width, "Unexpected viewport width")
+    image, sha = await capture(page, folder, name)
+    view = dict(key=key, page=item["path"], width=width, image=name, sha256=sha,
+                source=inputs.hashes[local(root, item["path"], ASSETS)],
+                controls=state["controls"], height=state["height"], captured=image.height)
+
+    def issue(rule, target, actual, expected, fix, level="error", box=None, evidence=name, flow=""):
+        ident = digest(json.dumps([item["path"], width, rule, target, flow]).encode())[:12]
+        issues.append(dict(id=ident, page=item["path"], width=width, rule=rule, target=target,
+                           actual=actual, expected=expected, fix=fix, level=level, box=box,
+                           image=evidence, flow=flow))
+
+    for problem in state["issues"]:
+        issue(**problem)
+    view["text_samples"] = state["textCount"]
+    view["contrast_checked"] = inspect_pixels(image, state["textSamples"], issue)
+    view["component_keys"] = sorted(state["styles"])
+    view["tokens"] = state["variables"]
+    if all(hi-lo < 3 for lo, hi in image.getextrema()):
+        issue("blank", "body", "uniform pixels", "visible content",
+              "Check initialization, visibility, opacity and foreground contrast.")
+    if image.height < state["height"]:
+        issue("partial-capture", "body", image.height, state["height"],
+              "Inspect below the screenshot limit manually.", "review")
+    if baseline:
+        diff = delta(image, baseline, key, sha)
+        if diff:
+            issue("visual-change", "body", diff, "approved screenshot",
+                  "Inspect the changed area against the accepted image. Keep intentional changes only.")
+
+    def compare(kind, role, prop, record, value):
+        lookup = item["group"], width, kind, role, prop
+        first = shared.setdefault(lookup, (item["path"], value))
+        if first[1] != value:
+            issue(f"{kind}:{role}:{prop}", record["target"], value,
+                  {"page": first[0], "value": first[1]},
+                  "Use the shared design token or component rule. Separate intentional variants.",
+                  "review" if role.startswith("auto:") else "error", record.get("box"))
+
+    for role, record in state["styles"].items():
+        for prop, value in record["values"].items():
+            compare("component", role, prop, record, value)
+    for k, value in state["variables"].items():
+        if k not in plan["tokens"]:
+            compare("token", k, "value", {"target": ":root"}, value)
+    for k, expected in plan["tokens"].items():
+        actual = state["variables"].get(k)
+        if actual != reference(expected):
+            issue("master:" + k, ":root", actual, reference(expected),
+                  f"Define {k} from the supplied palette or token contract.")
+    image.close()
+    await ctx.close()
+    for fi, flow in enumerate(item["flows"]):
+        ctx, page = await open_page(browser, root, item, width, blocked, errors, plan["theme"], inputs)
+        result = dict(page=item["path"], width=width, key=f"{key}-flow{fi+1}",
+                      name=flow["name"], passed=True, completed=0,
+                      assertions=0, timings=[], image=f"{key}-flow{fi+1}.png")
+        flows.append(result)
+        for i, step in enumerate(flow["steps"], 1):
+            try:
+                elapsed = await action(page, step)
+                if elapsed is not None:
+                    result["timings"].append({"step":i, "feedbackMs":elapsed, "limit":step["feedbackMs"]})
+                result["completed"] += 1
+                result["assertions"] += int("expect" in step)
+            except (AssertionError, BrowserError) as exc:
+                op = next(iter(ACTIONS.intersection(step)))
+                result["passed"] = False
+                result["failed_step"] = i
+                reason = str(exc).split("Call log:")[0].strip()[:260]
+                issue(f"interaction:{i}:{op}", step[op], reason,
+                      step if op == "expect" or "feedbackMs" in step else op,
+                      "Reproduce the numbered step. Check the event handler, state transition, focus and obstruction.",
+                      evidence=result["image"], flow=flow["name"])
+                break
+        final, result["sha256"] = await capture(page, folder, result["image"])
+        if baseline and result["passed"]:
+            diff = delta(final, baseline, result["key"], result["sha256"])
+            if diff:
+                issue("visual-change", "body", diff, "approved post-action screenshot",
+                      "Compare the final state to the approved flow screenshot.",
+                      evidence=result["image"], flow=flow["name"])
+        final.close()
+        await ctx.close()
+    if errors:
+        issue("runtime", "page", sorted(errors)[:5], "no uncaught errors or missing assets",
+              "Fix the script error or bundle required assets inside the project.")
+    if blocked:
+        issue("offline", "page", sorted(blocked), "self-contained page",
+              "External requests were blocked. Bundle dependencies before relying on this render.", "review")
+    return view, flows, issues
+
+
+async def review(browser, root, folder, plan, baseline, inputs):
     expect.set_options(timeout=1800)
-    issues, views, flows, shared = [], [], [], {}
-    for index, item in enumerate(plan["pages"]):
-        for width in plan["widths"]:
-            key = f"p{index+1}-{width}"
-            name = key + ".png"
-            blocked, errors = set(), set()
-            ctx, page = open_page(browser, root, item, width, blocked, errors, plan["theme"])
-            state = page.evaluate(PROBE, dict(components=plan["components"], tokens=list(plan["tokens"])))
-            require(state["width"] == width, "Unexpected viewport width")
-            image, sha = capture(page, folder, name)
-            view = dict(key=key, page=item["path"], width=width, image=name, sha256=sha,
-                        source=digest(read(local(root, item["path"], ASSETS))),
-                        controls=state["controls"], height=state["height"], captured=image.height)
+    # The reference component for a group depends only on earlier pages
+    # at the SAME width. Keep that ordering while overlapping independent
+    # widths. At most two browser contexts are live, each flow starts fresh.
+    serial = os.environ.get("DESIGN_SERIAL") != "0" or (os.cpu_count() or 1) < 4
+    slots = asyncio.Semaphore(1 if serial else 2)
+    results = {}
+
+    async def run_widths(widths):
+        shared = {}
+        for index, item in enumerate(plan["pages"]):
+            for width in widths:
+                async with slots:
+                    results[index, width] = await review_view(
+                        browser, root, folder, plan, baseline, shared, index, item, width, inputs)
+
+    widths = plan["widths"]
+    if serial or len(widths) == 1:
+        await run_widths(widths)
+    else:
+        tasks = [asyncio.create_task(run_widths([width])) for width in widths]
+        try:
+            await asyncio.gather(*tasks)
+        finally:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    views, flows, issues = [], [], []
+    for index in range(len(plan["pages"])):
+        for width in widths:
+            view, tests, findings = results[index, width]
             views.append(view)
-
-            def issue(rule, target, actual, expected, fix, level="error", box=None, evidence=name, flow=""):
-                ident = digest(json.dumps([item["path"], width, rule, target, flow]).encode())[:12]
-                issues.append(dict(id=ident, page=item["path"], width=width, rule=rule, target=target,
-                                   actual=actual, expected=expected, fix=fix, level=level, box=box,
-                                   image=evidence, flow=flow))
-
-            for problem in state["issues"]:
-                issue(**problem)
-            view["text_samples"] = state["textCount"]
-            view["contrast_checked"] = inspect_pixels(image, state["textSamples"], issue)
-            view["component_keys"] = sorted(state["styles"])
-            view["tokens"] = state["variables"]
-            if all(hi-lo < 3 for lo, hi in image.getextrema()):
-                issue("blank", "body", "uniform pixels", "visible content",
-                      "Check initialization, visibility, opacity and foreground contrast.")
-            if image.height < state["height"]:
-                issue("partial-capture", "body", image.height, state["height"],
-                      "Inspect below the screenshot limit manually.", "review")
-            if baseline:
-                diff = delta(image, baseline, key)
-                if diff:
-                    issue("visual-change", "body", diff, "approved screenshot",
-                          "Inspect the changed area against the accepted image. Keep intentional changes only.")
-
-            def compare(kind, role, prop, record, value):
-                lookup = item["group"], width, kind, role, prop
-                first = shared.setdefault(lookup, (item["path"], value))
-                if first[1] != value:
-                    issue(f"{kind}:{role}:{prop}", record["target"], value,
-                          {"page": first[0], "value": first[1]},
-                          "Use the shared design token or component rule. Separate intentional variants.",
-                          "review" if role.startswith("auto:") else "error", record.get("box"))
-
-            for role, record in state["styles"].items():
-                for prop, value in record["values"].items():
-                    compare("component", role, prop, record, value)
-            for k, value in state["variables"].items():
-                if k not in plan["tokens"]:
-                    compare("token", k, "value", {"target": ":root"}, value)
-            for k, expected in plan["tokens"].items():
-                actual = state["variables"].get(k)
-                if actual != reference(expected):
-                    issue("master:" + k, ":root", actual, reference(expected),
-                          f"Define {k} from the supplied palette or token contract.")
-            ctx.close()
-            for fi, flow in enumerate(item["flows"]):
-                ctx, page = open_page(browser, root, item, width, blocked, errors, plan["theme"])
-                result = dict(page=item["path"], width=width, key=f"{key}-flow{fi+1}",
-                              name=flow["name"], passed=True, completed=0,
-                              assertions=0, timings=[], image=f"{key}-flow{fi+1}.png")
-                flows.append(result)
-                for i, step in enumerate(flow["steps"], 1):
-                    try:
-                        elapsed = action(page, step)
-                        if elapsed is not None:
-                            result["timings"].append({"step":i, "feedbackMs":elapsed, "limit":step["feedbackMs"]})
-                        result["completed"] += 1
-                        result["assertions"] += int("expect" in step)
-                    except (AssertionError, BrowserError) as exc:
-                        op = next(iter(ACTIONS.intersection(step)))
-                        result["passed"] = False
-                        result["failed_step"] = i
-                        reason = str(exc).split("Call log:")[0].strip()[:260]
-                        issue(f"interaction:{i}:{op}", step[op], reason,
-                              step if op == "expect" or "feedbackMs" in step else op,
-                              "Reproduce the numbered step. Check the event handler, state transition, focus and obstruction.",
-                              evidence=result["image"], flow=flow["name"])
-                        break
-                final, result["sha256"] = capture(page, folder, result["image"])
-                if baseline and result["passed"]:
-                    diff = delta(final, baseline, result["key"])
-                    if diff:
-                        issue("visual-change", "body", diff, "approved post-action screenshot",
-                              "Compare the final state to the approved flow screenshot.",
-                              evidence=result["image"], flow=flow["name"])
-                ctx.close()
-            if errors:
-                issue("runtime", "page", sorted(errors)[:5], "no uncaught errors or missing assets",
-                      "Fix the script error or bundle required assets inside the project.")
-            if blocked:
-                issue("offline", "page", sorted(blocked), "self-contained page",
-                      "External requests were blocked. Bundle dependencies before relying on this render.", "review")
+            flows.extend(tests)
+            issues.extend(findings)
     return views, flows, issues
 
 
@@ -576,10 +655,11 @@ def publish(folder, report):
     print(summary)
 
 
-def main():
+async def main():
     source, executable, previous, baseline = sys.argv[1:]
     source = Path(source).resolve(strict=True)
-    plan = parse_plan(source)
+    inputs = ReviewInputs()
+    plan = parse_plan(source, inputs)
     signature = digest(json.dumps(plan, sort_keys=True, ensure_ascii=False).encode())
     old = prior(previous, signature, plan)[1] if previous else None
     ref = prior(baseline, signature, plan, True) if baseline else None
@@ -588,15 +668,17 @@ def main():
     history = Path.home() / ".cache/lean-design-system/reviews"
     history.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="run-", dir=history))
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=executable, headless=True, timeout=20000,
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(executable_path=executable, headless=True, timeout=20000,
                                      args=["--disable-gpu", "--disable-background-networking",
+                                           "--disable-gpu-shader-disk-cache", "--disk-cache-size=1",
                                            "--proxy-server=127.0.0.1:9", "--proxy-bypass-list=<-loopback>"])
         try:
-            views, flows, issues = review(browser, source.parent, folder, plan, ref)
+            views, flows, issues = await review(browser, source.parent, folder, plan, ref, inputs)
             version = browser.version
         finally:
-            browser.close()
+            await browser.close()
+    inputs.verify()
     groups = Counter(p["group"] for p in plan["pages"])
     report = dict(schema=SCHEMA, plan=signature, source=str(source), chromium=version, theme=plan["theme"],
                   status="issues" if any(i["level"] == "error" for i in issues) else ("review" if issues else "pass"),
@@ -613,7 +695,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        sys.exit(main())
+        sys.exit(asyncio.run(main()))
     except (OSError, BrowserError, ValueError, TypeError, KeyError, RecursionError,
             StopIteration, AttributeError, IndexError, OverflowError) as exc:
         print("Review incomplete: " + str(exc)[:700], file=sys.stderr)

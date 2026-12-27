@@ -1,4 +1,4 @@
-"""Intent matching and local generation adapter. Vendored sources stay unmodified."""
+"""Intent matching and local generation adapter."""
 import csv
 from functools import lru_cache
 import json
@@ -231,11 +231,13 @@ def tune_text(text, plan):
     return text
 
 
-def generate(plan, opts):
+def generate(plan, opts, cached=None):
     # Runs only in the isolated worker. Keep upstream catalog, typography,
     # color derivation, renderers and exclusive-create persistence intact.
     sys.path.insert(0, str(UPSTREAM / "scripts"))
     import design_system as ds
+    if cached is not None:
+        return ds, cached
     gen = ds.DesignSystemGenerator()
     route, mode, avoid = plan["route"], plan["mode"], set(plan["avoid"])
     dials = {key: int(opts[key]) for key in ("variance", "density", "motion") if key in opts}
@@ -301,18 +303,45 @@ def generate(plan, opts):
     return ds, system
 
 
-def render(plan, opts):
-    ds, system = generate(plan, opts)
+def marked_page(text, name, fingerprint):
+    """Use the same marker format for new pages and existing raw drafts."""
+    text = re.sub(r"(?m)^<!-- design-(page|generation): .* -->\n?", "", text)
+    label = name.replace("-->", "-- >")
+    return (text.rstrip("\n") + f"\n\n<!-- design-page: {label} -->\n"
+            f"<!-- design-generation: {fingerprint} -->\n")
+
+
+def render(plan, opts, *, cached=None, share=False, warnings=False, fingerprint=None):
+    ds, system = generate(plan, opts, cached)
     fmt = opts.get("tokens")
     tokens = ds.build_design_tokens(system) if fmt else None
     if opts.get("persist"):
-        ds.persist_design_system(system, opts.get("page"), opts["output"], plan["seed"],
-                                 force=bool(opts.get("force")), token_format=fmt, tokens=tokens)
+        page = opts.get("page")
+        # Avoid three extra domain searches for an override the local
+        # workflow has already resolved. Unknown pages retain the upstream path.
+        content = page_text(page, plan, None) if page else None
+        if page and fingerprint:
+            if content is None:
+                content = ds.format_page_override_md(system, page, plan["seed"])
+            # Let the text writer apply native line endings exactly once.
+            content = marked_page(content, page, fingerprint)
+        ds.persist_design_system(system, page, opts["output"], plan["seed"],
+                                 force=bool(opts.get("force")), token_format=fmt,
+                                 tokens=tokens, page_content=content)
     if fmt == "css":
-        return ds.format_tokens_css(tokens)
-    if fmt == "dtcg":
-        return ds.format_tokens_dtcg(tokens)
-    return tune_text(ds.format_markdown(system), plan)
+        output = ds.format_tokens_css(tokens)
+    elif fmt == "dtcg":
+        output = ds.format_tokens_dtcg(tokens)
+    else:
+        output = tune_text(ds.format_markdown(system), plan)
+    if share or warnings:
+        packet = {"output": output}
+        if share:
+            packet["system"] = system
+        if warnings:
+            packet["markdown"] = tune_text(ds.format_markdown(system), plan)
+        return json.dumps(packet, ensure_ascii=False)
+    return output
 
 
 if __name__ == "__main__":

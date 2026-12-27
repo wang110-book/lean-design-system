@@ -1,0 +1,165 @@
+{
+  "baseline": "087b95ddb93e661fede9519e9ff2574b3a973889",
+  "platform": "Windows / Python 3.12.10 / Chromium 157.0.8103.15",
+  "results": {
+    "search-color": {
+      "seconds": {
+        "before": [
+          0.4221,
+          0.4091,
+          0.4253,
+          0.3949
+        ],
+        "after": [
+          0.3657,
+          0.3387,
+          0.328,
+          0.347
+        ]
+      },
+      "before_median": 0.4156,
+      "after_median": 0.3428,
+      "reduction_percent": 17.5
+    },
+    "search-ux": {
+      "seconds": {
+        "before": [
+          0.4203,
+          0.4185,
+          0.4349,
+          0.4165
+        ],
+        "after": [
+          0.3449,
+          0.359,
+          0.3422,
+          0.3423
+        ]
+      },
+      "before_median": 0.4194,
+      "after_median": 0.3436,
+      "reduction_percent": 18.1
+    },
+    "system": {
+      "seconds": {
+        "before": [
+          0.7559,
+          0.7797,
+          0.812,
+          0.7489
+        ],
+        "after": [
+          0.3999,
+          0.4323,
+          0.4461,
+          0.4444
+        ]
+      },
+      "before_median": 0.7678,
+      "after_median": 0.4384,
+      "reduction_percent": 42.9
+    },
+    "css": {
+      "seconds": {
+        "before": [
+          1.4693,
+          1.7387,
+          1.4264,
+          1.5642
+        ],
+        "after": [
+          0.4594,
+          0.4786,
+          0.5098,
+          0.488
+        ]
+      },
+      "before_median": 1.5168,
+      "after_median": 0.4833,
+      "reduction_percent": 68.1
+    },
+    "dtcg": {
+      "seconds": {
+        "before": [
+          1.3778,
+          1.3675,
+          1.3064,
+          1.3449
+        ],
+        "after": [
+          0.4074,
+          0.4205,
+          0.4062,
+          0.3984
+        ]
+      },
+      "before_median": 1.3562,
+      "after_median": 0.4068,
+      "reduction_percent": 70.0
+    },
+    "save-4": {
+      "seconds": {
+        "before": [
+          4.2046,
+          4.4751,
+          5.2302,
+          4.5631
+        ],
+        "after": [
+          1.1627,
+          1.1377,
+          1.1988,
+          1.1811
+        ]
+      },
+      "before_median": 4.5191,
+      "after_median": 1.1719,
+      "reduction_percent": 74.1
+    },
+    "verify": {
+      "seconds": {
+        "before": [
+          41.3837,
+          10.0667,
+          10.4181,
+          10.2705
+        ],
+        "after": [
+          7.602,
+          6.6343,
+          7.2226,
+          6.9272
+        ]
+      },
+      "before_median": 10.3443,
+      "after_median": 7.0749,
+      "reduction_percent": 31.6
+    },
+    "review": {
+      "seconds": {
+        "before": [
+          8.0577,
+          7.8123,
+          7.8549,
+          9.1915
+        ],
+        "after": [
+          5.3797,
+          5.2326,
+          5.3186,
+          5.2772
+        ]
+      },
+      "before_median": 7.9563,
+      "after_median": 5.2979,
+      "reduction_percent": 33.4
+    }
+  },
+  "catalog": {
+    "domains": 12,
+    "stacks": 23,
+    "rows": 4241,
+    "queries": 315,
+    "scores_sha256": "cf79223baa3f05cdd6708e4cb0bb55513e62929641c85e415c238e4aac4aaa8d"
+  }
+}

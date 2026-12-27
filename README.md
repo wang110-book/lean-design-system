@@ -38,7 +38,7 @@ Prefer Playwright's headless shell for these pages.
 For MCP, set the example's `command` to the full path from
 `(Get-Command python.exe).Source`, and the last argument to the absolute
 path to `scripts/mcp_server.py`. Use forward slashes in JSON paths.
-For the skill alone, copy `SKILL.md`, `skill.yaml`, `UPSTREAM.md`,
+For the skill alone, copy `SKILL.md`, `skill.yaml`, `UPSTREAM.md`, `检查设置.pyw`,
 `scripts/`, `references/` and `upstream/` together to the skill directory.
 Restart the client or start a fresh session after installing.
 
@@ -61,6 +61,18 @@ plan with `--previous <report.json>`. Use `--baseline` only for approved
 screenshots. The same workflow is available via MCP `review_ui`. Reports
 and screenshots stay under `~/.cache/lean-design-system/reviews/`.
 Use only trusted local fixtures and test data. Browser actions are explicit.
+
+### 检查设置
+
+在 Windows 上双击 [检查设置.pyw](检查设置.pyw)，在浏览器中选择「串行检查」或「并行检查」，点击「保存设置」。
+默认串行。需要切回时点击「恢复默认」再保存。当前 Windows 用户的各个安装副本共用设置，
+从下一次快速检查和视觉审查开始生效，正在运行的任务不受影响。
+
+Double-click `检查设置.pyw` to open the local settings panel. Choose serial
+(default) or up to two parallel browser checks, then save. The next
+`verify` or `review` uses the saved preference, including calls via MCP.
+The panel stops after five minutes of inactivity. Reopen the launcher
+to edit settings again. See the [review guide](references/review-guide.md).
 
 For full regression coverage run `python -I -X utf8 -m unittest discover -s tests -v`
 in a checkout with review dependencies installed. Tests include CLI,

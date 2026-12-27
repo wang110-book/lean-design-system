@@ -1597,6 +1597,10 @@ def safe_slug(name, fallback: str = "default") -> str:
 
 def _write_persisted_file(path: Path, content: str, force: bool) -> None:
     """Write fully to a temp file, then publish atomically."""
+    # Avoid writing and syncing a throwaway copy for an existing target.
+    # The exclusive link below still decides races after this fast path.
+    if not force and os.path.lexists(path):
+        raise FileExistsError(path)
     temp_name = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -1620,7 +1624,8 @@ def _write_persisted_file(path: Path, content: str, force: bool) -> None:
 
 def persist_design_system(design_system: dict, page: str = None, output_dir: str = None,
                            page_query: str = None, force: bool = False,
-                           token_format: str = None, tokens: dict = None) -> dict:
+                           token_format: str = None, tokens: dict = None, *,
+                           page_content: str = None) -> dict:
     """
     Persist design system to design-system/<project>/ folder using Master + Overrides pattern.
 
@@ -1636,6 +1641,7 @@ def persist_design_system(design_system: dict, page: str = None, output_dir: str
                next to MASTER.md (and tokens.css when css). Token files are
                master-level only; --page does not emit page-specific tokens.
         tokens: Optional pre-built DTCG dict; built from design_system when omitted.
+        page_content: Local extension for an already resolved page workflow.
 
     Returns:
         dict with created file paths and status. status is "skipped_exists" if
@@ -1687,7 +1693,8 @@ def persist_design_system(design_system: dict, page: str = None, output_dir: str
     # If page is specified, create page override file with intelligent content
     if page:
         page_file = pages_dir / f"{safe_slug(page, 'page')}.md"
-        page_content = format_page_override_md(design_system, page, page_query)
+        if page_content is None:
+            page_content = format_page_override_md(design_system, page, page_query)
         try:
             _write_persisted_file(page_file, page_content, force)
             created_files.append(str(page_file))
