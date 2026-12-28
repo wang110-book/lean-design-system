@@ -12,22 +12,79 @@ MARKET = "lean-tools"
 FILES = ("SKILL.md", "skill.yaml", "README.md", "UPSTREAM.md", "INSTALL.md", "LICENSE", "ACCEPTANCE.md", "scripts", "references", "upstream")
 
 
+REPO_URL = "https://github.com/wang110-book/lean-design-system"
+LOGO_REL = "assets/logo.svg"
+STARTER_PROMPTS = [
+    "为当前项目生成一套完整的设计系统规范并输出 MASTER.md",
+    "对当前页面运行浏览器视觉自查、合规校验与交互审查",
+    "查看或切换浏览器检查的串行/并行运行模式",
+]
+
+
 def plugin_files(python):
-    base = dict(name=NAME, version=VERSION, description=(
-        "Design recommendations, shared UI specifications, browser checks and interaction reviews."),
-        author={"name": "Lean Design System contributors"})
+    desc = "Task-first UI design system, palette/typography/craft tokens, headless browser compliance checks and multi-page interaction reviews."
+    author = {"name": "Lean Design System contributors"}
     worker = f"skills/{NAME}/scripts/mcp_server.py"
 
     def server(host, prefix, key="lean-ui", **options):
         args = ["-I", "-B", "-X", "utf8", prefix + "/" + worker, "--plugin-host", host]
         return {"mcpServers": {key: dict(command=python, args=args, **options)}}
 
+    # Antigravity official schema: only documented top-level keys.
+    ag_manifest = {
+        "name": NAME,
+        "displayName": "Lean Design System",
+        "version": VERSION,
+        "description": desc,
+        "author": author,
+        "repository": REPO_URL,
+        "homepage": REPO_URL,
+        "logo": LOGO_REL,
+        "suggestedPrompts": STARTER_PROMPTS,
+    }
+    codex_manifest = {
+        "name": NAME,
+        "version": VERSION,
+        "description": desc,
+        "author": author,
+        "repository": REPO_URL,
+        "license": "MIT",
+        "keywords": ["design-system", "ui", "ux", "accessibility", "playwright", "mcp", "skills"],
+        "skills": "./skills/",
+        "mcpServers": "./.codex-plugin/mcp.json",
+        "interface": {
+            "displayName": "Lean Design System",
+            "composerIcon": "./" + LOGO_REL,
+            "shortDescription": "任务优先设计规范、浏览器视觉合规校验与多页交互审查",
+            "longDescription": "集成 ui-ux-pro-max 设计语料、Master+Overrides 规范持久化、无头 Chromium 视觉/无障碍/遮挡合规检查与 Playwright 多页一致性审查。",
+            "developerName": "Lean Design System contributors",
+            "category": "Developer Tools",
+            "capabilities": ["Interactive", "Write"],
+            "defaultPrompt": STARTER_PROMPTS,
+        },
+    }
+    zcode_manifest = {
+        "name": NAME,
+        "version": VERSION,
+        "description": desc,
+        "description_i18n": {
+            "en": desc,
+            "zh-CN": "任务优先的 UI 设计系统插件：色板/排版/质感规范、无头浏览器合规校验与多页交互审查。",
+        },
+        "author": author,
+        "repository": REPO_URL,
+        "license": "MIT",
+        "skills": "./skills",
+        "mcpServers": "./.zcode-plugin/mcp.json",
+    }
+
     return {
-        ".codex-plugin/plugin.json": dict(base, skills="./skills/", mcpServers="./.codex-plugin/mcp.json"),
-        ".codex-plugin/mcp.json": server("codex", ".", cwd="."),
-        ".antigravity-plugin/plugin.json": dict(base, displayName="Lean Design System"),
+        "plugin.json": ag_manifest,
+        ".antigravity-plugin/plugin.json": ag_manifest,
         "mcp_config.json": server("antigravity", "${PLUGIN_ROOT}", key="ui", timeoutSeconds=300),
-        ".zcode-plugin/plugin.json": dict(base, skills="./skills", mcpServers="./.zcode-plugin/mcp.json"),
+        ".codex-plugin/plugin.json": codex_manifest,
+        ".codex-plugin/mcp.json": server("codex", ".", cwd="."),
+        ".zcode-plugin/plugin.json": zcode_manifest,
         ".zcode-plugin/mcp.json": server("zcode", "${ZCODE_PLUGIN_ROOT}", timeoutMs=300000),
     }
 
@@ -69,8 +126,15 @@ def build(dest, *, plugin=False, marketplace=False, python="python"):
                 put(path, (json.dumps(obj, indent=2)+"\n").encode())
         root = NAME + "/" if marketplace else ""
         if plugin:
+            git("diff", "--exit-code", "--", LOGO_REL)
+            if LOGO_REL not in git("ls-files", "-z", "--", LOGO_REL).decode("utf8").strip("\0").split("\0"):
+                raise ValueError(f"Missing tracked plugin icon: {LOGO_REL}")
+            logo_path = ROOT / LOGO_REL
+            if logo_path.is_symlink() or not logo_path.resolve().is_relative_to(ROOT):
+                raise ValueError(LOGO_REL)
             for path, obj in plugin_files(python).items():
-                put(root + path, (json.dumps(obj, indent=2)+"\n").encode())
+                put(root + path, (json.dumps(obj, ensure_ascii=False, indent=2)+"\n").encode("utf-8"))
+            put(root + LOGO_REL, logo_path.read_bytes())
             put(root + "README.md", (ROOT / "README.md").read_bytes())
         prefix = root + ("skills/" if plugin else "") + NAME + "/"
         for name in sorted(names):

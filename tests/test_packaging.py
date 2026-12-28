@@ -23,7 +23,7 @@ def build_snapshot(work):
     """
     source = work / "source"
     source.mkdir()
-    for name in runpy.run_path(str(ROOT / "tools/package_skill.py"))["FILES"]:
+    for name in (*runpy.run_path(str(ROOT / "tools/package_skill.py"))["FILES"], "assets"):
         path = ROOT / name
         if path.is_dir():
             shutil.copytree(path, source / name, symlinks=True,
@@ -58,6 +58,26 @@ class Packaging(unittest.TestCase):
                 source = entry["source"]
                 self.assertEqual(source if isinstance(source, str) else source["path"], "./lean-design-system")
             root = work/"lean-design-system"
+            self.assertTrue((root/"assets/logo.svg").is_file())
+            ag_allowed = {"name", "displayName", "version", "description", "author",
+                          "repository", "homepage", "logo", "suggestedPrompts", "disabled"}
+            ag_root = json.loads((root/"plugin.json").read_bytes())
+            ag_dot = json.loads((root/".antigravity-plugin/plugin.json").read_bytes())
+            self.assertEqual(ag_root, ag_dot)
+            self.assertTrue(set(ag_root).issubset(ag_allowed))
+            self.assertEqual(ag_root["logo"], "assets/logo.svg")
+            self.assertEqual(len(ag_root["suggestedPrompts"]), 3)
+            cx_meta = json.loads((root/".codex-plugin/plugin.json").read_bytes())
+            self.assertEqual(cx_meta["license"], "MIT")
+            self.assertTrue(cx_meta["keywords"])
+            self.assertEqual(cx_meta["interface"]["displayName"], "Lean Design System")
+            self.assertEqual(cx_meta["interface"]["composerIcon"], "./assets/logo.svg")
+            self.assertEqual(len(cx_meta["interface"]["defaultPrompt"]), 3)
+            zc_meta = json.loads((root/".zcode-plugin/plugin.json").read_bytes())
+            self.assertEqual(zc_meta["license"], "MIT")
+            self.assertIn("zh-CN", zc_meta["description_i18n"])
+            self.assertEqual(zc_meta["skills"], "./skills")
+            self.assertEqual(zc_meta["mcpServers"], "./.zcode-plugin/mcp.json")
             formats = (("codex", ".codex-plugin/mcp.json", "."),
                        ("antigravity", "mcp_config.json", "${PLUGIN_ROOT}"),
                        ("zcode", ".zcode-plugin/mcp.json", "${ZCODE_PLUGIN_ROOT}"))

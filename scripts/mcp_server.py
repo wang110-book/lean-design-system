@@ -303,13 +303,22 @@ def runtime_source():
     if skill != plugin / "skills" / "lean-design-system":
         return source
     manifest = plugin / f".{host}-plugin" / "plugin.json"
+    root_manifest = plugin / "plugin.json"
     config = plugin / "mcp_config.json" if host == "antigravity" else manifest.with_name("mcp.json")
     key = "ui" if host == "antigravity" else "lean-ui"
     try:
+        if host == "antigravity" and not manifest.is_file() and root_manifest.is_file():
+            manifest = root_manifest
         for path in (manifest, config):
             if not path.is_file() or path.resolve() != path or path.stat().st_size > 65536:
                 return source
         meta = json.loads(manifest.read_bytes())
+        if host == "antigravity" and manifest != root_manifest and root_manifest.is_file():
+            if root_manifest.resolve() != root_manifest or root_manifest.stat().st_size > 65536:
+                return source
+            root_meta = json.loads(root_manifest.read_bytes())
+            if root_meta["name"] != meta["name"] or root_meta["version"] != meta["version"]:
+                return source
         declared = json.loads(config.read_bytes())["mcpServers"][key]["args"]
         prefix = {"codex": ".", "zcode": "${ZCODE_PLUGIN_ROOT}", "antigravity": "${PLUGIN_ROOT}"}[host]
         expected = prefix + "/skills/lean-design-system/scripts/mcp_server.py"
