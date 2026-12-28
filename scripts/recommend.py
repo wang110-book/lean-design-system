@@ -26,7 +26,7 @@ import unicodedata
 UPSTREAM = Path(__file__).resolve().parents[1] / "upstream/ui-ux-pro-max"
 # Revision is part of the persist fingerprint. Changing a layout must not silently
 # mix old masters and overrides with new ones.
-REVISION = "intent-v4"
+REVISION = "intent-v5"
 
 # Each task supplies a catalog search seed, a default catalog style and a workflow.
 # Industry and visual adjectives alone should never select an application layout.
@@ -191,19 +191,38 @@ def task(positive):
     return next((key for key in TERMS if key in WORKFLOWS and key in positive), None)
 
 
+_LINK_PREFIX = re.compile(
+    r"(?:\b(?:link|links|linking|shortcut|redirect|navigate|go|back|return|visit|open)"
+    r"(?:\s+[\w'’]+){0,5}\s+|(?:跳转|链接|指向|访问|回到|返回|前往|跳回|回|打开|跳至)[^，。；,;]{0,8})$")
+_LINK_SUFFIX = re.compile(
+    r"^(?:\s+(?:link|links|shortcut|url)\b|\s*(?:的)?(?:链接|入口|网址|快捷方式|跳转按钮))")
+
+
+def _marketing_reference(text):
+    """A destination of navigation is not necessarily the requested screen."""
+    text = clean(text)
+    matches = list(vocabulary()["marketing"].finditer(text))
+    return bool(matches) and all(
+        _LINK_PREFIX.search(text[max(0, m.start()-80):m.start()]) or
+        _LINK_SUFFIX.search(text[m.end():])
+        for m in matches)
+
+
 def _intent(text):
     positive, negative = _matches(text)
     signals = (positive - negative) & SIGNALS.keys()
     suppress_undo = "undo" in negative
     positive -= SIGNALS.keys()
     negative -= SIGNALS.keys()
+    if "marketing" in positive and _marketing_reference(text):
+        positive.discard("marketing")
     # An explicit target in the leading clause outranks incidental controls
     # elsewhere (e.g. dashboard with a settings flyout). Keep explicit
     # landing-page requests and within-clause precedence intact.
     if len(positive & WORKFLOWS.keys()) > 1 and "marketing" not in positive:
         head = re.split(r"[,;:，；：。]|\b(?:with|including|featuring)\b|(?:包含|带有|附带|并支持|并提供)", clean(text), 1)[0]
-        primary = features(head)[0] & positive & WORKFLOWS.keys() - {"app"}
-        if len(primary) == 1:
+        primary = (features(head)[0] & positive & WORKFLOWS.keys()) - {"app"}
+        if primary:
             positive -= (WORKFLOWS.keys() - primary)
     # Explicit screen types take priority over operations mentioned inside
     # them. A generic app, however, can be refined by its data and actions.
@@ -282,7 +301,10 @@ def decide(raw, translated, lookup):
     positive, negative, signals = _intent(raw)
     # Dictionary expansion only fills gaps. It must never resurrect a negated term.
     if not task(positive) and not negative.intersection(WORKFLOWS):
-        positive.update(features(translated)[0].intersection(WORKFLOWS))
+        translated_tasks = features(translated)[0].intersection(WORKFLOWS)
+        if _marketing_reference(raw) or _marketing_reference(translated):
+            translated_tasks.discard("marketing")
+        positive.update(translated_tasks)
     route = task(positive)
     def candidates(subject):
         result = lookup(subject)
@@ -585,8 +607,11 @@ def render(plan, opts, *, cached=None, share=False, warnings=False, fingerprint=
         output = ds.format_tokens_dtcg(tokens)
     else:
         output = tune_text(ds.format_markdown(system), plan)
-    if share or warnings:
+    persist_css = fmt == "css" and opts.get("persist") and opts.get("brand")
+    if share or warnings or persist_css:
         packet = {"output": output}
+        if persist_css:
+            packet["brand_css"] = brand_css
         if share:
             packet["system"] = system
         if warnings:

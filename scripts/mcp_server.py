@@ -31,7 +31,7 @@ def _load_shared():
     return module
 
 _shared = _load_shared()
-VERSION = "1.2.0"
+VERSION = _shared.VERSION
 PROTOCOL = "2025-06-18"
 SUPPORTED = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 SETTINGS_UI = {"uri": "ui://lean-design-system/settings.html",
@@ -811,7 +811,8 @@ def main():
                 error(mid, -32002, "unknown resource")
                 continue
             try:
-                html = Path(__file__).with_name("settings.html").read_text("utf8")
+                html = Path(__file__).with_name("settings.html").read_text("utf8").replace(
+                    "@@PLUGIN_VERSION@@", VERSION)
                 reply(mid, {"contents": [{"uri": SETTINGS_UI["uri"],
                         "mimeType": SETTINGS_UI["mimeType"], "text": html}]})
             except OSError:

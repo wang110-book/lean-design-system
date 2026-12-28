@@ -1,13 +1,14 @@
 """Build a runtime-only Agent Skill or a multi-host plugin with the same skill."""
 import argparse
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "lean-design-system"
-VERSION = "1.2.0"
+VERSION = runpy.run_path(str(ROOT / "scripts/_shared.py"))["VERSION"]
 MARKET = "lean-tools"
 FILES = ("SKILL.md", "skill.yaml", "README.md", "UPSTREAM.md", "INSTALL.md", "LICENSE", "ACCEPTANCE.md", "scripts", "references", "upstream")
 

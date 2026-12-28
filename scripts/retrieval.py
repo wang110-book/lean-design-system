@@ -4,6 +4,7 @@ Use upstream for identities, redirects, calibrated lexical candidates and
 formatting. Rank structured fields locally, without changing vendored code.
 """
 from collections import Counter
+from contextlib import redirect_stdout
 import csv
 import json
 from math import log
@@ -231,27 +232,68 @@ def _query_quantities(text):
     found = []
     spans = []
     low = text.casefold()
+    # Preserve comparators. "Only N" states an exact count, not < N.
+    low = re.sub(r"(?:超过|大于)\s*(?=\d)", "over ", low)
+    low = re.sub(r"(?:少于|小于)\s*(?=\d)", "under ", low)
+    for unit, name in (("数据点", "points"), ("类别|分类", "categories"),
+                       ("系列|曲线", "series"), ("节点", "nodes")):
+        low = re.sub(rf"(\d+)\s*[个条组]?(?:{unit})", rf"\1 {name} ", low)
     for kind, pattern in (
         (">", rf"(?:more than|over|>)\s*(\d+)\s*({_UNIT_RE})\b"),
-        ("<", rf"(?:fewer than|less than|under|only|<)\s*(\d+)\s*({_UNIT_RE})\b"),
+        ("<", rf"(?:fewer than|less than|under|<)\s*(\d+)\s*({_UNIT_RE})\b"),
     ):
         for m in re.finditer(pattern, low):
             found.append((kind, int(m.group(1)), _norm_unit(m.group(2))))
             spans.append(m.span())
-    for m in re.finditer(rf"\b(\d+)\s*({_UNIT_RE})\b", low):
+    for m in re.finditer(rf"(?<![a-z0-9.])(\d+)\s*({_UNIT_RE})\b", low):
         if any(s <= m.start() < e for s, e in spans):
             continue
         found.append(("=", int(m.group(1)), _norm_unit(m.group(2))))
     return found
 
 
+# Data requirements apply to *every* alternative, including semantic hits.
+# A count or the word "chart" alone does not imply a distribution, spatial
+# coordinates, a forecast, etc. Only use the row's structural category.
+_DATA_EVIDENCE = {
+    "Distribution / Statistical": r"box plot|boxplot|whisker|quartile|median|distribution|percentile|outlier|箱线|分布|分位",
+    "Correlation / Distribution": r"scatter|correlat|bubble|two (?:numeric )?variables|x [a-z ]?y|散点|相关性|气泡",
+    "3D Spatial Data": r"\b3d\b|three dimensional|surface plot|xyz|三维|曲面",
+    "Time-Series Forecast": r"forecast|predict|confidence (?:band|interval)|uncertaint|projection|预测|置信",
+    "Real-Time Streaming": r"real time|live (?:data|feed|metric)|streaming|continuous feed|实时|数据流",
+    "Anomaly Detection": r"anomal|outlier|spike|unusual|highlight|异常|离群",
+    "Geographic Data": r"geograph|choropleth|region|map\b|countr|territor|boundar|地理|地图|区域",
+    "Hierarchical / Nested Data": r"hierarch|nested|tree ?map|parent.child|层级|树图|嵌套",
+    "Hierarchical Proportional": r"hierarch|nested|sunburst|parent.child|层级|旭日|嵌套",
+    "Relationship / Connection Data": r"network|relationship|connected|connections|nodes?|edges?|网络|节点|关系",
+    "Multi-Variable Comparison": r"radar|spider|multivar|multiple (?:variables|dimensions|metrics)|axes|雷达|多维",
+    "Stock / Trading OHLC": r"ohlc|candlestick|trading|stock price|k线|蜡烛图",
+    "Cumulative Changes": r"cumulative|waterfall|additive|running total|contributions?|increment|累计|瀑布",
+    "Sentiment / Emotion": r"sentiment|emotion|word cloud|情感|情绪|词云",
+    "Process Mining": r"process mining|process map|event log|rework|流程挖掘|事件日志",
+    "Root Cause Analysis": r"causal|root cause|decomposition|归因|根因|分解树",
+    "Funnel / Flow": r"funnel|conversion|sequential|drop.off|attrition|stages|漏斗|转化|流失",
+    "Flow / Process Data": r"sankey|flow|source|destination|transition|流向|流量|桑基",
+    "Heatmap / Intensity": r"heat ?map|intensity|matrix|density|grid|热力|矩阵|密度",
+    "Performance vs Target": r"target|goal|gauge|benchmark|quota|目标|仪表|达成",
+    "Performance vs Target (Compact)": r"target|goal|bullet|benchmark|quota|目标|子弹图",
+    "Trend Over Time": r"trend|over time|time series|line chart|chronolog|timeline|historical|趋势|折线|时间序列",
+    "Compare Categories": r"categor|compar|rank|groups?|bar chart|column chart|对比|比较|分类|类别|柱状|条形",
+    "Part-to-Whole": r"proportion|percentage|parts? (?:to|of)|share|slices?|pie chart|donut|占比|饼图|比例",
+    "Proportional / Percentage": r"proportion|percentage|parts? (?:to|of)|share|waffle|占比|百分比|比例",
+}
+
+
 def _veto(query, row, raw=None):
     """Match explicit numeric and contextual exclusions conservatively."""
     not_use_raw = row.get("When NOT to Use", "")
-    if not not_use_raw:
-        return False
     not_use = not_use_raw.casefold()
     source = (raw or query).casefold()
+    kind = row.get("Data Type", "")
+    required = _DATA_EVIDENCE.get(kind)
+    evidence = _plain(source + " " + query)
+    if required and not re.search(required, evidence) and _plain(kind) not in evidence:
+        return True
 
     constraints = _numeric_constraints(not_use_raw)
     if constraints:
@@ -272,11 +314,12 @@ def _veto(query, row, raw=None):
         r"\b(?:over time|time[- ]?series|time axis|time dimension|historical trend)\b",
         source,
     ))
-    if no_time and "no time dimension" in not_use:
+    if (no_time or re.search("无时间维度|没有时间轴", source)) and (
+            "no time dimension" in not_use or kind in ("Time-Series Forecast", "Real-Time Streaming", "Anomaly Detection")):
         return True
     if has_time and "data has time dimension" in not_use:
         return True
-    if re.search(r"\b(?:proportions?|proportional|percentages?|part[- ]?to[- ]?whole|share of)\b", source):
+    if re.search(r"\b(?:proportions?|proportional|percentages?|part[- ]?to[- ]?whole|share of)\b|占比|百分比", evidence):
         if "showing proportions" in not_use:
             return True
     if re.search(r"\b(?:precise|exact)\s+(?:values?|numbers?|comparison|readings?|counts?)\b", source):
@@ -295,6 +338,8 @@ def _veto(query, row, raw=None):
         return True
 
     for clause in not_use_raw.split(";"):
+        if re.search(r"[<>]", clause):
+            continue  # _plain would discard the sign and conflate equality.
         exclusion = _plain(clause.split("(")[0])
         exclusion = re.sub(r"\s+exists$", "", exclusion)
         if len(exclusion.split()) >= 2 and f" {exclusion} " in f" {query} ":
@@ -397,9 +442,10 @@ def rank(core, query, domain, limit, raw=None, *, semantic=False, rerank=False):
         # Do not substitute a trend line for an unsupported interval layout.
         if re.search(
             r"\b(?:gantt|timetable|overlapping (?:tasks?|intervals?|events?|schedules?)|"
-            r"(?:task|event|shift|resource)\s+(?:duration|intervals?|timetable|schedule))\b",
+            r"time intervals?|(?:task|event|shift|resource)\s+(?:duration|intervals?|timetable|schedule))\b",
             normalized,
-        ):
+        ) or re.search(r"\bstart\b.{0,60}\b(?:end|finish)\b.{0,30}\b(?:time|times|lanes)\b", normalized) or re.search(
+                r"甘特|并行.{0,10}时段|开始.{0,12}结束时间|重叠.{0,8}时段", raw or query):
             rows = [
                 r for r in rows
                 if re.search(
@@ -506,16 +552,20 @@ def main():
     import core
     from search import format_output
     args = json.load(sys.stdin)
-    result = rank(
-        core,
-        args["query"],
-        args.get("domain"),
-        args["limit"],
-        args.get("raw"),
-        semantic=bool(args.get("semantic")),
-        rerank=bool(args.get("rerank")),
-    )
-    sem_note = result.pop("semantic_note", None)
+    positional = (core, args["query"], args.get("domain"), args["limit"], args.get("raw"))
+    if args.get("semantic") or args.get("rerank"):
+        # Some third-party imports print diagnostics even on a caught ImportError.
+        # stdout is the caller's data channel. Discard partial model rankings
+        # after an exception, including malformed vectors and cache mismatch.
+        try:
+            with redirect_stdout(sys.stderr):
+                result = rank(*positional, semantic=True, rerank=bool(args.get("rerank")))
+        except Exception as exc:
+            result = rank(*positional)
+            result["semantic_note"] = f"semantic worker failed ({type(exc).__name__}), using lexical search"
+    else:
+        result = rank(*positional)
+    sem_note = result.get("semantic_note")
     if sem_note:
         print(f"semantic note: {sem_note}", file=sys.stderr)
     if "error" in result:

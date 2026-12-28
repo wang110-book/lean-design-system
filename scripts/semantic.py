@@ -91,15 +91,14 @@ def _format_query(query, raw, model_id):
 
 def semantic_rank(rows, fields, query, raw=None, domain=None, top_k=20):
     """Return ([(row_idx, cosine_score), ...], info_dict) using local cache only."""
+    model_id = _pick_model("DESIGN_SEMANTIC_MODEL", BIENCODER_CANDIDATES)
+    if not model_id:
+        return [], {"available": False, "reason": "no local semantic embedding model found in HuggingFace cache"}
     try:
         import numpy as np
         from sentence_transformers import SentenceTransformer
     except ImportError:
         return [], {"available": False, "reason": "semantic extras not installed (sentence_transformers/numpy)"}
-
-    model_id = _pick_model("DESIGN_SEMANTIC_MODEL", BIENCODER_CANDIDATES)
-    if not model_id:
-        return [], {"available": False, "reason": "no local semantic embedding model found in HuggingFace cache"}
 
     texts = [_row_text(row, fields) for row in rows]
     if not texts:
@@ -117,12 +116,14 @@ def semantic_rank(rows, fields, query, raw=None, domain=None, top_k=20):
     except Exception as exc:
         return [], {"available": False, "reason": f"failed to load local model {model_id}: {exc}"}
 
+    q_text = _format_query(query, raw, model_id)
+    q_emb = np.asarray(model.encode([q_text], normalize_embeddings=True, show_progress_bar=False), dtype=np.float32)[0]
     cached = False
     embs = None
     if cache_path.is_file():
         try:
             loaded = np.load(str(cache_path))
-            if loaded.ndim == 2 and loaded.shape[0] == len(texts):
+            if loaded.shape == (len(texts), q_emb.size) and np.isfinite(loaded).all():
                 embs = loaded
                 cached = True
         except Exception:
@@ -147,8 +148,6 @@ def semantic_rank(rows, fields, query, raw=None, domain=None, top_k=20):
         except OSError:
             pass
 
-    q_text = _format_query(query, raw, model_id)
-    q_emb = np.asarray(model.encode([q_text], normalize_embeddings=True, show_progress_bar=False), dtype=np.float32)[0]
     sims = embs @ q_emb
     order = np.argsort(-sims)[:top_k]
     ranked = [(int(idx), float(sims[idx])) for idx in order]
@@ -167,14 +166,13 @@ def rerank_candidates(query, docs):
     """Score [(row_idx, text), ...] with a local CrossEncoder. Returns ({idx: score}, info)."""
     if not docs:
         return {}, {"available": False, "reason": "no candidates"}
+    model_id = _pick_model("DESIGN_RERANK_MODEL", RERANKER_CANDIDATES)
+    if not model_id:
+        return {}, {"available": False, "reason": "no local cross-encoder model found in HuggingFace cache"}
     try:
         from sentence_transformers import CrossEncoder
     except ImportError:
         return {}, {"available": False, "reason": "semantic extras not installed (sentence_transformers)"}
-
-    model_id = _pick_model("DESIGN_RERANK_MODEL", RERANKER_CANDIDATES)
-    if not model_id:
-        return {}, {"available": False, "reason": "no local cross-encoder model found in HuggingFace cache"}
 
     try:
         model = CrossEncoder(model_id, local_files_only=True)

@@ -1164,6 +1164,10 @@ def run_capture(script, args, *, payload=None, use_site=False):
         fail(f"upstream script missing: {path}, run validate")
     try:
         env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+        if use_site:
+            env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+            env.setdefault("OMP_NUM_THREADS", str(min(4, os.cpu_count() or 1)))
+            env.setdefault("TOKENIZERS_PARALLELISM", "false")
         for _k in list(env):
             if _k.startswith("_DESIGN_INCLUDED"):
                 env.pop(_k, None)
@@ -1175,19 +1179,43 @@ def run_capture(script, args, *, payload=None, use_site=False):
                               errors="replace", timeout=60 if use_site else 30, env=env,
                               preexec_fn=None if os.name == "nt" else _pdeath_preexec)
     except subprocess.TimeoutExpired:
+        if use_site:
+            raise
         fail("upstream command timed out after 30s, narrow the query")
 
 def _ranked_search(query, domain, limit, as_json, *, raw=None, semantic=False, rerank=False):
-    use_sem = bool(semantic or rerank)
-    return run_capture(
-        "retrieval.py",
-        [],
-        payload=json.dumps(dict(
+    def invoke(enabled):
+        return run_capture("retrieval.py", [], payload=json.dumps(dict(
             query=query, domain=domain, limit=limit, json=as_json, raw=raw,
-            semantic=use_sem, rerank=bool(rerank),
-        )),
-        use_site=use_sem,
-    )
+            semantic=enabled, rerank=enabled and bool(rerank))), use_site=enabled)
+
+    if not (semantic or rerank):
+        return invoke(False)
+    # The optional worker may also fail before Python code runs (site hooks
+    # or native libraries). Retry once in the normal isolated environment.
+    try:
+        result = invoke(True)
+        if not result.returncode:
+            if as_json:
+                data = json.loads(result.stdout)
+                if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+                    raise ValueError("invalid search response")
+            if "semantic note:" in result.stderr:
+                tip("warning: " + result.stderr.rsplit("semantic note:", 1)[1].strip()[:240])
+            return result
+        reason = "semantic worker unavailable"
+    except subprocess.TimeoutExpired:
+        reason = "semantic worker timed out after 60s"
+    except ValueError:
+        reason = "invalid semantic worker response"
+    result = invoke(False)
+    message = reason + ", using lexical search"
+    tip("warning: " + message)
+    if as_json and not result.returncode:
+        data = json.loads(result.stdout)
+        data["semantic_note"] = message
+        result.stdout = json.dumps(data, ensure_ascii=False)
+    return result
 
 
 def cmd_search(args):
@@ -1234,9 +1262,11 @@ def cmd_search(args):
     # check_text already rejects line-separator/bidi chars in the
     # query; escape them in upstream output too, before splitlines()
     # could turn an echoed one into a real newline forging a line.
-    out = "\n".join(ln for ln in _esc_splitlines(r.stdout).splitlines()
-                    if "deprecated" not in ln.lower()
-                    and not re.match(r"^- \*\*(Aliases|Parent Style ID):\*\*\s*$", ln))
+    out = _esc_splitlines(r.stdout).rstrip("\n")
+    if not opts.get("json"):
+        out = "\n".join(ln for ln in out.splitlines()
+                        if "deprecated" not in ln.lower()
+                        and not re.match(r"^- \*\*(Aliases|Parent Style ID):\*\*\s*$", ln))
     if len(out) > 6000 and opts.get("json"):
         try:
             data = json.loads(out)
@@ -1255,7 +1285,7 @@ def cmd_search(args):
                 data["count"] = len(data["results"])
             out = json.dumps(data) + "\n"
         except (ValueError, TypeError):
-            out = out[:5900] + "\n[output truncated, narrow the query]\n"
+            fail("invalid search JSON, run validate")
     elif len(out) > 6000:
         cut = out.rfind("\n### Result", 0, 6000)
         out = out[:cut if cut > 0 else 6000] + \
@@ -2826,10 +2856,16 @@ def cmd_system(args, _windows_chain=None):
         else:
             payload["share"] = True
     r = run_capture("recommend.py", [], payload=json.dumps(payload))
-    if not r.returncode and (diagnostics or payload.get("share")):
+    persist_css = opts.get("tokens") == "css" and opts.get("persist") and opts.get("brand")
+    brand_css = ""
+    if not r.returncode and (diagnostics or payload.get("share") or persist_css):
         try:
             packet = json.loads(r.stdout)
             r.stdout = packet["output"] + "\n"
+            if persist_css:
+                brand_css = packet["brand_css"]
+                if not isinstance(brand_css, str) or not brand_css:
+                    raise ValueError("missing brand CSS")
             if diagnostics:
                 warning_markdown = _esc_splitlines(packet["markdown"])
             if payload.get("share"):
@@ -2896,6 +2932,8 @@ def cmd_system(args, _windows_chain=None):
                     "Regenerated from the design query, hand edits are overwritten")
                 cleaned = re.sub(r"(?m)^/\* design-generation: [0-9a-f]{16} \*/\n?",
                                  "", cleaned)
+                if brand_css and "--color-brand-500:" not in cleaned:
+                    cleaned = cleaned.rstrip("\n") + "\n\n" + brand_css + "\n"
                 cleaned = _craft_css_append(cleaned, still).rstrip("\n") + \
                     f"\n/* design-generation: {fingerprint} */\n"
                 if cleaned != txt:

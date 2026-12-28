@@ -69,6 +69,8 @@ class Settings(unittest.TestCase):
         view = rows[3]["result"]["contents"][0]
         self.assertEqual(rows[1]["result"]["resources"][0]["uri"], view["uri"])
         self.assertIn("ui/initialize", view["text"])
+        self.assertIn('version:"' + rows[0]["result"]["serverInfo"]["version"] + '"', view["text"])
+        self.assertNotIn("@@PLUGIN_VERSION@@", view["text"])
         self.assertNotIn("fetch(", view["text"])
         self.assertEqual(rows[2]["error"]["code"], -32002)
         self.assertEqual(rows[5]["error"]["code"], -32602)

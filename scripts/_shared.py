@@ -10,6 +10,8 @@ import tempfile
 import time
 from pathlib import Path
 
+VERSION = "1.2.1"
+
 DOMAINS = ["style", "color", "chart", "landing", "product", "ux",
            "typography", "icons", "gsap", "react", "web", "google-fonts"]
 STACKS = ["react", "nextjs", "vue", "svelte", "astro", "swiftui",
