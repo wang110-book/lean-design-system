@@ -1,4 +1,22 @@
-"""Offline browser review worker invoked by design.py review."""
+"""Offline browser review worker invoked by design.py review.
+
+Direct use: review.py --help. Normal entry is
+``design.py review <plan.json|file.html>``; the worker itself takes
+<source> <chromium-executable> <previous-report|""> <baseline|"">.
+Pixel-diff against a baseline only marks findings "review"
+(needs a human look); it never counts as an error by itself.
+"""
+import sys
+
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if len(sys.argv) == 2 and sys.argv[1] in ("--help", "-h"):
+    print(__doc__)
+    sys.exit(0)
+
 import asyncio
 import hashlib
 import os
@@ -10,15 +28,36 @@ from collections import Counter
 from pathlib import Path
 import re
 import stat
-import sys
 import tempfile
 from urllib.parse import quote, unquote, urlsplit
 
+def _load_shared():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_shared", str(Path(__file__).with_name("_shared.py")))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_shared = _load_shared()
+
+_missing = []
 try:
     from PIL import Image, ImageChops
+except ImportError:
+    _missing.append("Pillow")
+try:
     from playwright.async_api import async_playwright, expect, Error as BrowserError
 except ImportError:
-    print("Review dependencies missing. See references/review-guide.md for setup.", file=sys.stderr)
+    _missing.append("playwright")
+if _missing:
+    print("Review dependencies missing: " + ", ".join(_missing) +
+          ". Create the review runtime venv and install "
+          "scripts/review-requirements.txt into it (exact commands in "
+          "references/review-guide.md Setup). The plan was not "
+          "checked; verify/screenshot work without these.",
+          file=sys.stderr)
     sys.exit(2)
 
 PROBE = Path(__file__).with_name("review_probe.js").read_text("utf8")
@@ -393,7 +432,7 @@ async def open_page(browser, root, item, width, blocked, errors, theme, inputs):
     return ctx, page
 
 
-async def review_view(browser, root, folder, plan, baseline, shared, index, item, width, inputs):
+async def review_view(browser, root, folder, plan, baseline, index, item, width, inputs):
     flows, issues = [], []
     key = f"p{index+1}-{width}"
     name = key + ".png"
@@ -428,23 +467,9 @@ async def review_view(browser, root, folder, plan, baseline, shared, index, item
         diff = delta(image, baseline, key, sha)
         if diff:
             issue("visual-change", "body", diff, "approved screenshot",
-                  "Inspect the changed area against the accepted image. Keep intentional changes only.")
+                  "Needs a human look: inspect the changed area against the accepted image. Keep intentional changes only.",
+                  "review")
 
-    def compare(kind, role, prop, record, value):
-        lookup = item["group"], width, kind, role, prop
-        first = shared.setdefault(lookup, (item["path"], value))
-        if first[1] != value:
-            issue(f"{kind}:{role}:{prop}", record["target"], value,
-                  {"page": first[0], "value": first[1]},
-                  "Use the shared design token or component rule. Separate intentional variants.",
-                  "review" if role.startswith("auto:") else "error", record.get("box"))
-
-    for role, record in state["styles"].items():
-        for prop, value in record["values"].items():
-            compare("component", role, prop, record, value)
-    for k, value in state["variables"].items():
-        if k not in plan["tokens"]:
-            compare("token", k, "value", {"target": ":root"}, value)
     for k, expected in plan["tokens"].items():
         actual = state["variables"].get(k)
         if actual != reference(expected):
@@ -480,8 +505,8 @@ async def review_view(browser, root, folder, plan, baseline, shared, index, item
             diff = delta(final, baseline, result["key"], result["sha256"])
             if diff:
                 issue("visual-change", "body", diff, "approved post-action screenshot",
-                      "Compare the final state to the approved flow screenshot.",
-                      evidence=result["image"], flow=flow["name"])
+                      "Needs a human look: compare the final state to the approved flow screenshot.",
+                      "review", evidence=result["image"], flow=flow["name"])
         final.close()
         await ctx.close()
     if errors:
@@ -490,25 +515,28 @@ async def review_view(browser, root, folder, plan, baseline, shared, index, item
     if blocked:
         issue("offline", "page", sorted(blocked), "self-contained page",
               "External requests were blocked. Bundle dependencies before relying on this render.", "review")
-    return view, flows, issues
+    compare_state = dict(page=item["path"], group=item["group"], width=width,
+                         image=name, styles=state["styles"],
+                         variables=state["variables"], nav=state.get("nav"))
+    return view, flows, issues, compare_state
 
 
 async def review(browser, root, folder, plan, baseline, inputs):
     expect.set_options(timeout=1800)
-    # The reference component for a group depends only on earlier pages
-    # at the SAME width. Keep that ordering while overlapping independent
-    # widths. At most two browser contexts are live, each flow starts fresh.
+    # Cross-page comparison runs after every view is captured, against
+    # the majority value per group/width, so one drifted reference page
+    # cannot make the correct pages look wrong. At most two browser
+    # contexts are live, each flow starts fresh.
     serial = os.environ.get("DESIGN_SERIAL") != "0" or (os.cpu_count() or 1) < 4
     slots = asyncio.Semaphore(1 if serial else 2)
     results = {}
 
     async def run_widths(widths):
-        shared = {}
         for index, item in enumerate(plan["pages"]):
             for width in widths:
                 async with slots:
                     results[index, width] = await review_view(
-                        browser, root, folder, plan, baseline, shared, index, item, width, inputs)
+                        browser, root, folder, plan, baseline, index, item, width, inputs)
 
     widths = plan["widths"]
     if serial or len(widths) == 1:
@@ -522,14 +550,155 @@ async def review(browser, root, folder, plan, baseline, inputs):
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
 
-    views, flows, issues = [], [], []
+    views, flows, issues, states = [], [], [], []
     for index in range(len(plan["pages"])):
         for width in widths:
-            view, tests, findings = results[index, width]
+            view, tests, findings, state = results[index, width]
             views.append(view)
             flows.extend(tests)
             issues.extend(findings)
+            states.append(state)
+    issues.extend(consistency(states, plan))
     return views, flows, issues
+
+
+# Token names covered before the shadcn-naming extension keep error
+# level; extended names are advisory (review) because page-local
+# variants of e.g. --sidebar-* can be intentional.
+_CORE_TOKEN = re.compile(r"^--(color-|font-|radius-|space-|shadow-|primary$|accent$)")
+
+def _majority(entries):
+    """entries: [(page, value)] in plan order. Most common value wins,
+    ties keep the earliest page (two-page behaviour is unchanged)."""
+    counts = Counter(json.dumps(v, sort_keys=True) for _, v in entries)
+    best = max(counts.values())
+    for page, value in entries:
+        if counts[json.dumps(value, sort_keys=True)] == best:
+            return page, value, best
+    raise AssertionError("unreachable")
+
+def consistency(states, plan):
+    issues = []
+    def issue(state, rule, target, actual, expected, fix, level="error", box=None):
+        ident = digest(json.dumps([state["page"], state["width"], rule, target, ""]).encode())[:12]
+        issues.append(dict(id=ident, page=state["page"], width=state["width"], rule=rule,
+                           target=target, actual=actual, expected=expected, fix=fix,
+                           level=level, box=box, image=state["image"], flow=""))
+    groups = {}
+    for state in states:
+        groups.setdefault((state["group"], state["width"]), []).append(state)
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        # Components (declared/key = error, auto = review) + missing keys.
+        # Declared/key roles first so auto findings on the same
+        # element+property can be deduped against them.
+        roles = sorted({role for m in members for role in m["styles"]},
+                       key=lambda r: (r.startswith("auto:"), r))
+        flagged = set()
+        for role in roles:
+            present = [m for m in members if role in m["styles"]]
+            absent = [m for m in members if role not in m["styles"]]
+            if (absent and len(present) >= 2 and len(present) > len(absent)
+                    and not role.startswith("component:") and role != "body:font"):
+                for m in absent:
+                    issue(m, f"component-missing:{role}", role, "absent",
+                          f"present on {len(present)}/{len(members)} pages: "
+                          + ", ".join(x["page"] for x in present),
+                          "Restore the shared component/key on this page, or use a "
+                          "different group if this page intentionally lacks it.",
+                          "review")
+            props = sorted({prop for m in present
+                            for prop in m["styles"][role]["values"]})
+            for prop in props:
+                entries = [(m, m["styles"][role]["values"][prop]) for m in present
+                           if prop in m["styles"][role]["values"]]
+                if len(entries) < 2:
+                    continue
+                ref_page, ref_value, ref_count = _majority(
+                    [(m["page"], v) for m, v in entries])
+                for m, value in entries:
+                    if value != ref_value:
+                        mark = (m["page"], prop, m["styles"][role]["target"])
+                        if role.startswith("auto:") and mark in flagged:
+                            continue
+                        flagged.add(mark)
+                        issue(m, f"component:{role}:{prop}",
+                              m["styles"][role]["target"], value,
+                              {"page": ref_page, "value": ref_value,
+                               "majority": f"{ref_count}/{len(entries)}"},
+                              "Use the shared design token or component rule. "
+                              "Separate intentional variants.",
+                              "review" if role.startswith("auto:") else "error",
+                              m["styles"][role].get("box"))
+        # Shared tokens + missing tokens.
+        keys = sorted({k for m in members for k in m["variables"]}
+                      - set(plan["tokens"]))
+        for key in keys:
+            present = [m for m in members if key in m["variables"]]
+            absent = [m for m in members if key not in m["variables"]]
+            level = "error" if _CORE_TOKEN.match(key) else "review"
+            if absent and len(present) >= 2 and len(present) > len(absent):
+                for m in absent:
+                    issue(m, f"token-missing:{key}", ":root", "absent",
+                          f"defined on {len(present)}/{len(members)} pages: "
+                          + ", ".join(x["page"] for x in present),
+                          "Define the shared token on this page too, or rename "
+                          "the page-local variable.", "review")
+            if len(present) < 2:
+                continue
+            ref_page, ref_value, ref_count = _majority(
+                [(m["page"], m["variables"][key]) for m in present])
+            for m in present:
+                if m["variables"][key] != ref_value:
+                    issue(m, f"token:{key}:value", ":root", m["variables"][key],
+                          {"page": ref_page, "value": ref_value,
+                           "majority": f"{ref_count}/{len(present)}"},
+                          "Use the shared design token or component rule. "
+                          "Separate intentional variants.", level)
+        # Primary navigation: same items/order, one active, active = self.
+        with_nav = [m for m in members if m.get("nav")]
+        without_nav = [m for m in members if not m.get("nav")]
+        if len(with_nav) >= 2 and without_nav and len(with_nav) > len(without_nav):
+            for m in without_nav:
+                issue(m, "nav:missing", "nav", "absent",
+                      f"present on {len(with_nav)}/{len(members)} pages",
+                      "Restore the shared navigation on this page, or use a "
+                      "different group if it intentionally has none.", "review")
+        if len(with_nav) >= 2:
+            def norm_items(m):
+                return [[text, href.split("#")[0].split("?")[0].removeprefix("./")]
+                        for text, href in m["nav"]["items"]]
+            ref_page, ref_items, ref_count = _majority(
+                [(m["page"], norm_items(m)) for m in with_nav])
+            for m in with_nav:
+                if norm_items(m) != ref_items:
+                    issue(m, "nav:items", m["nav"]["target"], norm_items(m),
+                          {"page": ref_page, "value": ref_items,
+                           "majority": f"{ref_count}/{len(with_nav)}"},
+                          "Use the same navigation items in the same order on "
+                          "every page of the group.", "review", m["nav"].get("box"))
+        for m in with_nav:
+            items = m["nav"]["items"]
+            hrefs = [href.split("#")[0].split("?")[0].removeprefix("./")
+                     for _, href in items]
+            own = m["page"].rsplit("/", 1)[-1]
+            own_in_nav = any(h.rsplit("/", 1)[-1] == own for h in hrefs)
+            active = m["nav"]["active"]
+            problem = None
+            if len(active) > 1:
+                problem = f"{len(active)} active items"
+            elif not active and own_in_nav:
+                problem = "no active item"
+            elif len(active) == 1 and own_in_nav and \
+                    hrefs[active[0]].rsplit("/", 1)[-1] != own:
+                problem = f"active is {items[active[0]][0]!r} ({hrefs[active[0]]})"
+            if problem:
+                issue(m, "nav:active", m["nav"]["target"], problem,
+                      f"exactly one active item: this page ({own})",
+                      "Mark this page's own nav item active (aria-current=\"page\") "
+                      "and clear the others.", "review", m["nav"].get("box"))
+    return issues
 
 
 
@@ -545,7 +714,10 @@ LABELS = {
     "visual-change": ("截图发生变化", "核对变化区域与已确认的参考图。"),
     "component": ("组件样式不一致", "核对共享样式和局部覆盖。不同变体应使用独立的组件标识。"),
     "master": ("设计变量偏离规范", "对照全局规范检查根元素的 CSS 变量。"),
-    "token": ("跨页变量不一致", "对照同组参考页检查共享变量。"),
+    "token": ("跨页变量不一致", "对照同组多数页检查共享变量。"),
+    "token-missing": ("共享变量缺失", "在本页补齐同组多数页都定义的变量，或改名页内变量。"),
+    "component-missing": ("共享组件标识缺失", "恢复共享组件/标识，或将有意不同的页面分到另一组。"),
+    "nav": ("导航不一致", "同组页面使用相同导航项与顺序，激活项应为本页。"),
     "interaction": ("交互检查失败", "复现指定步骤，检查事件、状态变化、焦点与遮挡。"),
     "offline": ("外部资源被阻止", "将所需资源放入本地项目后复测。"),
     "runtime": ("资源或脚本异常", "检查本地文件路径与脚本运行错误。"),
@@ -646,9 +818,10 @@ def publish(folder, report):
                      f"{item['flow']} {item['rule']} {item['target']} | "
                      f"got {str(item['actual'])[:180]} | want {str(item['expected'])[:180]} | "
                      f"{item['fix']} ({item['image']})")
-    (folder / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf8")
-    (folder / "feedback.txt").write_text("\n".join(lines), "utf8")
-    (folder / "index.html").write_text(report_html(report), "utf8")
+    _shared.atomic_write_text(folder / "report.json",
+                              json.dumps(report, ensure_ascii=False, indent=2))
+    _shared.atomic_write_text(folder / "feedback.txt", "\n".join(lines))
+    _shared.atomic_write_text(folder / "index.html", report_html(report))
     summary = "\n".join(lines)
     if len(summary)>5600:
         summary = summary[:5500].rsplit("\n",1)[0] + "\n[more in feedback.txt]"
@@ -656,6 +829,9 @@ def publish(folder, report):
 
 
 async def main():
+    if len(sys.argv) != 5:
+        print(__doc__, file=sys.stderr)
+        return 2
     source, executable, previous, baseline = sys.argv[1:]
     source = Path(source).resolve(strict=True)
     inputs = ReviewInputs()
@@ -665,7 +841,7 @@ async def main():
     ref = prior(baseline, signature, plan, True) if baseline else None
     if old:
         require(old.get("baseline") == (baseline or None), "Keep the same visual baseline during repair")
-    history = Path.home() / ".cache/lean-design-system/reviews"
+    history = _shared.user_cache_dir() / "reviews"
     history.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="run-", dir=history))
     async with async_playwright() as pw:

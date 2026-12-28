@@ -1,0 +1,8 @@
+$ python3 scripts/design.py verify acceptance/plugin/t1-dashboard.html
+390px warning: craft: 7 clickable element(s) have hover but no active/press style, e.g. a "使用统计"
+390px: 1 issues
+  craft: 5 fake links (href="#") in tab order inside nav "使用统计\n我的工具\n自动化\n运行"; decorative previews must not be links (use spans, or aria-hidden with tabindex="-1")
+768px: ok
+1280px: ok
+verify found 1 rendered issues (1 unique kinds across widths)
+[exit 1]

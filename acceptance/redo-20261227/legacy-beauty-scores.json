@@ -1,0 +1,77 @@
+{
+ "source": "acceptance/beauty/judge1.md, judge2.md, blind-mapping*.json",
+ "scores": [
+  {
+   "judge": "judge1",
+   "task": "T1",
+   "page": "plugin",
+   "total": 32
+  },
+  {
+   "judge": "judge1",
+   "task": "T1",
+   "page": "baseline",
+   "total": 33
+  },
+  {
+   "judge": "judge1",
+   "task": "T2",
+   "page": "plugin",
+   "total": 37
+  },
+  {
+   "judge": "judge1",
+   "task": "T2",
+   "page": "baseline",
+   "total": 33
+  },
+  {
+   "judge": "judge1",
+   "task": "T3",
+   "page": "plugin",
+   "total": 36
+  },
+  {
+   "judge": "judge1",
+   "task": "T3",
+   "page": "baseline",
+   "total": 31
+  },
+  {
+   "judge": "judge2",
+   "task": "T1",
+   "page": "plugin",
+   "total": 33
+  },
+  {
+   "judge": "judge2",
+   "task": "T1",
+   "page": "baseline",
+   "total": 30
+  },
+  {
+   "judge": "judge2",
+   "task": "T2",
+   "page": "plugin",
+   "total": 37
+  },
+  {
+   "judge": "judge2",
+   "task": "T2",
+   "page": "baseline",
+   "total": 30
+  },
+  {
+   "judge": "judge2",
+   "task": "T3",
+   "page": "plugin",
+   "total": 33
+  },
+  {
+   "judge": "judge2",
+   "task": "T3",
+   "page": "baseline",
+   "total": 31
+  }
+ ]
+}

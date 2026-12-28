@@ -3,14 +3,40 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 
+from profile_fixture import setUpModule, profile, environment
+
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = runpy.run_path(str(ROOT / "tools/package_skill.py"))["build"]
+
+
+def build_snapshot(work):
+    """Test the working files, including edits and extracted source archives.
+
+    Use the real builder with a disposable Git index. Keep the release
+    builder's dirty-tree check and the developer's index untouched.
+    """
+    source = work / "source"
+    source.mkdir()
+    for name in runpy.run_path(str(ROOT / "tools/package_skill.py"))["FILES"]:
+        path = ROOT / name
+        if path.is_dir():
+            shutil.copytree(path, source / name, symlinks=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        else:
+            shutil.copy2(path, source / name)
+    (source / "tools").mkdir()
+    script = source / "tools/package_skill.py"
+    shutil.copy2(ROOT / "tools/package_skill.py", script)
+    shutil.copy2(ROOT / ".gitattributes", source)
+    for command in (["init", "-q", "--template="], ["add", "-f", "."]):
+        subprocess.run(["git", *command], cwd=source, check=True)
+    return runpy.run_path(str(script))["build"]
 
 
 class Packaging(unittest.TestCase):
@@ -18,8 +44,10 @@ class Packaging(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="设计 插件 ") as folder:
             work = Path(folder)
             skill, package = work/"skill.zip", work/"market.zip"
-            BUILD(skill)
-            BUILD(package, marketplace=True)
+            with environment(GIT_DIR=None, GIT_WORK_TREE=None, GIT_INDEX_FILE=None):
+                build = build_snapshot(work)
+                build(skill)
+                build(package, marketplace=True)
             with zipfile.ZipFile(package) as market, zipfile.ZipFile(skill) as plain:
                 for name in plain.namelist():
                     self.assertEqual(plain.read(name), market.read("lean-design-system/skills/" + name))
@@ -42,19 +70,35 @@ class Packaging(unittest.TestCase):
                     servers = json.loads((root/manifest).read_bytes())["mcpServers"]
                     [(name, spec)] = servers.items()
                     self.assertEqual(spec["command"], "python")
-                    self.assertTrue(spec["args"][-1].startswith(prefix+"/"))
-                    argv = spec["args"][:-1]+[str(root/spec["args"][-1][len(prefix)+1:])]
+                    argv = spec["args"].copy()
+                    self.assertTrue(argv[-3].startswith(prefix+"/"))
+                    self.assertEqual(argv[-2:], ["--plugin-host",host])
+                    argv[-3] = str(root/argv[-3][len(prefix)+1:])
                     calls = [("initialize",dict(protocolVersion="2025-11-25")),
                              ("tools/list",{}), ("tools/call",dict(name="get_browser_settings",arguments={}))]
                     payload = "".join(json.dumps(dict(jsonrpc="2.0",id=i,method=m,params=p))+"\n"
                                       for i,(m,p) in enumerate(calls))
-                    env = dict(os.environ, HOME=folder, USERPROFILE=folder, DESIGN_SERIAL="1")
+                    env = dict(os.environ, **profile(folder), DESIGN_SERIAL="1")
                     proc = subprocess.run([sys.executable,*argv], cwd=work, env=env, input=payload,
                                           capture_output=True, encoding="utf8", timeout=25, check=True)
                     info, inventory, result = [json.loads(l)["result"] for l in proc.stdout.splitlines()]
                     self.assertEqual(info["serverInfo"]["version"], meta["version"])
-                    self.assertEqual(len(inventory["tools"]), 10)
+                    self.assertEqual(len(inventory["tools"]), 11)
                     self.assertEqual(result["structuredContent"]["mode"], "serial")
+                    source = result["structuredContent"]["source"]
+                    self.assertEqual((source["kind"], source["host"], source["service"]),
+                                     ("plugin", host, name))
+                    self.assertNotEqual(name, root.name)
+                    # A copied worker with no matching package must never claim native provenance.
+                    spoof = work/"mcp_server.py"
+                    spoof.write_bytes(Path(argv[-3]).read_bytes())
+                    spoof.with_name("browser_settings.py").write_bytes(Path(argv[-3]).with_name("browser_settings.py").read_bytes())
+                    spoof.with_name("_shared.py").write_bytes(Path(argv[-3]).with_name("_shared.py").read_bytes())
+                    argv[-3] = str(spoof)
+                    replay = subprocess.run([sys.executable,*argv], cwd=work, env=env, input=payload,
+                                            capture_output=True, encoding="utf8", timeout=25, check=True)
+                    denied = json.loads(replay.stdout.splitlines()[-1])["result"]
+                    self.assertEqual(denied["structuredContent"]["source"]["kind"], "unverified")
                     if host == "antigravity":
                         for tool in inventory["tools"]:
                             self.assertLessEqual(len(f"mcp_{root.name}_{name}_{tool['name']}"), 64)

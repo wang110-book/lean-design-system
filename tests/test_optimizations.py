@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from profile_fixture import setUpModule
+
 ROOT = Path(__file__).resolve().parents[1]
 CLI = [sys.executable, "-I", "-X", "utf8", str(ROOT / "scripts/design.py")]
 spec = importlib.util.spec_from_file_location("search_core", ROOT / "upstream/ui-ux-pro-max/scripts/core.py")
@@ -55,7 +57,7 @@ class Optimizations(unittest.TestCase):
         return r
 
     def test_token_warnings_match_markdown(self):
-        args = ["system", "saas dashboard analytics", "-p", "Design"]
+        args = ["system", "saas dashboard analytics", "-p", "Design", "--verbose"]  # in-role advisories inline
         md = self.invoke(*args)
         self.assertIn("warning:", md.stderr)
         css = self.invoke(*args, "--tokens", "css")

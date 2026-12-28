@@ -1,0 +1,9 @@
+$ timeout 30 python3 scripts/recommend.py --help
+Intent matching and local generation adapter.
+
+Internal worker: design.py loads it as a module and also runs it
+with a JSON payload on stdin ({plan, opts, ...}). Direct use:
+recommend.py --help; with no piped payload it prints this help
+instead of waiting on stdin.
+
+[exit 0]

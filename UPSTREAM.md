@@ -11,12 +11,14 @@ references/quick-reference.md. Design guidance data comes from upstream.
 Local hand-written parts are the wrapper checks and thresholds (from
 upstream priority rules), SKILL.md routing and arbitration notes,
 reference aliases and registry summaries. Verify semantics and contrast
-come from vendored axe-core, not hand-written rules.
+come from vendored axe-core, not hand-written rules. The project's own
+code and documentation are MIT licensed (root LICENSE); vendored
+components keep their own licences and licence files below.
 
 ## ui-ux-pro-max (vendored)
 
 - Repository: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
-- Commit: 5d580c32798bb449a667760551e4aeec8c257093 (vendored 2026-12-25)
+- Commit: 6232af2d96dd32274d7fbbac67c3ae3f3fffc71d (vendored 2026-12-27)
 - Licence: MIT, see upstream/ui-ux-pro-max/LICENSE
 - Vendored: src/ui-ux-pro-max/data, src/ui-ux-pro-max/scripts (tests
   removed), the repository root LICENSE, and
@@ -67,6 +69,11 @@ come from vendored axe-core, not hand-written rules.
   target size), injected into the page in headless chrome with the
   network blocked. The wrapper geometry smoke covers overflow, 44/24px
   touch targets, text under 12px and other items axe does not check.
+- Pinned: axe-core is deliberately excluded from automatic corpus
+  updates (scripts/update_corpus.py never touches upstream/axe-core
+  and verifies its hash is unchanged across an update). Rule changes
+  in a new axe release can flip verify verdicts, so upgrades are a
+  reviewed, manual step.
 - Update procedure: install the new axe-core npm package in a temp
   directory, copy its axe.min.js and LICENSE over upstream/axe-core/,
   update version, date and SHA-256 above, then run verify on a good
@@ -108,10 +115,56 @@ come from vendored axe-core, not hand-written rules.
 
 ## shadcn registry directory (referenced)
 
-- Index: https://ui.shadcn.com/r/registries.json
+- Index: https://ui.shadcn.com/r/registries.json (official registry
+  directory; entries carry name, homepage, url template with {name},
+  and description, but no licence information)
 - Role: component libraries install through shadcn registry namespaces.
   references/registries.json records the six libraries the user picked,
-  with licence notes checked 2026-12-25. @shadcn is the CLI built-in
-  default registry and is not in the index. Prefer the live index when a
-  namespace fails to resolve, and recheck licences there when the
-  recorded check date is over 180 days old, validate fails then.
+  with licence notes checked 2026-12-25; those curated annotations are
+  the licence-checked defaults and are never overwritten at runtime.
+  @shadcn is the CLI built-in default registry and is not in the index.
+- Runtime directory: scripts/registries_fetch.py fetches the index
+  into a timestamped local cache (default 7-day TTL, --refresh to
+  force, --offline to skip the network), merges it behind the curated
+  six, and marks directory-only namespaces licence-unknown. Offline
+  it serves the cache, or the curated six alone when no cache exists.
+  Prefer the live index when a namespace fails to resolve, and recheck
+  the curated licences when the recorded check date is over 180 days
+  old, validate fails then.
+
+## Automatic corpus updates
+
+scripts/update_corpus.py keeps the ui-ux-pro-max snapshot current
+without hand-copying. Run it when idle (manually or from a scheduler);
+it is safe to run repeatedly and changes nothing when already current
+or when the network is unavailable.
+
+- `--check` reports the vendored commit (recorded above) versus the
+  latest upstream `main` commit via the GitHub API. Exit 3 means an
+  update is available, exit 0 means current or unreachable.
+- Without flags (or with `--ref <sha>` to pin), it downloads the
+  recorded and the new snapshot tarballs into a temporary directory,
+  re-applies the local performance patches listed under ui-ux-pro-max
+  above by diffing pristine-recorded against the vendored
+  `core.py`/`design_system.py` and applying that diff to the new
+  files with `git apply`. If a patch no longer applies, a stack is
+  added or removed, or the upstream layout changed, it aborts and
+  keeps the current corpus; those need a human wrapper update first.
+- It then stages a full copy of this skill with the new corpus,
+  recopies quick-reference.md with its attribution header, rewrites
+  the pinned content hashes in the staged `scripts/design.py`
+  (EXPECTED_HASHES quick-reference entry and EXPECTED_DATA_HASH;
+  exactly one match each or abort), updates the commit line above in
+  the staged copy, and runs validate, search, system and registries
+  smoke checks plus tests/test_optimizations.py when present.
+- Only when every check passes does it swap the live files
+  (upstream/ui-ux-pro-max, references/quick-reference.md, and the
+  commit/hash lines re-applied onto the live UPSTREAM.md and
+  scripts/design.py so concurrent edits are not clobbered), keeping
+  a `.corpus-backup-<timestamp>` copy for rollback. `--dry-run`
+  stages and smoke-tests without swapping.
+- axe-core is pinned and excluded (see its section); the script
+  verifies the axe hash is unchanged across an update.
+- Note: validate currently also gates SKILL.md size and the
+  registries licence age, so an unrelated validate failure blocks a
+  corpus swap by design. Fix that first, then re-run.

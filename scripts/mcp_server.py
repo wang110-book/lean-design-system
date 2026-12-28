@@ -20,6 +20,18 @@ from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESIGN = os.path.join(ROOT, "scripts", "design.py")
+
+def _load_shared():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_shared", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "_shared.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+_shared = _load_shared()
+VERSION = "1.1.1"
 PROTOCOL = "2025-06-18"
 SUPPORTED = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 SETTINGS_UI = {"uri": "ui://lean-design-system/settings.html",
@@ -31,13 +43,8 @@ MAX_OUT = 12000
 MAX_MSG = 1024 * 1024
 MAX_DEPTH = 64
 ECHO_CAP = 200
-DOMAINS = ["style", "color", "chart", "landing", "product", "ux",
-           "typography", "icons", "gsap", "react", "web", "google-fonts"]
-STACKS = ["react", "nextjs", "vue", "svelte", "astro", "swiftui",
-          "react-native", "flutter", "nuxtjs", "nuxt-ui", "html-tailwind",
-          "shadcn", "jetpack-compose", "threejs", "angular", "laravel",
-          "javafx", "wpf", "winui", "avalonia", "uno", "uwp",
-          "pyside6-qss"]
+DOMAINS = _shared.DOMAINS
+STACKS = _shared.STACKS
 
 
 def _schema(props, required=()):
@@ -62,10 +69,12 @@ TOOLS = [
             "(list_registries). Input: query in English (best) or "
             "Chinese (auto-translated through a keyword dictionary, "
             "translation shown in the result; unmapped Chinese warns), "
-            "exactly one of domain or "
-            "stack, optional max_results 1-5. Returns at most 5 capped "
-            "results. Errors: unknown domain/stack or empty query come "
-            "back as tool errors naming the fix; off-topic results mean "
+            "domain or stack (explicit recommended; omitting both "
+            "auto-detects and warns inline, passing both errors), "
+            "optional max_results 1-5. Returns at most 5 capped "
+            "results. Errors: unknown domain/stack is a protocol "
+            "error listing valid values; empty query is a tool "
+            "error naming the fix; off-topic results mean "
             "retry once narrower, then say no verified match."),
         "inputSchema": _schema({
             "query": _str("Keywords, English best or Chinese "
@@ -100,7 +109,7 @@ TOOLS = [
             "to overwrite an existing one unless force "
             "(force backs it up and destroys hand edits in the named "
             "files). Returns the system markdown, or the written paths "
-            "when persisting, plus stderr warnings about contrast "
+            "when persisting, plus in-role warnings about contrast "
             "traps and pattern mismatch that must be heeded. The "
             "workflow takes priority over product defaults. Unknown "
             "or conflicting briefs can return an error before writing. "
@@ -141,19 +150,29 @@ TOOLS = [
     {
         "name": "list_registries",
         "description": (
-            "List the six shadcn registry component/effect libraries "
-            "(namespace, licence, install command) or filter by keyword, "
-            "Chinese aliases such as 动效 work. Use before picking a "
-            "ready-made component or effect; do not use for design "
-            "rules (search_design). Returns the matching libraries with "
-            "the stack gate: direct install only in React+Tailwind+"
-            "Motion, port the effect for plain HTML. Input: optional "
-            "keyword. No match is an explicit empty result, not an "
+            "Search the merged shadcn registry directory: six curated "
+            "licence-checked libraries (marked * curated) plus the "
+            "official directory from local cache/network (700+ entries, "
+            "licence unknown, check before use). No keyword lists the "
+            "curated six with counts; keyword search covers the full "
+            "directory, capped at 20 shown with a total count. Offline "
+            "or no cache falls back to the curated six and says so. "
+            "Chinese aliases such as 动效 match the curated six. Use "
+            "before picking a ready-made component or effect; do not "
+            "use for design rules (search_design). Returns namespace, "
+            "licence, install command and the stack gate: direct "
+            "install only in React+Tailwind+Motion, port the effect "
+            "for plain HTML. Input: optional keyword, offline, "
+            "refresh. No match is an explicit empty result, not an "
             "error; a non-string keyword is a protocol error."),
         "inputSchema": _schema({
             "keyword": _str("Optional filter keyword.", maxLength=100),
+            "offline": {"type": "boolean", "default": False,
+                        "description": "Never touch the network; cache or curated six only."},
+            "refresh": {"type": "boolean", "default": False,
+                        "description": "Ignore cache TTL and refetch the directory."},
         }),
-        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+        "annotations": {"readOnlyHint": True, "openWorldHint": True},
     },
     {
         "name": "get_reference",
@@ -192,22 +211,23 @@ TOOLS = [
     {
         "name": "verify_page",
         "description": (
-            "Smoke-check a generated HTML file at 390/768/1280px: "
-            "vendored axe-core WCAG rules plus geometry checks "
-            "(overflow, touch targets, tiny text, blank page, focus "
-            "indicator) plus craft smoke (silent buttons, motion over "
-            "500ms or linear with var()/calc() resolved, transition "
-            "delay over 300ms, layout-property animation, infinite "
+            "Compliance report for a generated HTML file at "
+            "390/768/1280px, not a beauty verdict. Hard failures: "
+            "axe serious/critical (contrast, labels, alt), geometry "
+            "(overflow, touch targets under WCAG 24px, tiny text, "
+            "blank page, focus indicator), craft smoke (silent "
+            "buttons, layout-property animation, infinite "
             "non-spinner animation, keyframes without a real "
             "reduced-motion disabling rule; local CSS checked, "
-            "remote CSS not), network blocked while "
-            "rendering. Use before delivering a page you generated; "
-            "do not trust it on hostile pages and do not treat it as "
-            "a beauty or craft gate (spacing, hierarchy, AI-slop, "
-            "skeleton quality, empty/error states and optimistic "
-            "update are not checked). Input: "
-            "path to an existing .html file. Returns pass, or issues "
-            "with element identifiers; exit semantics 0 pass, 1 issues, "
+            "remote CSS not), network blocked while rendering. "
+            "Advisory warnings only: axe moderate/minor, touch "
+            "targets under suggested 44px, motion over 500ms or "
+            "linear, transition delay over 300ms. Use before "
+            "delivering a page you generated; do not trust it on "
+            "hostile pages (spacing, hierarchy, AI-slop, skeleton "
+            "quality, empty/error states and optimistic update are "
+            "not checked). Input: path to an existing .html file. "
+            "Exit semantics 0 no hard failures, 1 hard issues, "
             "2 could not check, mirrored in the text."),
         "inputSchema": _schema({
             "path": _str("Path to the HTML file.", maxLength=1000),
@@ -244,9 +264,20 @@ TOOLS = [
         "inputSchema": _schema({}),
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
+    {
+        "name": "get_report",
+        "description": (
+            "On-demand summary interface: notes recorded by recent "
+            "design runs. In-role prompts already appear inline in "
+            "each tool result; call this only when the user asks for "
+            "a summary or a past result needs explaining. Do not "
+            "call it routinely after other tools."),
+        "inputSchema": _schema({}),
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
 ]
 TOOLS.extend([
-    {"name": "get_browser_settings", "description": "Show browser check settings (检查设置).",
+    {"name": "get_browser_settings", "description": "Show browser settings and runtime source (检查设置、插件来源).",
      "inputSchema": _schema({}), "_meta": {"ui": {"resourceUri": SETTINGS_UI["uri"]}},
      "annotations": {"readOnlyHint": True, "openWorldHint": False}},
     {"name": "set_browser_mode",
@@ -258,93 +289,67 @@ TOOLS.extend([
 TOOL_MAP = {t["name"]: t for t in TOOLS}
 
 
+def runtime_source():
+    """Describe this package launch. Host registration is verified separately."""
+    source = dict(kind="standalone", version=VERSION, pid=os.getpid())
+    if len(sys.argv) != 3 or sys.argv[1] != "--plugin-host":
+        return source
+    source["kind"] = "unverified"
+    host = sys.argv[2]
+    if host not in ("codex", "antigravity", "zcode"):
+        return source
+    skill = Path(ROOT).resolve()
+    plugin = skill.parent.parent
+    if skill != plugin / "skills" / "lean-design-system":
+        return source
+    manifest = plugin / f".{host}-plugin" / "plugin.json"
+    config = plugin / "mcp_config.json" if host == "antigravity" else manifest.with_name("mcp.json")
+    key = "ui" if host == "antigravity" else "lean-ui"
+    try:
+        for path in (manifest, config):
+            if not path.is_file() or path.resolve() != path or path.stat().st_size > 65536:
+                return source
+        meta = json.loads(manifest.read_bytes())
+        declared = json.loads(config.read_bytes())["mcpServers"][key]["args"]
+        prefix = {"codex": ".", "zcode": "${ZCODE_PLUGIN_ROOT}", "antigravity": "${PLUGIN_ROOT}"}[host]
+        expected = prefix + "/skills/lean-design-system/scripts/mcp_server.py"
+        if (meta["name"] == skill.name and meta["version"] == VERSION
+                and declared[-3:] == [expected, "--plugin-host", host]
+                and (host == "antigravity" or meta["mcpServers"] == f"./.{host}-plugin/mcp.json")):
+            source.update(kind="plugin", host=host, service=key)
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+        pass
+    return source
+
+
 def browser_settings(args):
     config = runpy.run_path(str(Path(__file__).with_name("browser_settings.py")))
     path = config["preference_path"]()
     if "mode" in args:
         config["save"](path, args["mode"])
     mode, broken = config["preference"](path)
+    if "mode" in args and (broken or mode != args["mode"]):
+        raise ToolError("Saved mode could not be verified. Reload settings.")
     cpus = os.cpu_count() or 1
-    state = dict(mode=mode, broken=broken, cpus=cpus,
+    state = dict(mode=mode, broken=broken, cpus=cpus, source=runtime_source(),
                  maxConcurrent=2 if mode == "parallel" and cpus >= 4 else 1)
     return {"structuredContent": state, "content": [{"type": "text", "text": json.dumps(state)}],
             "isError": False}
 
 
-def _homes():
-    homes = []
-    for cand in (os.path.expanduser("~"),):
-        if cand and cand != "~":
-            homes.append(os.path.realpath(cand))
-    try:
-        import pwd
-        homes.append(os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir))
-    except Exception:
-        pass
-    return tuple(dict.fromkeys(homes))
-
-
-HOMES = _homes()
-# Read boundary for verify/master: system and credential directories.
-READ_BLOCK_DIRS = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc",
-                   "/sys", "/dev", "/var/lib", "/root/.ssh") + tuple(
-    os.path.join(h, d) for h in HOMES for d in (".ssh", ".aws", ".gnupg"))
-# Write boundary for persist output_dir: never the filesystem root, a
-# system tree, the home directory itself, a credential directory, or
-# this skill's own tree (persisting into the skill would corrupt the
-# vendored tooling the next run relies on). Project subdirectories
-# under home remain allowed.
-WRITE_BLOCK_DIRS = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc",
-                    "/sys", "/dev", "/var", os.path.realpath(ROOT)) + tuple(
-    os.path.join(h, d) for h in HOMES for d in (".ssh", ".aws", ".gnupg"))
-WRITE_BLOCK_EXACT = ("/", "/home", "/Users") + HOMES
-
-
-if os.name == "nt":
-    _system = tuple(os.environ[k] for k in
-                    ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
-                    if os.environ.get(k))
-    READ_BLOCK_DIRS += _system
-    WRITE_BLOCK_DIRS += _system
+HOMES = _shared.homes()
+READ_BLOCK_DIRS = _shared.read_block_dirs()
+WRITE_BLOCK_DIRS = _shared.write_block_dirs(ROOT)
+WRITE_BLOCK_EXACT = _shared.write_block_exact()
 
 
 def _under(path, dirs):
-    path = os.path.normcase(path)
-    for d in dirs:
-        base = os.path.normcase(os.path.abspath(d))
-        try:
-            if os.path.commonpath([path, base]) == base:
-                return True
-        except ValueError:  # different drives
-            continue
-    return False
+    return _shared.under_any(path, dirs)
 
 
 def clean(s, cap=ECHO_CAP):
-    """Sanitise untrusted text for stderr, error messages and tool
-    results: escape control/bidi characters (terminal escape and
-    line-forging injection) and truncate the echo."""
-    out = []
-    for c in str(s):
-        o = ord(c)
-        if c == "\n":
-            out.append("\\n")
-        elif c == "\r":
-            out.append("\\r")
-        elif c == "\t":
-            out.append("\\t")
-        elif o < 32 or 0x7f <= o <= 0x9f or 0x202a <= o <= 0x202e \
-                or 0x2066 <= o <= 0x2069 or o in (0x061c, 0x200e, 0x200f,
-                                                  0x2028, 0x2029, 0xfeff) \
-                or 0xd800 <= o <= 0xdfff:
-            out.append(f"\\x{o:02x}" if o <= 0xff else f"\\u{o:04x}")
-        else:
-            out.append(c)
-    text = "".join(out)
-    if len(text) > cap:
-        text = text[:cap] + f"...[truncated, {len(text)} chars]"
-    return text
-
+    """Sanitise untrusted text for stderr, errors and tool results."""
+    return _shared.escape_text(s, cap=cap, surrogates=True)
 
 def log(msg):
     try:
@@ -369,12 +374,10 @@ def run_design(argv, timeout=120):
     # design.py already escapes its own output; strip controls again
     # here so no child output can inject terminal sequences into a
     # client that renders tool text raw. Newline/tab are structural.
-    strip = lambda s: re.sub(
-        r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028\u2029"
-        r"\u202a-\u202e\u2066-\u2069\ufeff]", "", s)
+    strip = _shared.strip_controls
     out = strip(r.stdout)
     if r.stderr.strip():
-        out += ("\n[stderr]\n" if out else "") + strip(r.stderr)
+        out += ("\n[in-role prompts, read before applying the result]\n" if out else "") + strip(r.stderr)
     out += f"\n[exit {r.returncode}]"
     if len(out) > MAX_OUT:
         out = out[:MAX_OUT] + "\n[output truncated]"
@@ -416,11 +419,15 @@ def call_tool(name, args):
         raise ToolError("arguments must be an object")
     if name == "search_design":
         argv = ["search", args["query"]]
-        if bool(args.get("domain")) == bool(args.get("stack")):
-            raise ToolError("pass exactly one of domain or stack")
+        # Match CLI semantics: both is an error, neither auto-detects
+        # with an inline warning (explicit domain recommended, omit
+        # only with a reason). MCP previously hard-errored on
+        # neither, diverging from CLI (consistency check 2026-12-27).
+        if args.get("domain") and args.get("stack"):
+            raise ToolError("pass either domain or stack, not both")
         if args.get("domain"):
             argv += ["--domain", args["domain"]]
-        else:
+        elif args.get("stack"):
             argv += ["--stack", args["stack"]]
         if args.get("max_results"):
             argv += ["-n", str(args["max_results"])]
@@ -468,6 +475,10 @@ def call_tool(name, args):
         argv = ["registries"]
         if args.get("keyword"):
             argv.append(args["keyword"])
+        if args.get("offline"):
+            argv.append("--offline")
+        if args.get("refresh"):
+            argv.append("--refresh")
         return run_design(argv)
     if name == "get_reference":
         argv = ["reference", args["keyword"]]
@@ -497,6 +508,8 @@ def call_tool(name, args):
         return run_design(argv)
     if name == "validate_skill":
         return run_design(["validate"], timeout=300)
+    if name == "get_report":
+        return run_design(["report"], timeout=30)
     raise KeyError(name)
 
 
@@ -757,11 +770,16 @@ def main():
                     else PROTOCOL,
                     "capabilities": {"tools": {"listChanged": False}, "resources": {}},
                     "serverInfo": {"name": "lean-design-system",
-                                   "version": "1.1.0"},
+                                   "version": VERSION},
                     "instructions": "Design-system guidance with token "
-                                    "caps. One generate_system plus at "
-                                    "most two search_design plus "
-                                    "verify_page is the default path. Use review_ui with a plan for screenshots, interactions and shared components.",
+                                    "caps. Query count adapts to task "
+                                    "difficulty: avoid repeating the same "
+                                    "query, but there is no fixed total "
+                                    "cap; no process reporting. "
+                                    "Typical path: "
+                                    "generate_system as needed, targeted "
+                                    "search_design for open concerns, then "
+                                    "verify_page. Use review_ui with a plan for screenshots, interactions and shared components.",
                 })
             continue
         if method == "ping":
@@ -820,7 +838,8 @@ def main():
                           "isError": bool(is_error)}
                 if name in ("verify_page", "review_ui"):
                     status = {0: "pass", 1: "findings"}.get(code, "incomplete")
-                    state = {"schemaVersion": 1, "status": status, "exitCode": code}
+                    state = {"schemaVersion": 1, "status": status, "exitCode": code,
+                             "source": runtime_source()}
                     if name == "review_ui" and code in (0, 1):
                         lines = text_out.splitlines()
                         if len(lines) >= 2 and lines[1].startswith("Report: "):

@@ -1,0 +1,32 @@
+== example-scores.json
+judges=3 tasks=3 pairs=9
+plugin mean   34.67
+baseline mean 30.00
+paired diff   +4.67  95% CI [+3.58, +5.75]
+  H1: plugin 35.00 baseline 30.00 diff +5.00 95% CI [+0.03, +9.97]
+  H2: plugin 34.00 baseline 29.00 diff +5.00 95% CI [+5.00, +5.00]
+  H3: plugin 35.00 baseline 31.00 diff +4.00 95% CI [-0.30, +8.30]
+A VERDICT: PASS
+[exit 0]
+== example-noisy-scores.json
+judges=3 tasks=3 pairs=9
+plugin mean   33.56
+baseline mean 30.78
+paired diff   +2.78  95% CI [-0.17, +5.72]
+  H1: plugin 34.00 baseline 31.00 diff +3.00 95% CI [-3.57, +9.57]
+  H2: plugin 33.67 baseline 31.67 diff +2.00 95% CI [-6.96, +10.96]
+  H3: plugin 33.00 baseline 29.67 diff +3.33 95% CI [-11.85, +18.51]
+A VERDICT: NOT PASS
+  - paired difference not significantly positive (95% CI not entirely above 0) -> not established
+[exit 1]
+== legacy-beauty-scores.json
+judges=2 tasks=3 pairs=6
+plugin mean   34.67
+baseline mean 31.33
+paired diff   +3.33  95% CI [+0.47, +6.20]
+  T1: plugin 32.50 baseline 31.50 diff +1.00 95% CI [-24.41, +26.41]
+  T2: plugin 37.00 baseline 31.50 diff +5.50 95% CI [-13.56, +24.56]
+  T3: plugin 34.50 baseline 31.00 diff +3.50 95% CI [-15.56, +22.56]
+A VERDICT: NOT PASS
+  - only 2 judges (< 3)
+[exit 1]

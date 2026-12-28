@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from profile_fixture import setUpModule
+
 ROOT = Path(__file__).resolve().parents[1]
 CLI = [sys.executable, "-I", "-X", "utf8", str(ROOT / "scripts/design.py"), "review"]
 
@@ -93,6 +95,61 @@ class Review(unittest.TestCase):
         self.save(plan)
         _, separated = self.run_review(0)
         self.assertFalse(separated["multi"])
+
+    def test_multipage_consistency_majority_nav_auto(self):
+        # Reference page drifted, nav/active forked, undeclared
+        # secondary button forked, shared key dropped on one page:
+        # majority reference must blame the drifted pages only.
+        css = (":root{--color-primary:#155747;--background:#ffffff}"
+               "body{margin:0;font:14px Arial;background:var(--background)}"
+               "nav a{padding:8px;color:#111}nav a.active{background:#155747;color:#fff}"
+               ".btn-primary{background:var(--color-primary);color:#fff;border:0;"
+               "padding:10px 16px;border-radius:8px;font-size:14px}"
+               ".btn-secondary{background:#fff;color:#111;border:1px solid #999;"
+               "padding:10px 16px;border-radius:8px;font-size:14px}"
+               ".card{border:1px solid #999;border-radius:8px;padding:16px}")
+        def page(active, extra="", nav=None, key=True):
+            items = nav or [("a.html", "A"), ("b.html", "B"), ("c.html", "C")]
+            links = "".join(
+                f'<a href="{h}" class="{"active" if h == active else ""}"'
+                f'{" aria-current=\"page\"" if h == active else ""}>{t}</a>'
+                for h, t in items)
+            return (f"<style>{css}{extra}</style><nav aria-label='Primary'>{links}</nav>"
+                    f"<main><h1>Page</h1><div class='card'"
+                    f"{' data-design-key=card' if key else ''}>Card text</div>"
+                    "<button class='btn-primary'>Save</button>"
+                    "<button class='btn-secondary'>Cancel</button></main>")
+        (self.root / "a.html").write_text(
+            page("a.html", ".btn-primary{background:#b91c1c}"), encoding="utf8")
+        (self.root / "b.html").write_text(
+            page("a.html", ".btn-secondary{border-radius:999px;color:#b91c1c}",
+                 nav=[("b.html", "B"), ("a.html", "A")], key=False),
+            encoding="utf8")
+        (self.root / "c.html").write_text(
+            page("c.html", ":root{--background:#fef3c7}"), encoding="utf8")
+        self.save({"widths": [1280], "components": {"primary": ".btn-primary"},
+                   "pages": [{"path": "a.html"}, {"path": "b.html"},
+                             {"path": "c.html"}]})
+        _, report = self.run_review(1)
+        by_page = {}
+        for i in report["issues"]:
+            by_page.setdefault(i["page"], set()).add(i["rule"])
+        # Poisoned reference blamed, correct pages not blamed for primary.
+        self.assertTrue(any(r.startswith("component:component:primary")
+                            for r in by_page.get("a.html", set())))
+        self.assertFalse(any(r.startswith("component:component:primary")
+                             for r in by_page.get("c.html", set())))
+        # Nav items + wrong active + missing key + auto secondary on b.
+        self.assertIn("nav:items", by_page.get("b.html", set()))
+        self.assertIn("nav:active", by_page.get("b.html", set()))
+        self.assertIn("component-missing:key:card", by_page.get("b.html", set()))
+        self.assertTrue(any(r.startswith("component:auto:secondary")
+                            for r in by_page.get("b.html", set())))
+        # Extended shadcn token name drift on c, advisory level.
+        token = [i for i in report["issues"]
+                 if i["rule"] == "token:--background:value"]
+        self.assertEqual([(i["page"], i["level"]) for i in token],
+                         [("c.html", "review")])
 
     def test_baseline_and_retest(self):
         self.page.write_text("""<style>button{width:160px;height:48px;background:#155747;color:white}</style>

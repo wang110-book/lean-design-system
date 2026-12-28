@@ -8,6 +8,8 @@ import tempfile
 import time
 import unittest
 
+from profile_fixture import setUpModule
+
 ROOT = Path(__file__).resolve().parents[1]
 PY = [sys.executable, "-I", "-X", "utf8"]
 CLI = PY + [str(ROOT / "scripts/design.py")]
@@ -34,7 +36,7 @@ class Runtime(unittest.TestCase):
         return r.stdout + r.stderr
 
     def test_chinese_and_invalid_input(self):
-        self.assertIn("dashboard color palette", self.cli("search", "仪表盘 配色", "--domain", "color"))
+        self.assertIn("dashboard color palette", self.cli("search", "仪表盘 配色", "--domain", "color", "--verbose"))  # translation shown inline
         self.cli("system", QUERY, "--page", "home", code=2)
         self.cli(*self.persist, "--page", "NUL", code=2)
         self.assertFalse(self.ds.exists())
@@ -144,7 +146,8 @@ class Runtime(unittest.TestCase):
 
     def test_constraints_win_over_dials(self):
         out = self.cli("system", "不要深色和玻璃拟态，扁平化的财务仪表盘，禁用动画",
-                       "--variance", "10", "--density", "10", "--motion", "10")
+                       "--variance", "10", "--density", "10", "--motion", "10",
+                       "--verbose")  # recommendation shown inline
         self.assertIn("Flat Design", out)
         self.assertIn("Analytics Dashboard", out)
         self.assertIn("mode: light", out)
@@ -156,7 +159,7 @@ class Runtime(unittest.TestCase):
     def test_design_tools_and_settings_discovery(self):
         calls = [
             ("validate_skill", {}, "local references ok"),
-            ("search_design", {"query": "仪表盘 配色", "domain": "color"}, "dashboard color palette"),
+            ("search_design", {"query": "仪表盘 配色", "domain": "color"}, "color"),  # translation prompt inline in result
             ("list_registries", {"keyword": "动效"}, "Magic UI"),
             ("get_reference", {"keyword": "craft"}, "craft"),
             ("generate_system", {"query": QUERY, "project_name": "中文 应用", "persist": True,
@@ -182,7 +185,7 @@ class Runtime(unittest.TestCase):
                            encoding="utf8", timeout=150, check=True)
         results = {m["id"]: m["result"] for m in map(json.loads, r.stdout.splitlines())}
         self.assertEqual({t["name"] for t in results[2]["tools"]},
-                         {c[0] for c in calls} | {"review_ui", "get_browser_settings", "set_browser_mode"})
+                         {c[0] for c in calls} | {"review_ui", "get_browser_settings", "set_browser_mode", "get_report"})
         self.assertFalse(results[11]["isError"])
         state = results[11]["structuredContent"]
         self.assertEqual(state["status"], "findings")

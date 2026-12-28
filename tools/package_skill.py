@@ -7,9 +7,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "lean-design-system"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 MARKET = "lean-tools"
-FILES = ("SKILL.md", "skill.yaml", "README.md", "UPSTREAM.md", "scripts", "references", "upstream")
+FILES = ("SKILL.md", "skill.yaml", "README.md", "UPSTREAM.md", "INSTALL.md", "LICENSE", "ACCEPTANCE.md", "scripts", "references", "upstream")
 
 
 def plugin_files(python):
@@ -18,17 +18,17 @@ def plugin_files(python):
         author={"name": "Lean Design System contributors"})
     worker = f"skills/{NAME}/scripts/mcp_server.py"
 
-    def server(prefix, key=NAME, **options):
-        args = ["-I", "-B", "-X", "utf8", prefix + "/" + worker]
+    def server(host, prefix, key="lean-ui", **options):
+        args = ["-I", "-B", "-X", "utf8", prefix + "/" + worker, "--plugin-host", host]
         return {"mcpServers": {key: dict(command=python, args=args, **options)}}
 
     return {
         ".codex-plugin/plugin.json": dict(base, skills="./skills/", mcpServers="./.codex-plugin/mcp.json"),
-        ".codex-plugin/mcp.json": server(".", cwd="."),
+        ".codex-plugin/mcp.json": server("codex", ".", cwd="."),
         ".antigravity-plugin/plugin.json": dict(base, displayName="Lean Design System"),
-        "mcp_config.json": server("${PLUGIN_ROOT}", key="ui", timeoutSeconds=300),
+        "mcp_config.json": server("antigravity", "${PLUGIN_ROOT}", key="ui", timeoutSeconds=300),
         ".zcode-plugin/plugin.json": dict(base, skills="./skills", mcpServers="./.zcode-plugin/mcp.json"),
-        ".zcode-plugin/mcp.json": server("${ZCODE_PLUGIN_ROOT}", timeoutMs=300000),
+        ".zcode-plugin/mcp.json": server("zcode", "${ZCODE_PLUGIN_ROOT}", timeoutMs=300000),
     }
 
 
@@ -52,7 +52,8 @@ def build(dest, *, plugin=False, marketplace=False, python="python"):
     git("diff", "--exit-code", "--", *FILES)
     names = git("ls-files", "-z", "--", *FILES).decode("utf8").strip("\0").split("\0")
     required = {*FILES[:4], "scripts/design.py", "scripts/mcp_server.py", "scripts/settings.html",
-                "scripts/browser_settings.py", "upstream/axe-core/LICENSE", "upstream/ui-ux-pro-max/LICENSE"}
+                "scripts/browser_settings.py", "scripts/_shared.py", "scripts/install.py",
+               "scripts/update_corpus.py", "scripts/registries_fetch.py", "upstream/axe-core/LICENSE", "upstream/ui-ux-pro-max/LICENSE"}
     if not required.issubset(names):
         raise ValueError("Missing runtime files")
     def put(path, data):

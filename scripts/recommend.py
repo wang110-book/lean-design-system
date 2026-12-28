@@ -1,10 +1,26 @@
-"""Intent matching and local generation adapter."""
+"""Intent matching and local generation adapter.
+
+Internal worker: design.py loads it as a module and also runs it
+with a JSON payload on stdin ({plan, opts, ...}). Direct use:
+recommend.py --help; with no piped payload it prints this help
+instead of waiting on stdin.
+"""
+import sys
+
+for _stream in (sys.stdout, sys.stderr, sys.stdin):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if len(sys.argv) == 2 and sys.argv[1] in ("--help", "-h"):
+    print(__doc__)
+    sys.exit(0)
+
 import csv
 from functools import lru_cache
 import json
 from pathlib import Path
 import re
-import sys
 import unicodedata
 
 UPSTREAM = Path(__file__).resolve().parents[1] / "upstream/ui-ux-pro-max"
@@ -45,13 +61,31 @@ WORKFLOWS = {
                   "Hero > Product demonstration > Benefits > Social proof > Call to action", "One primary action near the value proposition"),
 }
 
+# General above-the-fold priority guidance per workflow archetype.
+FIRST_SCREEN = {
+    "dashboard": "Show primary KPI and main trend chart at scroll=0; collapse secondary filters into a compact bar on 390px.",
+    "admin": "Keep search/filter compact and show data rows above the fold; on 390px keep each row's primary identifier and key status/metric visible without horizontal scroll (or stack into compact summary rows/cards), opening full details in a drawer or below.",
+    "settings": "Show active group heading, first editable fields and reachable Save action above the fold; collapse section nav on 390px.",
+    "auth": "Keep identity, credential fields, inline error slot and primary submit button visible without scrolling.",
+    "panel": "Show active selection context, primary parameters and reachable Apply/Reset actions inside a narrow dock without horizontal scroll.",
+    "monitor": "Show live status summary and highest-severity alarms above the fold; keep historical logs below.",
+    "editor": "Maximize canvas area at scroll=0; dock layers/inspector compactly or toggle them on 390px.",
+    "chat": "Keep active conversation messages and composer visible inside the viewport; make thread list collapsible on 390px.",
+    "docs": "Show article title, first section and search trigger above the fold; collapse navigation tree into a drawer on 390px.",
+    "commerce": "Show product/cart items and clear total/CTA above the fold; avoid tall promotional headers pushing items down.",
+    "booking": "Prioritize the availability/schedule grid or time slots at scroll=0 on 390px and 1280px; keep confirmation/details panel compact, collapsible, or below/docked without covering slots.",
+    "checkout": "Show active step fields, live total and primary Continue/Confirm button at scroll=0; keep full summary compact on 390px.",
+    "app": "Lead with the user's primary list, queue or workspace at scroll=0; keep secondary controls, summaries and creation forms compact or toggleable on 390px.",
+    "marketing": "Lead with value proposition, real product preview and one clear CTA above the fold; keep nav single-row on 390px.",
+}
+
 # English expressions have word boundaries independent of adjoining CJK characters.
 TERMS = {
     "marketing": ("landing(?: page)?|marketing (?:site|page|website)|homepage|home page|website|waitlist|promo page|product showcase|pricing page", "官网|网站|介绍页|营销落地页|落地页|宣传页|营销页|产品展示页|推广页|着陆页"),
     "settings": ("settings?|preferences|account configuration", "设置|偏好|配置页"),
     "auth": ("log[ -]?in|sign[ -]?(?:in|up)|registration|authentication|password reset", "登录|登陆页|注册|找回密码"),
     "commerce": ("shopping cart|storefront|product listing", "购物车|商品列表|商城"),
-    "booking": ("booking form|appointment app|reservation form", "预约|预订"),
+    "booking": ("booking(?: (?:form|app|system|timetable|grid|calendar))?|appointment(?: (?:app|booking))?|reservation(?: (?:form|system|grid))?|schedul(?:ing|er)(?: (?:grid|timetable|board|view))?", "预约|预订|排期|排班|日程表"),
     "checkout": ("checkout|payment form", "结账|结算页|收银台|支付页"),
     "docs": ("documentation|knowledge base|docs portal", "文档站|开发文档|知识库"),
     "panel": ("plug[ -]?in|add[ -]?in|inspector|property panel|tool panel|dockable|sidebar|side panel", "插件|参数面板|属性面板|侧栏|侧边栏|工具面板|停靠面板"),
@@ -176,9 +210,27 @@ def decide(raw, translated, lookup):
             seed = ("crm client management" if re.search("crm|客户", raw, re.I) else
                     "inventory stock management" if re.search("stock|inventory|warehouse|库存|进销存", raw, re.I)
                     else "productivity tool")
-        if industry and route in ("marketing", "auth", "app", "settings", "booking", "admin"):
+        if industry and route in ("marketing", "auth", "app", "settings", "booking", "admin", "dashboard", "chat", "commerce", "checkout"):
             seed = industry
             evidence = "workflow + industry"
+        elif route in ("app", "settings", "auth", "booking", "dashboard", "chat", "admin"):
+            # Generic workflow seeds (productivity tool etc.) erase the
+            # industry: food delivery and settings shared one palette.
+            # Let the catalog name the industry when a query word really
+            # appears in the matched product type; workflow pattern and
+            # style still come from the route. Token overlap guards
+            # against BM25 near-misses (saas landing -> link-in-bio).
+            subject = re.sub(r"\b(dashboard|analytics|admin|settings|preferences|"
+                             r"account|page|screen|mobile|desktop|app|application)\b",
+                             " ", clean(translated)).strip()
+            candidate = lookup(subject or translated) if not negative else None
+            if candidate and candidate.lower() != seed.lower():
+                generic_words = {"dashboard", "management", "system", "platform",
+                                 "tool", "app", "service", "general", "online"}
+                words = {w for w in re.findall(r"[a-z]{4,}", clean(translated))} - generic_words
+                if words & (set(re.findall(r"[a-z]{4,}", clean(candidate))) - generic_words):
+                    seed = candidate
+                    evidence = "workflow + catalog"
         elif route == "marketing":
             # Remove delivery format before matching the industry (a website
             # about a dashboard still needs a landing layout).
@@ -202,8 +254,20 @@ def decide(raw, translated, lookup):
         raise ValueError("conflict between dark mode and a light-only style.")
     if "light" in mode and style in ("cyberpunk-ui", "dark-mode-oled"):
         raise ValueError("conflict between light mode and a dark-only style.")
+    generic = seed in ("productivity tool", "saas", "e-commerce") or evidence == "workflow"
+    content = [w for w in re.findall(r"[a-z]{4,}", clean(translated))
+               if w not in seed.lower()
+               and w not in ("page", "screen", "mobile", "desktop", "application",
+                            "settings", "preferences", "account", "dashboard",
+                            "analytics", "admin", "management", "system", "tool",
+                            "platform", "workspace", "landing", "website", "with",
+                            "dark", "light", "mode", "theme", "modern", "clean",
+                            "minimal", "simple", "design", "interface", "user", "storefront",
+                            "commerce", "checkout", "booking", "chat", "messaging",
+                            "saas", "general", "online", "service", "product")]
     return dict(route=route, seed=seed, style=style, explicit=bool(preferred),
                 evidence=evidence,
+                mismatch=bool(generic and content and route not in ("settings", "auth", "panel", "editor", "docs")),
                 mode=next(iter(mode), None), avoid=sorted(negative))
 
 
@@ -213,15 +277,25 @@ def page_text(page, plan, original):
     if not route:
         return original
     _, _, title, sections, action = WORKFLOWS[route]
+    first = FIRST_SCREEN.get(route, "")
+    first_line = f"- **First Screen:** {first}\n" if first else ""
     return (f"# {page} Page Overrides\n\n> **Page Type:** {title}\n\n"
-            f"## Layout\n\n- **Sections:** {sections}\n- **Primary action:** {action}\n\n"
+            f"## Layout\n\n- **Sections:** {sections}\n- **Primary action:** {action}\n{first_line}\n"
             "Inherit typography, palette, interaction constraints and spacing from MASTER.md.\n")
 
 
 def tune_text(text, plan):
     if plan["mode"] == "dark":
         text = text.replace("Light mode: text contrast", "Dark mode: text contrast")
-    if plan["route"] and plan["route"] != "marketing":
+    route = plan["route"]
+    if route and route in FIRST_SCREEN and "- **First Screen:**" not in text:
+        text = re.sub(
+            r"(?m)^(- \*\*Sections:\*\* .*)$",
+            lambda m: m.group(1) + f"\n- **First Screen:** {FIRST_SCREEN[route]}",
+            text,
+            count=1,
+        )
+    if route and route != "marketing":
         text = text.replace("Hero padding", "Large section padding").replace("Hero images, featured cards", "Floating panels")
     if "motion" in plan["avoid"]:
         text = re.sub(r"(?m)^.*Always use transitions.*\n?", "", text)
@@ -345,8 +419,11 @@ def render(plan, opts, *, cached=None, share=False, warnings=False, fingerprint=
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 or sys.stdin.isatty():
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
     try:
         print(render(**json.load(sys.stdin)))
-    except (ValueError, OSError, RuntimeError) as exc:
+    except (ValueError, OSError, RuntimeError, TypeError, KeyError) as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(2)

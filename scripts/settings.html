@@ -55,6 +55,7 @@ button:disabled{cursor:default;background:#e5ecec;color:#4f6567}
 <header><nav><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 11V3h8m6 0h8v8m0 6v8h-8m-6 0H3v-8M8 14l4 4 8-9"/></svg>Lean Design System<span>插件设置</span></nav></header>
 <main>
 <h1>检查设置</h1>
+<p id="source" class="note">正在核对服务来源…</p>
 <p>快速检查和视觉审查共用此设置。保存后，从下一次检查开始生效。</p>
 <section aria-labelledby="heading">
 <div class="bar"><h2 id="heading">浏览器运行方式</h2><span id="saved">正在读取设置…</span></div>
@@ -100,11 +101,16 @@ function show(result, written=false) {
       try{state=JSON.parse(text)}catch{}
     }
   }
-  if(result?.isError || !["parallel","serial"].includes(state?.mode)) {
+  if(result?.isError || !["parallel","serial"].includes(state?.mode) ||
+     (written && (state.broken || state.mode!==selection()))) {
     if(loaded)field.disabled=save.disabled=reset.disabled=false;
-    status("设置不可用，请通过 Agent 重试。",true);
+    status(written?"未确认保存，请重新读取设置。":"设置不可用，请通过 Agent 重试。",true);
     return;
   }
+  const origin=state.source;
+  document.querySelector("#source").textContent=origin?.kind==="plugin" ?
+    "插件包 · "+origin.host+" · "+origin.service+" · v"+origin.version :
+    origin?.kind==="standalone" ? "独立 MCP 服务 · v"+origin.version : "未确认插件来源";
   loaded=true;
   current=state.mode;
   broken=state.broken;
@@ -143,7 +149,7 @@ function unavailable(){
   if(!loaded){saved.textContent="等待宿主";status("请在 Agent 中打开检查设置。",true)}
 }
 if(window.parent!==window){
-  send({id:1,method:"ui/initialize",params:{appInfo:{name:"lean-design-system",version:"1.1.0"},
+  send({id:1,method:"ui/initialize",params:{appInfo:{name:"lean-design-system",version:"1.1.1"},
     appCapabilities:{},protocolVersion:"2026-01-26"}});
   setTimeout(unavailable,8000);
 }else unavailable();

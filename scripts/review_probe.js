@@ -57,17 +57,49 @@
     }
   }
   // Center hit testing catches a visually covered or pointer-inert control.
+  // Clip to overflow ancestors so items scrolled out of an internal scroll box
+  // are not falsely reported as covered.
+  const clipRect = (el, viewport = true) => {
+    let left = viewport ? 0 : -Infinity, top = viewport ? 0 : -Infinity;
+    let right = viewport ? innerWidth : Infinity, bottom = viewport ? innerHeight : Infinity;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (['hidden','clip','auto','scroll'].includes(s.overflowX) ||
+          ['hidden','clip','auto','scroll'].includes(s.overflowY)) {
+        const ar = a.getBoundingClientRect();
+        left = Math.max(left, ar.left);
+        top = Math.max(top, ar.top);
+        right = Math.min(right, ar.right);
+        bottom = Math.min(bottom, ar.bottom);
+      }
+    }
+    return {left, top, right, bottom};
+  };
   const modalOpen = document.querySelector('dialog:modal');
   const byParent = new Map();
   for (const el of items) {
     if (!byParent.has(el.parentElement)) byParent.set(el.parentElement, []);
     byParent.get(el.parentElement).push(el);
     const r = el.getBoundingClientRect(), x = r.x + r.width/2, y = r.y + r.height/2;
-    if (x<0 || y<0 || x>=innerWidth || y>=innerHeight || el.matches(':disabled,[aria-disabled=true]') ||
+    const c = clipRect(el, true);
+    if (x<c.left || y<c.top || x>=c.right || y>=c.bottom || el.matches(':disabled,[aria-disabled=true]') ||
         el.closest('[inert]') || (modalOpen && !el.closest('dialog:modal'))) continue;
     const hit = document.elementFromPoint(x,y);
     if (hit && !el.contains(hit) && hit.closest('label')?.control !== el)
       add('covered-control', el, selector(hit), 'unobstructed center', 'Move the covering layer or reserve space for the fixed bar.');
+  }
+  if (innerWidth <= 480) {
+    for (const el of nodes) {
+      if (getComputedStyle(el).position !== 'fixed') continue;
+      if (el.matches('dialog,[role=dialog],[aria-modal=true]') || el.closest('dialog,[role=dialog],[aria-modal=true]')) continue;
+      const r = el.getBoundingClientRect();
+      const vh = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+      const vw = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0));
+      if (vw >= innerWidth * 0.5 && vh > innerHeight * 0.35) {
+        add('mobile-overlay-height', el, Math.round((vh / innerHeight) * 100) + '%',
+            '<=35% viewport height', 'Make the fixed mobile overlay compact or collapsible so primary content stays visible.', 'review');
+      }
+    }
   }
   // Compare adjacent siblings only. Never compare an element with its own descendants.
   for (const [group, kids] of byParent) {
@@ -125,6 +157,9 @@
     const range = document.createRange(); range.selectNodeContents(el);
     const r = range.getClientRects()[0];
     if (!r || r.width < 10 || r.height < 8) continue;
+    const clip = clipRect(el, false);
+    const rx = r.x + r.width / 2, ry = r.y + r.height / 2;
+    if (rx < clip.left || ry < clip.top || rx >= clip.right || ry >= clip.bottom) continue;
     textCount++;
     if (textSamples.length >= 250) continue;
     textSamples.push({target:selector(el), color:c.slice(1).map(Number),
@@ -134,30 +169,67 @@
   const props = ['fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor',
                  'borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius',
                  'paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopColor','boxShadow'];
-  function record(key, el, fields) {
+  function record(key, el, fields, level = 'error') {
     const s = getComputedStyle(el);
     const values = Object.fromEntries(fields.map(p => [p, s[p]]));
     const current = {target:selector(el), box:box(el), values};
     if (!styles[key]) styles[key] = current;
     else if (JSON.stringify(styles[key].values) !== JSON.stringify(values))
-      add('local-style', el, values, styles[key].values, 'Share the same component class, or mark intentional variants with distinct keys.');
+      add('local-style', el, values, styles[key].values, 'Share the same component class, or mark intentional variants with distinct keys.', level);
   }
   record('body:font', document.body, ['fontFamily']);
-  for (const el of nodes.filter(e=>e.hasAttribute('data-design-key')))
-    record('key:'+el.dataset.designKey, el, props);
+  const claimed = new Set();
+  for (const el of nodes.filter(e=>e.hasAttribute('data-design-key'))) {
+    claimed.add(el); record('key:'+el.dataset.designKey, el, props);
+  }
   for (const [key, css] of Object.entries(components)) {
     const matches = Array.from(document.querySelectorAll(css)).filter(visible);
     if (!matches.length) add('missing-component', document.body, css, key,
       'Restore the shared component or correct the declared selector.');
-    for (const el of matches) record('component:'+key, el, props);
+    for (const el of matches) { claimed.add(el); record('component:'+key, el, props); }
   }
-  if (!Object.keys(components).length) {
-    const primary = nodes.find(e=>e.matches('.btn-primary,button.primary,[data-variant=primary]') && !e.hasAttribute('data-design-key'));
-    if (primary) record('auto:primary', primary, props);
+  // Advisory auto roles: shared-looking components, declared or not.
+  // Recorded on every page (a dropped data-design-key must not hide a
+  // forked card); review.py dedupes against declared/key findings on
+  // the same element+property so coverage never double-reports.
+  const autoRoles = [
+    ['auto:primary', '.btn-primary,button.primary,[data-variant=primary]'],
+    ['auto:secondary', '.btn-secondary,button.secondary,[data-variant=secondary]'],
+    ['auto:card', '.card,[data-slot=card]'],
+  ];
+  for (const [key, css] of autoRoles) {
+    const el = nodes.find(e=>e.matches(css));
+    if (el) record(key, el, props, 'review');
+  }
+  for (const el of nodes.filter(e=>e.matches(
+      'input[type=text],input[type=search],input[type=email],input[type=password],input[type=url],input[type=tel],input[type=number]'))) {
+    const label = (el.getAttribute('aria-label') || el.placeholder || el.type)
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+    record('auto:input:'+label, el, props, 'review');
+  }
+  // Primary navigation: items and active marker, compared across pages.
+  const navCandidates = Array.from(document.querySelectorAll('nav,[role=navigation]'))
+    .map(nav => ({nav, links: Array.from(nav.querySelectorAll('a[href]')).filter(visible)}))
+    .filter(x => x.links.length >= 2)
+    .sort((a,b) => {
+      const rank = x => /primary|main|sidebar|site/i.test(x.nav.getAttribute('aria-label')||'') ? 0 : 1;
+      return rank(a)-rank(b) || b.links.length-a.links.length;
+    });
+  let nav = null;
+  if (navCandidates.length) {
+    const {nav: navEl, links} = navCandidates[0];
+    nav = {target: selector(navEl), box: box(navEl),
+      items: links.map(a => [a.textContent.trim().replace(/\s+/g,' ').slice(0,80),
+                             a.getAttribute('href') || '']),
+      active: links.flatMap((a,i) => (
+        (a.hasAttribute('aria-current') && a.getAttribute('aria-current') !== 'false') ||
+        a.getAttribute('aria-selected') === 'true' ||
+        a.classList.contains('active') || a.classList.contains('current') ||
+        a.dataset.active === 'true') ? [i] : [])};
   }
   const root = getComputedStyle(doc);
   const variables = {};
-  for (const key of new Set([...tokens, ...Array.from(root).filter(k=>/^--(color-|font-|radius-|space-|shadow-|primary$|accent$)/.test(k))])) {
+  for (const key of new Set([...tokens, ...Array.from(root).filter(k=>/^--(color-|font-|radius-|space-|spacing-|shadow-|text-|line-height|letter-spacing|brand|surface|background|foreground|card|popover|primary|secondary|muted|accent|destructive|border|input|ring|sidebar|chart-|on-)/.test(k) || k==='--radius')])) {
     let value = root.getPropertyValue(key).trim();
     if (value && CSS.supports('color', value)) {
       const probe = document.createElement('span');
@@ -168,7 +240,7 @@
   }
   if (Object.keys(variables).length > 300 || Object.keys(styles).length > 200)
     throw Error('Too many component or token keys');
-  return {width:innerWidth, height:doc.scrollHeight, issues, styles, variables,
+  return {width:innerWidth, height:doc.scrollHeight, issues, styles, variables, nav,
           textSamples, textCount,
           controls:items.length, text:!!document.body.innerText.trim()};
 }

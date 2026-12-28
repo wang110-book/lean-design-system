@@ -1,0 +1,11 @@
+$ python3 scripts/design.py registries
+React + Tailwind + Motion for direct install. Plain HTML or Space: port the effect to CSS or vanilla JS.
+Licences checked 2026-12-25, paid tiers and redistribution limits apply, see references/registries.json licence_note.
+shadcn/ui @shadcn | base components | MIT | npx shadcn@latest add <name> | https://ui.shadcn.com
+Magic UI @magicui | SaaS landing effects | MIT, Pro paid | npx shadcn@latest add @magicui/<name> | https://magicui.design
+Aceternity UI @aceternity | hero and 3D effects | own licence covering free and paid items, check redistribution terms | npx shadcn@latest add @aceternity/<name> | https://ui.aceternity.com
+React Bits @react-bits | text and background effects | MIT + Commons Clause, Pro paid, never resell or redistribute components including ports | npx shadcn@latest add @react-bits/<name> | https://reactbits.dev
+Motion Primitives @motion-primitives | quiet product motion | MIT, Pro paid | npx shadcn@latest add @motion-primitives/<name> | https://motion-primitives.com
+Cult UI @cult-ui | refined app pieces | MIT, paid AI SDK blocks | npx shadcn@latest add @cult-ui/<name> | https://cult-ui.com
+Install needs shadcn init first when components.json is missing. Use --dry-run or --diff before overwriting customised components.
+[exit 0]

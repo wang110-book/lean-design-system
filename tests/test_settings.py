@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from profile_fixture import setUpModule, profile, environment
+
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("browser_settings", ROOT / "scripts/browser_settings.py")
 settings = importlib.util.module_from_spec(spec)
@@ -22,8 +24,7 @@ class Settings(unittest.TestCase):
         self.path = Path(tmp.name) / "test" / "browser-mode"
 
     def test_default_legacy_and_saved_precedence(self):
-        with patch.object(settings, "preference_path", return_value=self.path), patch.dict(os.environ):
-            os.environ.pop("DESIGN_SERIAL", None)
+        with patch.object(settings, "preference_path", return_value=self.path), environment(DESIGN_SERIAL=None):
             self.assertFalse(settings.allow_parallel())
             self.assertFalse(self.path.parent.exists())
             os.environ["DESIGN_SERIAL"] = "0"
@@ -59,7 +60,7 @@ class Settings(unittest.TestCase):
         payload = "".join(json.dumps(dict(id=i, jsonrpc="2.0", method=m, params=p))+"\n"
                           for i,(m,p) in enumerate(calls))
         home = str(self.path.parent.parent)
-        env = dict(os.environ, HOME=home, USERPROFILE=home, DESIGN_SERIAL="1")
+        env = dict(os.environ, **profile(home), DESIGN_SERIAL="1")
         r = subprocess.run([sys.executable,"-I","-X","utf8",str(ROOT/"scripts/mcp_server.py")],
                            cwd=home, env=env, input=payload, capture_output=True,
                            encoding="utf8", timeout=20, check=True)
@@ -71,9 +72,29 @@ class Settings(unittest.TestCase):
         self.assertNotIn("fetch(", view["text"])
         self.assertEqual(rows[2]["error"]["code"], -32002)
         self.assertEqual(rows[5]["error"]["code"], -32602)
+        self.assertEqual(rows[4]["result"]["structuredContent"]["source"]["kind"], "standalone")
         self.assertEqual([rows[i]["result"]["structuredContent"]["mode"] for i in (4,6,7,8)],
                          ["serial","parallel","parallel","serial"])
-        self.assertEqual((Path(home)/".config/lean-design-system/browser-mode").read_bytes(), b"serial\n")
+        legacy = Path(home) / ".config/lean-design-system/browser-mode"
+        expected = legacy
+        if os.name == "nt":
+            self.assertFalse(legacy.exists())
+            expected = Path(env["APPDATA"]) / "lean-design-system/browser-mode"
+        self.assertEqual(expected.read_bytes(), b"serial\n")
+
+    def test_saved_setting_overrides_legacy_without_modifying_it(self):
+        with environment(**profile(self.path.parent)):
+            legacy = settings._legacy_path()
+            current = settings.preference_path()
+            legacy.parent.mkdir(parents=True)
+            legacy.write_bytes(b"parallel\n")
+            self.assertEqual(settings.preference(current), ("parallel", False))
+            settings.save(current, "serial")
+            self.assertEqual(settings.preference(current), ("serial", False))
+            if os.name == "nt":
+                self.assertNotEqual(current, legacy)
+                self.assertEqual(legacy.read_bytes(), b"parallel\n")
+                self.assertTrue(current.is_relative_to(os.environ["APPDATA"]))
 
 
 if __name__ == "__main__":

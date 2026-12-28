@@ -1,0 +1,32 @@
+$ python3 -m unittest discover -s tests -v (pytest not installed)
+    self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+AssertionError: 1 != 2 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_no_fake_interaction_pass (test_review.Review.test_no_fake_interaction_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 132, in test_no_fake_interaction_pass
+    _, report = self.run_review(1)
+                ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 30, in run_review
+    self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+AssertionError: 1 != 2 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_design_tools_and_settings_discovery (test_runtime.Runtime.test_design_tools_and_settings_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_runtime.py", line 186, in test_design_tools_and_settings_discovery
+    self.assertFalse(results[11]["isError"])
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 29 tests in 44.285s
+
+FAILED (failures=9, errors=1)
+[exit 1]

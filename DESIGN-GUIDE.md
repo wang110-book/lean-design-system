@@ -37,6 +37,9 @@ migrating the checker to open source.
    (a hand-made baseline, blind scored), efficiency budget in
    tokens, stability and security bars, veto items. Attacking
    without a standard drifts into polishing a checker forever.
+   The purpose here is a good-looking front end, not controlling
+   the agent: freedom plus after-the-fact review beats hard gates
+   everywhere except disaster/accessibility guardrails.
 2. Do not hand-write what the community maintains. Vendor open
    source with its licence and commit recorded (UPSTREAM.md), keep
    a thin wrapper. Design rules from ui-ux-pro-max, accessibility
@@ -44,22 +47,32 @@ migrating the checker to open source.
    without bound: 24 rounds took the probe to 8000 lines and it
    still was not clean, because approximating a browser has no end.
 3. Token cost is a design requirement. Catalogue lookup instead of
-   browsing files, hard caps on result count and output size,
-   section extraction instead of whole-file reads, persist prints
-   paths not content. Measure lookup cost per task against a budget.
-4. Make misuse hard. Validate inputs, refuse instead of silently
-   defaulting, exit codes that mean something (0 ok, 1 issues,
-   2 could not check), warnings on stderr, errors that name the
-   element and the fix. A generator that never says no-match needs
-   a wrapper that warns on mismatch and bad contrast.
+   browsing files, recommended result sizes, section extraction
+   instead of whole-file reads, persist prints paths not content.
+   Budgets are difficulty-adaptive — avoid duplicate queries, no
+   fixed total cap — and the delivery report discloses query
+   count, token estimate and deviations, so cost is reviewed
+   after the fact instead of hard-capped up front.
+4. Make disasters hard, taste free. Validate inputs and refuse
+   where data loss, licence or accessibility harm looms (persist
+   boundaries, locks, symlinks, named --force with backup, mixed
+   generations, paid-component licences, three-state/reduced-motion
+   floor, no fake links, blocked rendering network, never weakening
+   review assertions to get green). Aesthetic numbers, budgets,
+   whitelists and arbitration orders stay recommendations with
+   disclosed departures. Exit codes mean something (0 ok, 1 issues,
+   2 could not check); errors name the element and the fix.
 5. Persist state the next session can trust. Master plus overrides,
    generation fingerprints, refuse mixed generations, never silently
    overwrite hand edits, symlinks and path traversal refused.
-6. Verify with community tools, smoke-check the rest. axe-core for
-   WCAG, a small geometry check for overflow and touch targets,
-   screenshots for what neither can judge. State the limits in the
-   skill text; a documented limitation is not a failure, a false
-   pass inside the claimed scope is.
+6. Judge beauty by looking; verify is only a compliance check.
+   Default loop: generate, screenshot at 390/1280, self-review
+   against a rubric, fix, then deliver. axe-core covers WCAG, a
+   small geometry check overflow and touch targets (24px hard
+   WCAG AA floor, 44px recommended). Green verify never proves
+   craft. State the limits in the skill text; a documented
+   limitation is not a failure, a false pass inside the claimed
+   scope is.
 7. Attack in directions with independent judges. Beauty and
    efficiency, stability, security, each with attackers, defenders
    and a blind evaluator scoring against the acceptance file.
@@ -76,5 +89,8 @@ migrating the checker to open source.
 - Mixing several design systems in one project.
 - A checker that reimplements a browser or an accessibility engine.
 - Silent defaults, silent truncation, silent overwrites.
+- Hard gates on taste (fixed query caps, component whitelists,
+  numeric motion bans) that crowd out the aesthetic loop they
+  were meant to serve; disclose-and-review instead.
 - Claiming clean because your own tests pass. Independent blind
   evaluation against a baseline is the bar.

@@ -1,0 +1,21 @@
+$ python3 scripts/design.py verify acceptance/baseline/t1-dashboard.html
+390px: 14 issues
+  form field has no label (placeholder does not count): select "全部类别写作代码图片数据"
+  form field has no label (placeholder does not count): select "最近 30 天最近 7 天最近 "
+  form field has no label (placeholder does not count): input
+  touch target 88x36px below 44px: button "导出报表"
+  touch target 98x36px below 44px: select "全部类别写作代码图片数据"
+  touch target 108x36px below 44px: select "最近 30 天最近 7 天最近 "
+  touch target 186x34px below 44px: input
+  touch target 60x36px below 44px: button "筛选"
+  touch target 62x38px below 44px: button "重置"
+  craft: silent button, no hover/active style: button "导出报表"
+  craft: silent button, no hover/active style: button "筛选"
+  craft: silent button, no hover/active style: button "重置"
+  axe[serious] color-contrast x9 .sub <div class="sub">2026 年 12 月 · 最近更新：今天 10:42</div>
+  axe[critical] select-name x2 select:nth-child(1) <select><option>全部类别</option><option>写作</option><option>代码</option><option>图片</option><opt
+768px: 1 issues
+  touch target 322x34px below 44px: input
+1280px: ok
+verify found 15 rendered issues (15 unique kinds across widths)
+[exit 1]

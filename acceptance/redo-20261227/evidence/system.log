@@ -1,0 +1,71 @@
+$ python3 scripts/design.py system analytics dashboard -p Smoke
+recommendation: dashboard (workflow) | catalog query: analytics dashboard | suggested style: data-dense-dashboard | mode: auto
+warning: white text on Accent/CTA #D97706 contrast 3.2:1 is below 4.5:1, use On Accent/CTA #000000 on it or darken Accent/CTA.
+warning: Border #DBEAFE on Background #F8FAFC (1.17:1) and Card #FFFFFF (1.22:1) contrast is barely visible, darken it for input and card edges.
+warning: Primary #1E40AF and Accent #D97706 are both saturated in distant hues (166 degrees apart), two competing brand colours. On landing/marketing pages keep a neutral base with one accent: demote one to neutral or reserve it for small status use.
+## Design System: Smoke
+
+### Pattern
+- **Name:** Analytics Dashboard
+- **CTA Placement:** Filter or export the current view
+- **Sections:** Filters > KPI summary > Trends and breakdowns > Data table > Drill-down
+
+### Style
+- **Name:** Data-Dense Dashboard
+- **Mode Support:** Light supported | Dark supported
+- **Keywords:** Multiple charts/widgets, data tables, KPI cards, minimal padding, grid layout, space-efficient, maximum data visibility
+- **Best For:** Business intelligence dashboards, financial analytics, enterprise reporting, operational dashboards, data warehousing
+- **Performance:** cost:low|drivers:none | **Accessibility:** risk:low|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion
+
+### Colors
+| Role | Hex | CSS Variable |
+|------|-----|--------------|
+| Primary | `#1E40AF` | `--color-primary` |
+| On Primary | `#FFFFFF` | `--color-on-primary` |
+| Secondary | `#3B82F6` | `--color-secondary` |
+| On Secondary | `#000000` | `--color-on-secondary` |
+| Accent/CTA | `#D97706` | `--color-accent` |
+| On Accent/CTA | `#000000` | `--color-on-accent` |
+| Background | `#F8FAFC` | `--color-background` |
+| Foreground | `#1E3A8A` | `--color-foreground` |
+| Card | `#FFFFFF` | `--color-card` |
+| Card Foreground | `#1E3A8A` | `--color-card-foreground` |
+| Muted | `#E9EEF6` | `--color-muted` |
+| Muted Foreground | `#475569` | `--color-muted-foreground` |
+| Border | `#DBEAFE` | `--color-border` |
+| Destructive | `#DC2626` | `--color-destructive` |
+| On Destructive | `#FFFFFF` | `--color-on-destructive` |
+| Ring | `#1E40AF` | `--color-ring` |
+
+*Notes: Blue data + amber highlights [Accent adjusted from #F59E0B]*
+
+### Typography
+- **Heading:** Fira Code
+- **Body:** Fira Sans
+- **Mood:** dashboard, data, analytics, code, technical, precise
+- **Best For:** Dashboards, analytics, data visualization, admin panels
+- **Google Fonts:** https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap
+- **CSS Import:**
+```css
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
+```
+
+### Key Effects
+Hover tooltips, chart zoom on click, row highlighting on hover, smooth filter animations, data loading spinners
+
+### Avoid (Anti-patterns)
+- Ornate design
+- No filtering
+
+### Pre-Delivery Checklist
+- [ ] No emojis as icons (use SVG: Heroicons/Lucide)
+- [ ] cursor-pointer on all clickable elements
+- [ ] Hover states with smooth transitions (150-300ms)
+- [ ] Light mode: text contrast 4.5:1 minimum
+- [ ] Focus states visible for keyboard nav
+- [ ] prefers-reduced-motion respected
+- [ ] Responsive: 375px, 768px, 1024px, 1440px
+
+Craft tokens (one scale, style Key Effects/Avoid win): duration fast/base/slow 120/180/280ms, ease-out; shadow sm/md/lg/xl; radius sm/md/lg/full 8/12/16/999px. Export with --tokens css|dtcg|designmd; expressive motion: search --domain gsap (motion.csv, no motion domain); workflow: reference craft.
+Check workflow and style against the brief. Catalog matches are suggestions.
+[exit 0]

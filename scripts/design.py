@@ -3,8 +3,8 @@
 
   design.py search "<query>" (--domain ux | --stack shadcn) [-n 3] [--json]
       BM25 search in ui-ux-pro-max data, read-only. Chinese query terms
-      auto-translate via references/zh-keywords.json (announced on
-      stderr), unmapped terms warn; English still searches best. Results capped at
+      auto-translate via references/zh-keywords.json (translation
+      shown on stderr), unmapped terms warn; English still searches best. Results capped at
       5, default 3 (2 for style, chart, landing), output capped at 6000
       chars. Domains: style color chart landing product ux typography
       icons gsap react web google-fonts.
@@ -24,8 +24,13 @@
       duration/easing, shadow elevation and radius token set (see
       references/craft-guide.md); expressive motion still comes from
       search --domain gsap (motion.csv; there is no motion domain).
-  design.py registries [keyword]
-      Six shadcn registry libraries in references/registries.json.
+  design.py registries [keyword] [--offline] [--refresh]
+      Merged shadcn registry directory: six curated licence-checked
+      libraries (marked *) plus the official directory from local
+      cache/network (licence unknown). No keyword lists the curated
+      six with counts; keyword search covers the full merged
+      directory, capped at 20 shown. Offline/no cache falls back to
+      the curated six.
   design.py reference <keyword> [offset]
       One matching section of references/quick-reference.md (craft
       keywords such as craft, micro-interactions, skeleton, 质感,
@@ -36,26 +41,42 @@
       Capture screenshots, run declared interactions, compare components
       and write evidence for AI repairs. See references/review-guide.md.
   design.py verify <file.html>
-      Smoke check at 390/768/1280 px: vendored axe-core (WCAG semantics
-      and contrast) plus geometry smoke (overflow, 44/24px touch
-      targets, text under 12px, blank page, fixed bottom bar, focus
-      indicator) plus craft smoke (silent buttons, transition or
-      animation over 500ms or linear with var()/calc() resolved,
-      transition delay over 300ms, layout-property animation
+      Compliance report at 390/768/1280 px, not a beauty verdict.
+      Hard failures (exit 1): axe serious/critical violations
+      (contrast, labels, alt text), geometry smoke (overflow, touch
+      targets under the WCAG 2.5.8 AA 24px minimum, text under
+      12px, blank page, fixed bottom bar, focus indicator) and
+      craft smoke (silent buttons, layout-property animation
       including transition:all with a layout hover change,
       infinite non-spinner animation, keyframe animation without
       a reduced-motion block disabling/shortening it; local CSS
-      inlined and checked, remote CSS not; partial hover/active
-      coverage warns). Skeleton quality, empty/error
-      completeness and optimistic update are interaction checks,
-      not verified here. Exit 0 pass, 1 issues, 2 could not check.
+      inlined and checked, remote CSS not). Advisory warnings
+      (exit unchanged): axe moderate/minor, touch targets under
+      the suggested 44px on narrow widths, motion over 500ms or
+      linear with var()/calc() resolved, transition delay over
+      300ms, partial hover/active coverage. Skeleton quality,
+      empty/error completeness and optimistic update are
+      interaction checks, not verified here. Exit 0 no hard
+      failures, 1 hard issues, 2 could not check.
       Network blocked, CSP meta stripped in the probe copy. Only
       trust it on pages you generated, a hostile page can tamper
       with any probe.
+  design.py screenshot <file.html> [out-dir]
+      Render 390 and 1280 px PNGs beside the page (or in out-dir)
+      with the same headless Chromium as verify, for the default
+      screenshot self-review loop. Prints the two paths.
   design.py master <MASTER.md> [section]
       List MASTER sections, or print one section without reading it all.
   design.py validate
       Upstream data validator plus local reference checks, output capped.
+  design.py report [--json] [--clear] [--all]
+      On-demand summary interface: notes recorded by recent runs
+      in this directory tree (--all for every project).
+      In-role prompts that affect the current decision (translation,
+      recommendation, palette/verify advisories) print inline, one
+      line each; boilerplate/summary notes are recorded only and
+      pulled here on demand, or shown with --verbose
+      (or DESIGN_VERBOSE=1).
 """
 import sys, os
 # Interpreter-env anomalies must not change the verdict: a PYTHONPATH (or
@@ -78,6 +99,17 @@ for _k in ("PYTHONPATH", "PYTHONHOME", "PYTHONINSPECT", "PYTHONSTARTUP",
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+def _load_shared():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_shared", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "_shared.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+_shared = _load_shared()
+
 def _read_file(path, mode="r", limit=-1, **kw):
     """Read a whole file (or limit chars/bytes) and close it: a chained
     open(...).read() leaks the fd until GC and, under
@@ -88,8 +120,8 @@ def _read_file(path, mode="r", limit=-1, **kw):
 UPSTREAM = os.path.join(ROOT, "upstream", "ui-ux-pro-max", "scripts")
 CJK = re.compile(r"[一-鿿]")
 NEGATION = re.compile(r"\b(not|never|avoid|without)\b|\bno\s", re.I)
-DOMAINS = "style color chart landing product ux typography icons gsap react web google-fonts".split()
-STACKS = "react nextjs vue svelte astro swiftui react-native flutter nuxtjs nuxt-ui html-tailwind shadcn jetpack-compose threejs angular laravel javafx wpf winui avalonia uno uwp pyside6-qss".split()
+DOMAINS = _shared.DOMAINS
+STACKS = _shared.STACKS
 
 def safe_slug(name):
     name = unicodedata.normalize("NFC", str(name).lower())
@@ -163,7 +195,7 @@ def lang_key(lang, query="", project=""):
 # 202A-202E/2066-2069 overrides already handled. All five are escaped
 # by disp(), stripped by the capped stream, and rejected by
 # check_text() in user-supplied query/project/page/keyword text.
-_FORGE_ORDS = frozenset((0x061c, 0x200e, 0x200f, 0x2028, 0x2029))
+_FORGE_ORDS = _shared.FORGE_ORDS
 # Every character splitlines() treats as a boundary besides \n/\r:
 # escaping these in upstream output before splitlines() stops an
 # echoed query/path from becoming a real newline mid-line.
@@ -207,9 +239,7 @@ class _CappedStream:
         # path, file or upstream output reaches the reader's terminal.
         # Tab and newline are structural and kept; path-bearing lines
         # additionally escape newlines via disp() at the print site.
-        s = re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f"
-                   r"\u061c\u200e\u200f\u2028\u2029"
-                   r"\u202a-\u202e\u2066-\u2069\ufeff]", "", s)
+        s = _shared.strip_controls(s)
         if self._cut:
             return len(s)
         room = self.LIMIT - len(self.NOTE) - self._used
@@ -258,26 +288,8 @@ sys.stdout = _CappedStream(sys.stdout)
 sys.stderr = _CappedStream(sys.stderr)
 
 def disp(s):
-    """Escape control/bidi characters for display, so a path or name
-    containing ESC or a newline cannot inject terminal sequences or
-    forge a following output line (e.g. a fake 'written:' line).
-    Ordinary text, including unicode, is unchanged."""
-    out = []
-    for c in str(s):
-        o = ord(c)
-        if c == "\n":
-            out.append("\\n")
-        elif c == "\r":
-            out.append("\\r")
-        elif c == "\t":
-            out.append("\\t")
-        elif o < 32 or 0x7f <= o <= 0x9f or o in _FORGE_ORDS \
-                or 0x202a <= o <= 0x202e \
-                or 0x2066 <= o <= 0x2069 or o == 0xfeff:
-            out.append(f"\\x{o:02x}" if o <= 0xff else f"\\u{o:04x}")
-        else:
-            out.append(c)
-    return "".join(out)
+    """Escape control/bidi characters for display (see _shared)."""
+    return _shared.escape_text(s)
 
 PYTHON_CMD = "python -I -X utf8" if os.name == "nt" else "python3 -I -X utf8"
 
@@ -316,8 +328,134 @@ def shell_arg(s):
             out.append(c)
     return "$'" + "".join(out) + "'"
 
+VERBOSE = os.environ.get("DESIGN_VERBOSE") == "1"
+_NOTES = []
+_REPORT_CMD = []
+
 def warn(msg):
+    """Blocking/disaster/accessibility message: always shown."""
     print(disp(msg), file=sys.stderr)
+
+def note(msg):
+    """Summary/boilerplate note: recorded for `design.py report`,
+    printed only with --verbose. Not for in-role prompts."""
+    _NOTES.append(disp(str(msg))[:500])
+    if VERBOSE:
+        print(disp(msg), file=sys.stderr)
+
+_TIPS_SEEN = set()
+_TIP_BUFFER = None
+def tip(msg):
+    """In-role timely prompt: affects the current design decision, so
+    it prints inline at the moment it matters, one line, once per run,
+    and is also recorded for `report`. Silent out of role is the
+    caller's job: only call this inside a design task."""
+    text = disp(str(msg))
+    if text in _TIPS_SEEN:
+        return
+    _TIPS_SEEN.add(text)
+    _NOTES.append(text[:500])
+    if _TIP_BUFFER is not None:
+        _TIP_BUFFER.append(text)
+    else:
+        print(text, file=sys.stderr)
+
+def _flush_tips():
+    global _TIP_BUFFER
+    buf, _TIP_BUFFER = _TIP_BUFFER, None
+    for text in buf or []:
+        print(text, file=sys.stderr)
+
+def _drop_buffered_tips():
+    """Discard buffered tips without printing (already recorded in
+    _NOTES for report). Returns how many were dropped. Used when a
+    persist leaves MASTER unchanged: the palette/recommendation
+    prompts were shown at first generation and repeating them on
+    every page-override add is long-session noise."""
+    global _TIP_BUFFER
+    buf, _TIP_BUFFER = _TIP_BUFFER, None
+    return len(buf or [])
+
+def _report_log_path():
+    try:
+        return _shared.user_cache_dir() / "report-log.jsonl"
+    except Exception:
+        return None
+
+def _flush_report_log():
+    if not _NOTES or not _REPORT_CMD:
+        return
+    path = _report_log_path()
+    if path is None:
+        return
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rec = {"ts": datetime.datetime.now().isoformat(timespec="seconds"),
+               "cmd": _REPORT_CMD[0], "cwd": os.getcwd(),
+               "notes": _NOTES[-20:]}
+        lines = []
+        if path.is_file():
+            lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()[-49:]
+        lines.append(json.dumps(rec, ensure_ascii=False))
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+    except Exception:
+        pass  # reporting must never break the actual command
+
+import atexit as _atexit
+_atexit.register(_flush_report_log)
+
+def cmd_report(args):
+    """On-demand report: advisory notes from recent runs, pulled
+    only when asked. --json machine-readable, --clear empties."""
+    if any(a not in ("--json", "--clear", "--all") for a in args):
+        fail("usage: design.py report [--json] [--clear] [--all]")
+    path = _report_log_path()
+    if "--clear" in args:
+        try:
+            if path and path.is_file():
+                path.unlink()
+        except OSError as exc:
+            fail(f"could not clear report log: {exc}")
+        print("report log cleared")
+        return
+    records = []
+    if path and path.is_file():
+        for ln in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            try:
+                records.append(json.loads(ln))
+            except ValueError:
+                pass
+    if "--all" not in args:
+        _cwd = os.getcwd()
+        # Exact dir or runs from a subdirectory of it. Ancestor
+        # records must not leak in: a run from $HOME otherwise
+        # appears in every project's report (long-session sim).
+        records = [r for r in records
+                   if r.get("cwd") and (_cwd == r["cwd"] or
+                   r["cwd"].startswith(_cwd + os.sep))]
+    if "--json" in args:
+        print(json.dumps(records[-10:], ensure_ascii=False))
+        return
+    if not records:
+        print("no advisory notes recorded for this directory "
+              "(report --all shows every project)")
+        return
+    _counts = {}
+    _order = []
+    for rec in records[-10:]:
+        for n in rec.get("notes", []):
+            if n not in _counts:
+                _order.append((rec, n))
+            _counts[n] = _counts.get(n, 0) + 1
+    _last_cmd = None
+    for rec, n in _order:
+        _head = f"{rec.get('ts','')} {rec.get('cmd','')}"
+        if _head != _last_cmd:
+            print(_head)
+            _last_cmd = _head
+        print(f"  {disp(n)}" + (f" (x{_counts[n]})" if _counts[n] > 1 else ""))
 
 def fail(msg):
     print(disp(msg), file=sys.stderr)
@@ -385,24 +523,8 @@ MARKER_RE = re.compile(
     r"[ \t]*\r?$")
 
 def atomic_write_text(path, text):
-    """Temp file in the same directory + replace: a kill mid-write leaves
-    either the old or the new content, never a truncated file, and a
-    symlinked target is replaced itself instead of followed."""
-    directory = os.path.dirname(path) or "."
-    fd, tmp = tempfile.mkstemp(dir=directory, prefix=".design-tmp-")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, path)
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
+    """Atomic LF text write with Windows replace retry (see _shared)."""
+    _shared.atomic_write_text(path, text)
 
 def _windows_process_tree():
     """Bind this CLI and its descendants to a private, non-inheritable job.
@@ -425,21 +547,37 @@ def _windows_process_tree():
         _fields_ = [("basic", BasicLimits), ("io", ct.c_uint64 * 6),
                     ("memory", ct.c_size_t * 4)]
 
-    kernel = ct.WinDLL("kernel32", use_last_error=True)
-    create = kernel.CreateJobObjectW
-    create.argtypes, create.restype = [ct.c_void_p, wt.LPCWSTR], wt.HANDLE
-    configure = kernel.SetInformationJobObject
-    configure.argtypes = [wt.HANDLE, ct.c_int, ct.c_void_p, wt.DWORD]
-    assign = kernel.AssignProcessToJobObject
-    assign.argtypes = [wt.HANDLE, wt.HANDLE]
-    job = create(None, None)
-    limits = ExtendedLimits()
-    limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-    # Keep this handle open until OS process teardown. The pseudo-handle
-    # -1 names this wrapper, never its parent or another host process.
-    if not job or not configure(job, 9, ct.byref(limits), ct.sizeof(limits)) \
-            or not assign(job, -1):
-        raise ct.WinError(ct.get_last_error())
+    job = None
+    kernel = None
+    try:
+        kernel = ct.WinDLL("kernel32", use_last_error=True)
+        create = kernel.CreateJobObjectW
+        create.argtypes, create.restype = [ct.c_void_p, wt.LPCWSTR], wt.HANDLE
+        configure = kernel.SetInformationJobObject
+        configure.argtypes = [wt.HANDLE, ct.c_int, ct.c_void_p, wt.DWORD]
+        assign = kernel.AssignProcessToJobObject
+        assign.argtypes = [wt.HANDLE, wt.HANDLE]
+        job = create(None, None)
+        limits = ExtendedLimits()
+        limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        # Keep this handle open until OS process teardown. The
+        # pseudo-handle -1 names this wrapper, never its parent.
+        if not job or not configure(job, 9, ct.byref(limits),
+                                    ct.sizeof(limits)) \
+                or not assign(job, -1):
+            raise ct.WinError(ct.get_last_error())
+    except Exception as exc:
+        # Already in a job that forbids nesting, or a restricted
+        # host: degrade to no process-tree binding instead of
+        # failing every command. Cancellation may then leave a
+        # child running; the persist journal still blocks reuse.
+        if job:
+            try:
+                kernel.CloseHandle(job)
+            except Exception:
+                pass
+        warn(f"warning: Windows job object unavailable ({exc}); "
+             "continuing without process-tree isolation")
 
 
 def _pdeath_preexec():
@@ -510,10 +648,12 @@ def _is_link(path):
 
 
 def _within_root(path, root):
-    try:
-        return os.path.normcase(os.path.commonpath([path, root])) == os.path.normcase(root)
-    except ValueError:  # different Windows volumes
-        return False
+    return _shared.within_root(path, root)
+
+
+def _in_pages_dir(path):
+    parts = Path(path).parts
+    return "pages" in parts[:-1]
 
 
 def _persist_root_problem(root):
@@ -521,28 +661,11 @@ def _persist_root_problem(root):
     system tree, the home directory itself, a credential directory,
     or this skill's own tree. Project subdirectories under home are
     fine. Returns a refusal message or None."""
-    homes = []
-    for cand in (os.path.expanduser("~"),):
-        if cand and cand != "~":
-            homes.append(os.path.realpath(cand))
-    try:
-        import pwd
-        homes.append(os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir))
-    except Exception:
-        pass
-    blocked_dirs = ["/etc", "/usr", "/bin", "/sbin", "/boot", "/proc",
-                    "/sys", "/dev", "/var", os.path.realpath(ROOT)]
-    for h in dict.fromkeys(homes):
-        blocked_dirs += [os.path.join(h, d)
-                         for d in (".ssh", ".aws", ".gnupg")]
-    if os.name == "nt":
-        blocked_dirs.extend(os.environ[k] for k in
-                            ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
-                            if os.environ.get(k))
-    exact = ["/", "/home", "/Users", *homes]
+    blocked_dirs = _shared.write_block_dirs(ROOT)
+    exact = _shared.write_block_exact()
     if os.path.dirname(root) == root or any(
             os.path.normcase(root) == os.path.normcase(os.path.abspath(d))
-            for d in exact) or any(_within_root(root, os.path.abspath(d)) for d in blocked_dirs):
+            for d in exact) or _shared.under_any(root, blocked_dirs):
         return (f"--output-dir {root} is a system, home, credential "
                 "or skill directory, refusing to persist there; "
                 "pass a project subdirectory. Nothing was written.")
@@ -613,11 +736,11 @@ def _zh_map():
                 else:
                     dropped += 1
             if duplicates:
-                warn("warning: references/zh-keywords.json has duplicate "
+                note("warning: references/zh-keywords.json has duplicate "
                      f"keys {sorted(set(duplicates))[:5]}, run validate; "
                      "the last value wins")
             if dropped:
-                warn(f"warning: {dropped} invalid zh-keywords entries "
+                note(f"warning: {dropped} invalid zh-keywords entries "
                      "ignored, run validate to see them")
         except Exception as e:
             _ZH_MAP = {}
@@ -681,37 +804,53 @@ def translate_query(query):
         i += len(cand)
     translated = re.sub(r"\s+", " ", "".join(out)).strip()
     if hits:
-        warn(f"translated query: {translated}")
+        tip(f"translated query: {translated}")
     if CJK.search(translated):
-        warn("warning: query still contains unmapped Chinese, upstream "
-              "data is English BM25. Translate the remaining terms to "
-              "English and retry, results may be degraded.")
+        _unmapped = list(dict.fromkeys(
+            re.findall(r"[\u4e00-\u9fff]+", translated)))[:8]
+        tip("warning: unmapped Chinese terms: " + " ".join(_unmapped) +
+            " — translate just these to English and retry, upstream "
+            "data is English BM25, results may be degraded.")
     return translated
 
 def warnings(query):
     _bare = "".join(c for c in query
                     if not unicodedata.category(c).startswith("P"))
     if re.search(r"[\u0400-\u04FF\u0600-\u06FF\u0750-\u077F\u3040-\u30FF\uFF01-\uFF5E\uAC00-\uD7AF\u0590-\u05FF\u0370-\u03FF\u0E00-\u0E7F\u0900-\u097F\u0980-\u09FF\u0B80-\u0BFF\u10A0-\u10FF\u0530-\u058F\u1200-\u137F\u0F00-\u0FFF\u1000-\u109F\u1780-\u17FF\u0E80-\u0EFF\u0D80-\u0DFF\u0D00-\u0D7F\u0C00-\u0C7F\u0C80-\u0CFF\u0A80-\u0AFF\u0A00-\u0A7F\u0B00-\u0B7F]", _bare):
-        warn("warning: query is not English, upstream data is English BM25. "
+        tip("warning: query is not English, upstream data is English BM25. "
               "Translate intent to English terms, results may be degraded.")
+    _words = set(re.findall(r"[a-zà-ÿ]+", query.lower()))
+    _non_en = {"le","la","les","des","une","pour","avec","dans","sur",
+               "der","die","das","und","für","mit","ein","eine",
+               "el","los","las","una","para","con","por",
+               "il","lo","gli","per","che","della"}
+    # Strong markers: words that are not English at all (incl. accented
+    # forms), so one hit is enough; weak function words still need two,
+    # keeping clean English at zero false positives.
+    _strong = {"tableau","connexion","utilisateurs","utilisateur","boutique",
+               "musique","lecteur","accueil","panier","commande","paramètres",
+               "réservation","hôtel","ligne","bord","analytique","inscription",
+               "mot","passe","recherche","produits","clients","facture",
+               "anmeldung","benutzer","suche","warenkorb","einstellungen",
+               "übersicht","inicio","sesión","usuarios","búsqueda","carrito",
+               "ajustes","accedi","utenti","cerca","carrello","impostazioni",
+               "entrar","usuários","pesquisa","carrinho","configurações"}
+    if len(_words & _non_en) >= 2 or _words & _strong:
+        tip("warning: query looks non-English, upstream data is English "
+            "BM25. Translate intent to English terms, results may be degraded.")
     query = translate_query(query)
     if not any(c.isalnum() for c in query):
         fail("query has no searchable terms (only stopwords or "
              "punctuation), pass concrete English or Chinese "
              "design keywords")
     if NEGATION.search(re.sub(r"\bno (results|data|items|matches)\b", "", query, flags=re.I)):
-        warn("warning: BM25 ignores negation, results may be the opposite of "
+        tip("warning: BM25 ignores negation, results may be the opposite of "
               "what you excluded. Query for what you want instead.")
     return query
 
-def _contrast(a, b):
-    def lum(h):
-        c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
-             for x in c]
-        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-    la, lb = lum(a), lum(b)
-    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+# Colour math lives in _shared.py (pure, shared with the palette
+# collision check); keep the local name for existing callers.
+_contrast = _shared.contrast_ratio
 
 def system_warnings(out, query):
     """Short stderr warnings for generated palettes and patterns.
@@ -744,6 +883,16 @@ def system_warnings(out, query):
             if n in pal:
                 return pal[n]
         return None
+    def _darken_to(hexv, bg, target):
+        # Replacement token, not just advice: darken until the
+        # contrast target is met (bounded, hue preserved).
+        rgb = [int(hexv[i:i + 2], 16) for i in (0, 2, 4)]
+        for _ in range(60):
+            cand = "".join(f"{c:02X}" for c in rgb)
+            if _contrast(cand, bg) >= target:
+                return cand
+            rgb = [max(0, int(c * 0.92)) for c in rgb]
+        return "".join(f"{c:02X}" for c in rgb)
     pairs = [("Foreground", "Background"), ("Card Foreground", "Card"),
              ("Muted Foreground", "Background"),
              ("On Primary", "Primary"), ("On Secondary", "Secondary"),
@@ -752,7 +901,7 @@ def system_warnings(out, query):
     for fg_name, bg_name in pairs:
         fg, bg = get(fg_name), get(bg_name)
         if fg and bg and _contrast(fg, bg) < 4.5:
-            warn(f"warning: {fg_name} #{fg} on {bg_name} #{bg} contrast "
+            tip(f"warning: {fg_name} #{fg} on {bg_name} #{bg} contrast "
                  f"{_contrast(fg, bg):.1f}:1 is below 4.5:1, darken "
                  f"{bg_name} or pick a stronger foreground before use.")
     # Report every failing white-on surface, not just the first;
@@ -767,9 +916,10 @@ def system_warnings(out, query):
                 and _contrast("FFFFFF", bg) < 4.5 \
                 and (bg, on) not in _white_seen:
             _white_seen.add((bg, on))
-            warn(f"warning: white text on {bg_name} #{bg} contrast "
+            tip(f"warning: white text on {bg_name} #{bg} contrast "
                  f"{_contrast('FFFFFF', bg):.1f}:1 is below 4.5:1, use "
-                 f"{on_name} #{on} on it or darken {bg_name}.")
+                 f"{on_name} #{on} on it, or darken {bg_name} to "
+                 f"#{_darken_to(bg, 'FFFFFF', 4.5)} for white text.")
     border = get("Border")
     if border:
         faint = []
@@ -782,40 +932,134 @@ def system_warnings(out, query):
             surfaces = " and ".join(
                 f"{name} #{hexv} ({_contrast(border, hexv):.2f}:1)"
                 for name, hexv in faint)
-            warn(f"warning: Border #{border} on {surfaces} contrast "
-                 "is barely visible, darken it for input and card "
-                 "edges.")
+            # Replacement moves away from the surface: darken on
+            # light surfaces, lighten on dark ones (darkening a
+            # border on a dark card makes it vanish, not appear).
+            _surf = faint[0][1]
+            if _contrast(_surf, "000000") < _contrast(_surf, "FFFFFF"):
+                _rgb = [int(border[i:i + 2], 16) for i in (0, 2, 4)]
+                for _ in range(60):
+                    _rep = "".join(f"{c:02X}" for c in _rgb)
+                    if _contrast(_rep, _surf) >= 1.6:
+                        break
+                    _rgb = [min(255, int(c + (255 - c) * 0.12) + 1)
+                            for c in _rgb]
+            else:
+                _rep = _darken_to(border, _surf, 1.6)
+            tip(f"warning: Border #{border} on {surfaces} contrast "
+                 f"is barely visible, use #{_rep} for input and card "
+                 "edges instead.")
+    _fg, _bg = get("Foreground"), get("Background")
+    if _fg and _bg:
+        _r, _g, _b = (int(_fg[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        # Chroma (max-min channel spread), not HSL saturation:
+        # HSL sat explodes near white/black, flagging near-neutral
+        # slate-900 #0F172A and off-white #F8FAFC as "saturated"
+        # (19/28 sampled palettes warned, most false). Chroma
+        # >0.16 keeps genuinely coloured text (#450A0A, #164E63).
+        _chroma = max(_r, _g, _b) - min(_r, _g, _b)
+        if _chroma > 0.16 and _contrast(_fg, _bg) >= 4.5:
+            tip(f"warning: Foreground #{_fg} is saturated, body text "
+                "will read coloured; keep text near-neutral (e.g. "
+                "#1F2430 on light, #ECEEF2 on dark) and reserve the "
+                "hue for headings/accents.")
     # Dual-primary guardrail (landing lesson 2026-12-26): a saturated
     # Primary plus a saturated Accent in a distant hue reads as two
     # competing brand colours on marketing pages. Upstream palettes
     # that work keep one accent on a neutral base (near-black primary
     # plus gold, grey plus blue). Warn, never block: data-viz and
     # playful brands may intend it.
-    def _hsl(hexv):
-        r, g, b = (int(hexv[i:i + 2], 16) / 255 for i in (0, 2, 4))
-        mx, mn = max(r, g, b), min(r, g, b)
-        if mx == mn:
-            return 0.0, 0.0
-        d = mx - mn
-        sat = d / (2 - mx - mn) if (mx + mn) > 1 else d / (mx + mn)
-        if mx == r:
-            hue = ((g - b) / d) % 6
-        elif mx == g:
-            hue = (b - r) / d + 2
-        else:
-            hue = (r - g) / d + 4
-        return hue * 60, sat
     prim, acc = get("Primary"), get("Accent/CTA", "Accent")
-    if prim and acc and prim != acc:
-        ph, ps = _hsl(prim)
-        ah, asat = _hsl(acc)
-        dist = min(abs(ph - ah), 360 - abs(ph - ah))
+    if prim and acc:
+        ph, ps, pl = _shared.hsl_of(prim)
+        ah, asat, al = _shared.hsl_of(acc)
+        dist = _shared.hue_distance(ph, ah)
         if ps > 0.45 and asat > 0.45 and dist > 60:
-            warn(f"warning: Primary #{prim} and Accent #{acc} are both "
+            _app = re.search(r"\b(dashboard|admin|portal|internal|tool|chat|"
+                             r"settings|crm|console|workspace|management|inbox|"
+                             r"editor|app|application|platform|erp|saas|panel|"
+                             r"backoffice|operations|workflow|inventory|billing)\b|后台|仪表盘|控制台|工作台|管理系统|管理平台",
+                             query, re.I)
+            _mkt = re.search(r"\b(landing|homepage|website|marketing|pricing|"
+                             r"waitlist|hero|showcase|conversion|signup|"
+                             r"newsletter|campaign|promotion)\b|落地页|官网|营销页|宣传页", query, re.I)
+            # App queries record this as a note only (prompt-matrix
+            # calibrated guardrail: dashboard blue/orange is a
+            # working convention, tipping it every generation is
+            # noise; landing/marketing tips in time).
+            _emit = note if (_app and not _mkt) else tip
+            _emit(f"warning: Primary #{prim} and Accent #{acc} are both "
                  f"saturated in distant hues ({dist:.0f} degrees apart), "
                  "two competing brand colours. On landing/marketing "
                  "pages keep a neutral base with one accent: demote "
                  "one to neutral or reserve it for small status use.")
+        # Near-collision guardrail (2026-12-27 batch: 6 real queries
+        # generated Primary == Accent or within 15 degrees, CTA
+        # indistinguishable from brand). Secondary is exempt: it is
+        # an analogous shade of Primary by design in 164/194
+        # upstream rows, warning there would be a false positive.
+        # Saturation/lightness gates keep a near-neutral dark
+        # Primary with a blue Accent (ride-hailing) silent.
+        if dist < 15 and ps > 0.45 and asat > 0.45 \
+                and abs(pl - al) <= 0.30:
+            _acc_name = "Accent/CTA" if "Accent/CTA" in pal else "Accent"
+            _bg = get("Background") or "FFFFFF"
+            _alt = _shared.distinguishable_alternative(acc, ph, _bg)
+            _fix = (f"use e.g. #{_alt[0]} for {_acc_name} instead "
+                    f"({_alt[1]:.0f} degrees from Primary, "
+                    f"{_alt[2]:.1f}:1 on Background #{_bg}), or keep "
+                    "one colour deliberately for a monochrome system."
+                    if _alt else
+                    f"shift {_acc_name} at least 40 degrees in hue "
+                    "from Primary, or keep one colour deliberately "
+                    "for a monochrome system.")
+            tip(f"warning: Primary #{prim} and {_acc_name} #{acc} "
+                f"nearly collide ({dist:.0f} degrees apart in hue), "
+                f"the CTA will not stand out from the brand colour; "
+                f"{_fix}")
+    # Destructive confusion (28-palette batch 2026-12-27): food and
+    # news palettes set Primary == Destructive #DC2626 exactly, so
+    # brand and danger are one colour; gaming Accent sits 10 degrees
+    # from Destructive. Orange CTA 21 degrees from red error is
+    # common and distinguishable, so 15-25 degrees only notes.
+    _des = get("Destructive")
+    if _des:
+        _dh, _ds, _dl = _shared.hsl_of(_des)
+        for _name, _hex in (("Primary", prim), ("Accent/CTA", acc)):
+            if not _hex:
+                continue
+            _hh, _hs, _hl = _shared.hsl_of(_hex)
+            _dd = _shared.hue_distance(_hh, _dh)
+            if _hex == _des or (_dd < 15 and _hs > 0.45 and _ds > 0.45):
+                tip(f"warning: {_name} #{_hex} and Destructive "
+                    f"#{_des} are the same colour family "
+                    f"({_dd:.0f} degrees apart in hue), brand/CTA "
+                    "and danger will read as one. Reserve "
+                    "Destructive for danger only with icon+label, "
+                    f"or shift {_name} at least 40 degrees in hue.")
+            elif _dd < 25 and _hs > 0.45:
+                note(f"note: {_name} #{_hex} is {_dd:.0f} degrees "
+                     f"from Destructive #{_des}; keep error states "
+                     "labelled, not colour-only.")
+    # Primary merging into Background (dark palettes: navy Primary
+    # on navy Background, contrast 1.0-1.2 in 3/28) makes brand
+    # surfaces and primary buttons invisible without a border.
+    _bg2 = get("Background")
+    if prim and _bg2 and _contrast(prim, _bg2) < 1.6:
+        tip(f"warning: Primary #{prim} on Background #{_bg2} "
+            f"contrast {_contrast(prim, _bg2):.1f}:1, primary "
+            "surfaces will merge into the page. Lighten/darken "
+            "Primary away from Background, or give primary "
+            "surfaces a visible border and use Accent for CTA.")
+    # Green Accent reads as success (6/28 palettes); recorded so
+    # status colours can be chosen against it, not tipped: green
+    # CTA is often the brief (messaging, health).
+    if acc:
+        _ah2, _as2, _al2 = _shared.hsl_of(acc)
+        if 120 <= _ah2 <= 170 and _as2 > 0.45:
+            note(f"note: Accent #{acc} is green and reads as "
+                 "success/available; pick status colours that do "
+                 "not reuse it for a different meaning.")
     pat = re.search(r"### Pattern\n- \*\*Name:\*\* (.+)", out) or \
         re.search(r"\*\*Pattern Name:\*\* (.+)", out)
     app_query = re.search(
@@ -839,7 +1083,7 @@ def system_warnings(out, query):
         r"configurator|before-after|video-first|scroll-triggered|"
         r"event|conference|community|forum", pat.group(1), re.I)
     if app_query and marketing and not marketing_intent:
-        warn(f"warning: pattern '{pat.group(1).strip()}' is a marketing "
+        tip(f"warning: pattern '{pat.group(1).strip()}' is a marketing "
              "pattern but the query sounds like an app/tool, check it "
              "fits before applying; style and palette may still be "
              "usable. For dashboards retry with --density 9 or 10.")
@@ -850,10 +1094,10 @@ def _all_system_warnings(out, query):
     pattern/style text, so callers pass the markdown generation
     here even when the user asked for tokens."""
     if re.search(r"Motion effects|Motion-heavy|Excessive animation", out) and re.search(r"GSAP|ScrollTrigger|## Motion", out):
-        warn("warning: generated system both avoids motion effects and "
+        tip("warning: generated system both avoids motion effects and "
              "recommends motion, resolve before applying either.")
     if re.search(r"light[^\n]{0,40}not-recommended|not-recommended[^\n]{0,40}light", out, re.I):
-        warn("warning: checklist mentions light mode while the style "
+        tip("warning: checklist mentions light mode while the style "
              "discourages it, check contrast in the actual mode.")
     system_warnings(out, query)
     _bgm = re.search(r"(?:Background|--color-background)[^#\n]*#([0-9a-fA-F]{6})", out) \
@@ -862,7 +1106,7 @@ def _all_system_warnings(out, query):
     if _bgm:
         _r, _g, _b = (int(_bgm.group(1)[i:i+2], 16) for i in (0, 2, 4))
         if (0.2126*_r + 0.7152*_g + 0.0722*_b) < 60:
-            warn("warning: dark palette generated. Component specs may "
+            tip("warning: dark palette generated. Component specs may "
                  "hardcode light colours (card/input/modal), derive them "
                  "from palette tokens and check border visibility.")
 
@@ -912,7 +1156,7 @@ def cmd_search(args):
     if "domain" in opts and "stack" in opts:
         fail("use either --domain or --stack, not both")
     if "domain" not in opts and "stack" not in opts:
-        warn("warning: no --domain given, upstream auto-detection often "
+        tip("warning: no --domain given, upstream auto-detection often "
               "picks the wrong domain. Pass an explicit domain.")
     pos[0] = warnings(pos[0])
     cmd = [pos[0], "--max-results", n]
@@ -954,7 +1198,11 @@ def cmd_search(args):
             "\n[output truncated, last result dropped whole, narrow the query]\n"
     print(out, end="")
     if r.stderr:
-        print("\n".join(_esc_splitlines(r.stderr).splitlines()[-6:]), file=sys.stderr)
+        _tail = "\n".join(_esc_splitlines(r.stderr).splitlines()[-6:])
+        if r.returncode:
+            print(_tail, file=sys.stderr)
+        else:
+            note(_tail)
     if r.returncode == 0 and (re.search(r"Found:\*\* 0 results", out) or '"count": 0' in out):
         sys.exit(1)
     sys.exit(r.returncode if r.returncode in (0, 1, 2) else 2)
@@ -976,12 +1224,9 @@ CRAFT_SHADOWS = {
     "xl": "0 20px 25px rgba(0,0,0,0.15)",
 }
 CRAFT_RADII = {"sm": "8px", "md": "12px", "lg": "16px", "full": "999px"}
-CRAFT_NOTE = ("Craft tokens (one scale, style Key Effects/Avoid win): "
-              "duration fast/base/slow 120/180/280ms, ease-out; "
-              "shadow sm/md/lg/xl; radius sm/md/lg/full 8/12/16/999px. "
-              "Export with --tokens css|dtcg|designmd; expressive "
-              "motion: search --domain gsap (motion.csv, no motion "
-              "domain); workflow: reference craft.")
+CRAFT_NOTE = ("Craft: 120/180/280ms ease-out; shadow sm-xl; "
+              "radius 8/12/16/999px (style Avoid wins). "
+              "Tokens: --tokens css|dtcg|designmd; motion: --domain gsap.")
 
 def _durations(still):
     return {k: "0ms" for k in CRAFT_DURATIONS} if still else CRAFT_DURATIONS
@@ -1367,7 +1612,7 @@ def _cmd_system_designmd(args):
                 fail("DESIGN.md at the project root changed while "
                      "the persist ran, refusing to replace it; "
                      "DESIGN.md was left untouched. Re-run to retry.")
-            os.replace(target, backup)
+            _shared.replace_with_retry(target, backup)
             print(f"backed up existing DESIGN.md to {disp(backup)}")
         atomic_write_text(target, content)
         sys.stdout.write(child.stdout)
@@ -1459,11 +1704,16 @@ def _recommendation(query, batch=None):
     route = plan["route"] or "catalog"
     source = "requested" if plan["explicit"] else "suggested"
     if plan["avoid"]:
-        warn("excluded: " + ", ".join(plan["avoid"]))
+        tip("excluded: " + ", ".join(plan["avoid"]))
     if plan["route"] is None:
-        warn("warning: catalog-only match, no screen type specified. Check the proposed layout.")
-    warn(f"recommendation: {route} ({plan['evidence']}) | catalog query: {plan['seed']} | "
+        tip("warning: catalog-only match, no screen type specified. Check the proposed layout.")
+    tip(f"recommendation: {route} ({plan['evidence']}) | catalog query: {plan['seed']} | "
          f"{source} style: {plan['style'] or 'catalog'} | mode: {plan['mode'] or 'auto'}")
+    if plan.get("mismatch"):
+        tip("warning: catalog seed is generic for this brief; palette may not "
+            "fit the industry. Rewrite the query naming product + industry "
+            "(e.g. 'food delivery mobile app', 'hotel booking app') or "
+            "search --domain product for a closer category.")
     return policy, plan
 
 
@@ -1490,87 +1740,14 @@ def _catalog_digest(batch=None, *, verify=False):
 
 
 def cmd_system(args, _windows_chain=None):
-    # Tokenise exactly as parse_args will in the child, so parent and
-    # child can never disagree about which tokens are flags and which
-    # are values: a value flag consumes the next token even when it
-    # looks like a flag (an output-dir literally named --tokens or
-    # --page, --lang --force), -- stops flag parsing, and duplicate,
-    # unknown or valueless flags fail here, before any directory or
-    # lock file is created. _rest is args with the --page tokens
-    # removed, everything else verbatim; _term_idx is the index of
-    # the real -- terminator in _rest (not a "--" consumed as a
-    # value), and _tokens_idx the _rest indices of the real --tokens
-    # flag tokens, so stripping them for later chain children cannot
-    # eat a same-named value elsewhere.
-    _pages = []
-    _rest = []
-    _opts = {}
-    _pos = []
-    _term_idx = None
-    _tokens_idx = set()
-    _value_flags = {"--project-name": "project", "-p": "project",
-                    "--output-dir": "output", "-o": "output",
-                    "--page": "page", "--tokens": "tokens",
-                    "--variance": "variance", "--motion": "motion",
-                    "--density": "density", "--lang": "lang"}
-    _bool_flags = {"--persist": "persist", "--force": "force"}
-    _i = 0
-    while _i < len(args):
-        _a = args[_i]
-        if _term_idx is not None:
-            _pos.append(_a)
-            _rest.append(_a)
-            _i += 1
-            continue
-        if _a == "--":
-            _term_idx = len(_rest)
-            _rest.append(_a)
-            _i += 1
-            continue
-        if _a in ("--help", "-h") and len(args) == 1:
-            _rest.append(_a)
-            _i += 1
-            continue
-        _name, _eq, _val = _a.partition("=")
-        if _name in _value_flags:
-            _canon = _value_flags[_name]
-            if _canon != "page" and _canon in _opts:
-                fail(f"duplicate flag {_name}")
-            if _eq:
-                _toks = [_a]
-            elif _i + 1 < len(args):
-                _val = args[_i + 1]
-                _toks = [_a, _val]
-                _i += 1
-            else:
-                fail(f"flag {_name} needs a value")
-            if _canon == "page":
-                _pages.append(_val)
-            else:
-                _opts[_canon] = _val
-                if _canon == "tokens":
-                    _tokens_idx.update(
-                        range(len(_rest), len(_rest) + len(_toks)))
-                _rest.extend(_toks)
-        elif _name in _bool_flags and not _eq:
-            _canon = _bool_flags[_name]
-            if _canon in _opts:
-                fail(f"duplicate flag {_name}")
-            _opts[_canon] = True
-            _rest.append(_a)
-        elif re.fullmatch(r"-[a-zA-Z].+", _a) and _a[:2] in _value_flags:
-            _canon = _value_flags[_a[:2]]
-            if _canon in _opts:
-                fail(f"duplicate flag {_a[:2]}")
-            _opts[_canon] = _a[2:]
-            _rest.append(_a)
-        elif _a.startswith("-") and _a != "-":
-            fail(f"flag not allowed through wrapper: {_a}. "
-                 "See design.py --help")
-        else:
-            _pos.append(_a)
-            _rest.append(_a)
-        _i += 1
+    # Argument tokenisation lives in _shared.system_arg_tokens
+    # (pure; see its docstring for the parent/child agreement
+    # invariants). Refusal messages and exit path are unchanged.
+    try:
+        _pages, _rest, _opts, _pos, _term_idx, _tokens_idx = \
+            _shared.system_arg_tokens(args)
+    except ValueError as _e:
+        fail(str(_e))
     if _opts.get("persist"):
         _out_err = sys.stdout.probe_writable()
         if _out_err is not None:
@@ -1789,7 +1966,10 @@ def cmd_system(args, _windows_chain=None):
             _proc = _child_box.get("proc")
             if _proc is not None and _proc.poll() is None:
                 try:
-                    os.killpg(_proc.pid, 9)
+                    if os.name == "nt" or not hasattr(os, "killpg"):
+                        _proc.kill()
+                    else:
+                        os.killpg(_proc.pid, 9)
                 except OSError:
                     pass
             print("multi-page persist interrupted, the chain may be partly "
@@ -2065,12 +2245,12 @@ def cmd_system(args, _windows_chain=None):
     if "lang" in opts and not re.fullmatch(r"[a-z]{2,3}(-[A-Za-z]{2,8})*", opts["lang"]):
         fail(f"invalid --lang value: {opts['lang']!r}")
     if "lang" in opts and not opts["lang"].lower().startswith("zh"):
-        warn("warning: upstream --lang only selects CJK pairing for zh-Hans/zh-Hant, "
+        tip("warning: upstream --lang only selects CJK pairing for zh-Hans/zh-Hant, "
              "other values have no effect")
     if opts.get("lang", "").lower().startswith("zh") and \
             opts["lang"].lower() not in ("zh-hans", "zh-hant", "zh-tw",
                                           "zh-cn", "zh-hk", "zh-hans-cn"):
-        warn("warning: for Chinese interfaces use --lang zh-Hans or zh-Hant, "
+        tip("warning: for Chinese interfaces use --lang zh-Hans or zh-Hant, "
               "other zh values may not select a CJK font pairing.")
     if "tokens" in opts:
         opts["tokens"] = opts["tokens"].lower()
@@ -2184,6 +2364,9 @@ def cmd_system(args, _windows_chain=None):
                         fail(f"slug collision: existing MASTER belongs to project "
                              f"'{trunc_mid(existing_name, 80)}', not '{opts.get('project')}'. "
                              "Use a distinct project name or --force to overwrite.")
+                elif opts.get("force"):
+                    warn("warning: --force regenerates MASTER.md, hand edits "
+                         "in it will be lost; back them up first if needed")
             elif opts.get("force"):
                 warn("warning: --force overwrites MASTER.md with no Project "
                      "line (unknown ownership), hand edits in it will be lost")
@@ -2204,10 +2387,17 @@ def cmd_system(args, _windows_chain=None):
                 fail(f"{_k} name is a Windows reserved name, choose another")
             if not any(c.isalnum() for c in opts[_k]):
                 fail(f"{_k} name has no letters or digits, use a textual name")
+    # Persist may still be refused (existing MASTER, mixed generation,
+    # interrupted journal); recommendation tips are useless then, so
+    # buffer them and flush only once files were actually written.
+    # Refusal messages and exit codes stay exactly as before.
+    global _TIP_BUFFER
+    if opts.get("persist") and _batch is None:
+        _TIP_BUFFER = []
     policy, plan = _recommendation(pos[0], _batch)
     still = "motion" in plan["avoid"]
     if still and opts.get("motion"):
-        warn("warning: explicit no-motion requirement overrides --motion")
+        tip("warning: explicit no-motion requirement overrides --motion")
     if CJK.search(pos[0]) and "lang" not in opts:
         opts["lang"] = "zh-Hant" if lang_key("", pos[0]) == "hant" else "zh-Hans"
 
@@ -2245,11 +2435,7 @@ def cmd_system(args, _windows_chain=None):
             if _is_link(_p):
                 return _p
             if os.path.exists(_p):
-                _real = os.path.realpath(_p)
-                try:
-                    if os.path.commonpath([_real, _root]) != _root:
-                        return _p
-                except ValueError:
+                if not _within_root(os.path.realpath(_p), _root):
                     return _p
         return None
     def stale_message(stale_files, slug_dir):
@@ -2468,11 +2654,7 @@ def cmd_system(args, _windows_chain=None):
         def _marker_state(_path):
             if _is_link(_path):
                 _target = os.path.realpath(_path)
-                try:
-                    _inside = os.path.commonpath(
-                        [_target, opts["output"]]) == opts["output"]
-                except ValueError:
-                    _inside = False
+                _inside = _within_root(_target, opts["output"])
                 if not _inside or not os.path.isfile(_target):
                     return [], True
                 _path = _target
@@ -2602,6 +2784,7 @@ def cmd_system(args, _windows_chain=None):
         # through the upstream path echo) and escape controls.
         keep = [disp(ln) for ln in (out + _esc_splitlines(r.stderr)).splitlines()
                 if ("MASTER.md" in ln or "pages/" in ln
+                    or "pages\\" in ln
                     or "override" in ln.lower())
                 and not ln.lstrip().startswith(
                     ("written:", "NOT written", "warning:",
@@ -2678,7 +2861,7 @@ def cmd_system(args, _windows_chain=None):
         master_written = any(f.endswith("MASTER.md") for f in written)
         master_unchanged = [f for f in unchanged if f.endswith("MASTER.md")]
         written_master = [f for f in written if f.endswith("MASTER.md")]
-        written_page = [f for f in written if "/pages/" in f]
+        written_page = [f for f in written if _in_pages_dir(f)]
         slug = safe_slug(opts.get("project", ""))
         candidate = os.path.join(opts["output"], "design-system", slug)
         slug_dir = (os.path.dirname(written_master[0]) if written_master else
@@ -2781,7 +2964,7 @@ def cmd_system(args, _windows_chain=None):
                 except OSError:
                     pass
         stale = [f for f in unchanged
-                 if "/pages/" in f or os.path.basename(f) in ("tokens.css", "tokens.json")]
+                 if _in_pages_dir(f) or os.path.basename(f) in ("tokens.css", "tokens.json")]
         stale_marker = os.path.join(slug_dir, ".stale") if slug_dir else None
         if stale_marker and os.path.isfile(stale_marker) \
                 and not _is_link(stale_marker):
@@ -2860,6 +3043,16 @@ def cmd_system(args, _windows_chain=None):
             # against the target before flipping or clearing anything.
             finalize_generation()
             sys.exit(3 if _in_multi_chain else 1)
+        if master_unchanged and not master_written and same_generation \
+                and not VERBOSE:
+            _dropped = _drop_buffered_tips()
+            if _dropped:
+                tip(f"MASTER unchanged; {_dropped} recommendation "
+                    "prompt(s) from first generation not repeated, "
+                    "palette warnings recorded only (report has "
+                    "them, --verbose shows).")
+        else:
+            _flush_tips()
         if master_unchanged and not master_written and not same_generation:
             warn("warning: MASTER.md was NOT updated but other files were written. "
                   "Page overrides and tokens may now come from a different "
@@ -2917,6 +3110,8 @@ def cmd_system(args, _windows_chain=None):
                     else:
                         _mt = _mt.rstrip("\n") + "\n\n" + _token_line + "\n"
             if _mt is not None and master_written:
+                _mt = _mt.replace("design-system/pages/",
+                                  f"design-system/{slug}/pages/")
                 _mt = policy.tune_text(_mt, plan).rstrip("\n") + \
                     f"\n\n<!-- design-generation: {fingerprint} -->\n"
             if _mt is not None and _mt != _orig_mt:
@@ -2962,8 +3157,15 @@ def cmd_system(args, _windows_chain=None):
                     master_text = read_full(f, 2 * 1024 * 1024)
                 except OSError:
                     master_text = ""
-        _all_system_warnings((master_text + "\n" + out) if master_text
-                             else out, pos[0])
+        if master_unchanged and not master_written and same_generation \
+                and not VERBOSE:
+            _TIP_BUFFER = []
+            _all_system_warnings((master_text + "\n" + out)
+                                 if master_text else out, pos[0])
+            _drop_buffered_tips()
+        else:
+            _all_system_warnings((master_text + "\n" + out)
+                                 if master_text else out, pos[0])
         finalize_generation()
         if not (_in_multi_chain and not _chain_last):
             print("Craft tokens: static feedback, all durations 0ms." if still else CRAFT_NOTE)
@@ -3004,18 +3206,79 @@ def cmd_system(args, _windows_chain=None):
                              ("written:", "NOT written"))]
             print("\n".join(err_lines[-3:]), file=sys.stderr)
     else:
-        print(_craft_token_export(out, opts.get("tokens", ""), still)
-              if r.returncode == 0 and "tokens" in opts else out, end="")
+        shown_out = (_craft_token_export(out, opts.get("tokens", ""), still)
+                     if r.returncode == 0 and "tokens" in opts
+                     else (_compact_system_markdown(out)
+                           if r.returncode == 0 and not VERBOSE else out))
+        print(shown_out, end="")
         if r.returncode == 0:
             _all_system_warnings(warning_markdown if diagnostics else out, pos[0])
         if r.returncode == 0 and "tokens" not in opts:
-            print("Craft tokens: static feedback, all durations 0ms." if still else CRAFT_NOTE)
-            print("Check workflow and style against the brief. Catalog matches are suggestions.")
+            print(SCALE_NOTE)
+            print(_state_note(warning_markdown if diagnostics else out))
+            print("Craft: static, 0ms durations." if still else CRAFT_NOTE)
         if r.stderr:
             print("\n".join(_esc_splitlines(r.stderr).splitlines()[-6:]), file=sys.stderr)
     sys.exit(r.returncode if r.returncode in (0, 1, 2) else 2)
 
-def cmd_registries(keyword):
+def _compact_system_markdown(text):
+    """Trim boilerplate sections/lines from direct system stdout without dropping tokens, palette, workflow or Avoid."""
+    out = []
+    section = ""
+    skip_section = False
+    for line in text.splitlines():
+        if line.startswith("### "):
+            section = line.strip()
+            skip_section = section == "### Pre-Delivery Checklist"
+            if skip_section:
+                continue
+        if skip_section:
+            continue
+        if section == "### Style" and line.startswith(("- **Best For:**", "- **Performance:**")):
+            continue
+        if section == "### Typography" and line.startswith(("- **Mood:**", "- **Best For:**")):
+            continue
+        out.append(line)
+    # Collapse excess blank lines created by removing sections.
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+    return cleaned + ("\n" if cleaned else "")
+
+def _state_note(out):
+    """Semantic + categorical colours derived at print time.
+
+    Palettes ship no success/warning/error/info or chart series, so
+    agents improvise them per page. Fixed semantic hues, lightness
+    searched until text contrast on Background reaches 4.5:1;
+    categorical hues rotate from Primary at >=3:1 (graphical objects).
+    """
+    import colorsys
+    pal = dict(re.findall(r"\| ([A-Za-z/ ]+) \| `#([0-9A-Fa-f]{6})`", out))
+    bg = pal.get("Background", "FFFFFF").upper()
+    def hexhsl(h, sat, light):
+        r, g, b = colorsys.hls_to_rgb((h % 360) / 360, light, sat)
+        return "".join(f"{round(c * 255):02X}" for c in (r, g, b))
+    def fit(h, sat, target):
+        best = None
+        for i in range(5, 96):
+            cand = hexhsl(h, sat, i / 100)
+            if _contrast(cand, bg) >= target:
+                if best is None or abs(i - 42) < abs(best[0] - 42):
+                    best = (i, cand)
+        return best[1] if best else hexhsl(h, sat, 0.3)
+    sem = " / ".join(f"{name} #{fit(h, 0.72, 4.5)}" for name, h in
+                     (("success", 152), ("warning", 38), ("error", 4), ("info", 212)))
+    prim = pal.get("Primary", "2563EB").upper()
+    pr, pg, pb = (int(prim[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    ph = colorsys.rgb_to_hls(pr, pg, pb)[0] * 360
+    cats = " ".join("#" + fit(ph + 60 * i, 0.62, 3.0) for i in range(6))
+    return (f"State (>=4.5:1): {sem} (10-14% tint bg; open=success, "
+            "pending=warning, booked/full=muted, failed=error; pair w/ text).\n"
+            f"Chart (>=3:1): {cats} (assign in order).")
+
+SCALE_NOTE = """Scale: type 12/13/14/16/20/28px (w400/500/600, lh 1.5-1.6 body, 1.2 heading); space 4/8/12/16/24/32/48; max 1200, pad 16/24-32.
+Build: wrap 390px titles (min-width:0, stack badges below); tabular-nums; mutually exclusive states (skeleton/empty/error/success); no single-char colour-block placeholders or fake logos; accent <=10%; fake links use button/span."""
+
+def cmd_registries(keyword, offline=False, refresh=False):
     try:
         data = json.loads(_read_file(
             os.path.join(ROOT, "references", "registries.json"),
@@ -3030,46 +3293,127 @@ def cmd_registries(keyword):
             fail("registries keyword must not start with a dash")
     if keyword is not None and not keyword.strip():
         fail("registries keyword must not be empty")
-    print(gate)
+    note(gate)
     if not data.get("checked"):
-        warn("warning: registries.json has no licence check date, run validate")
+        tip("warning: registries.json has no licence check date, run validate")
     if data.get("checked"):
-        print(f"Licences checked {data['checked']}, paid tiers and redistribution "
-              "limits apply, see references/registries.json licence_note.")
+        note(f"Licences checked {data['checked']}, paid tiers and redistribution "
+             "limits apply, see references/registries.json licence_note.")
         try:
             _age = (datetime.date.today() -
                     datetime.date.fromisoformat(str(data["checked"]))).days
             if _age < 0 or _age > 180:
-                warn("warning: registries licence check date is "
-                     f"{'in the future' if _age < 0 else str(_age) + ' days old'}, "
+                tip("warning: registries licence check date is " +
+                     f"{'in the future' if _age < 0 else str(_age) + ' days old'}, " +
                      "run validate and recheck licences")
         except ValueError:
-            warn("warning: registries checked date is invalid, run validate")
-    if keyword:
-        keyword = " ".join(keyword.split()).lower()
-        stripped_kw = keyword.lstrip("!@#%^*+=|~`")
-        if not re.search(r"[a-z0-9\u4e00-\u9fff]", stripped_kw):
-            print(f"no registry matched '{keyword}', run without a keyword to list all six.")
-            sys.exit(1)
-        keyword = stripped_kw
-    hits = 0
-    for r in regs:
-        hay = " ".join([r["name"], r["namespace"], r["use"], r["licence"]] +
-                       r.get("aliases", [])).lower()
-        hay += " " + re.sub(r"[-\s@]", "", hay)
-        if keyword and not ((keyword in hay or re.sub(r"[-\s@]", "", keyword) in hay) and
-                (len(keyword) > 3 or re.search(r"(?<![a-z])" + re.escape(keyword) + r"(?![a-z])", hay)
-                 or any(keyword in a for a in r.get("aliases", [])
-                        if not keyword.isascii()))):
-            continue
-        hits += 1
-        print(f"{r['name']} {r['namespace']} | {r['use']} | {r['licence']} | {r['install']} | {r['site']}")
-    if keyword and hits == 0:
-        print(f"no registry matched '{keyword}', run without a keyword to list all six. "
-              "Licence keywords: mit, paid, commons clause.")
+            tip("warning: registries checked date is invalid, run validate")
+    # Merged directory: curated six (licence-checked, marked *) first,
+    # then the official shadcn directory from local cache / network.
+    # Offline or no cache degrades to the curated six alone.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "registries_fetch", os.path.join(ROOT, "scripts", "registries_fetch.py"))
+    fetch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fetch)
+    entries, status = fetch.load_directory(
+        cache_file=os.environ.get("DESIGN_REGISTRIES_CACHE") or None,
+        refresh=refresh,
+        offline=offline or os.environ.get("DESIGN_REGISTRIES_OFFLINE") == "1",
+        quiet=True)
+    merged = fetch.merged_registries(curated=data, directory_entries=entries)
+    total = len(merged)
+    directory_count = total - len(regs)
+    status_text = {"fresh": "directory fetched now", "cache": "directory from cache",
+                   "stale-cache": "directory from stale cache",
+                   "curated-only": "directory unavailable, curated only"}[status]
+    note(f"registries: {total} merged ({len(regs)} curated licence-checked "
+         f"{data.get('checked', '?')} + {directory_count} directory "
+         f"licence-unknown), {status_text}; directory entries need a "
+         "licence/price check before use.")
+    if status == "curated-only":
+        tip("registry directory unavailable (offline or no cache): search "
+            "covers the curated six only; reconnect and rerun to search "
+            "the full directory")
+    elif status == "stale-cache":
+        note("registry directory cache is stale and refresh failed; "
+             "newer namespaces may be missing.")
+
+    def show(entry):
+        mark = "* curated" if entry.get("curated") else "directory"
+        use = trunc_mid(str(entry.get("use") or ""), 110)
+        print(disp(f"{entry['name']} {entry['namespace']} [{mark}] | {use} | "
+                   f"{entry.get('licence', '')} | {entry.get('install', '')} | "
+                   f"{entry.get('site', '')}"))
+
+    if not keyword:
+        print(f"registries: {total} merged ({len(regs)} curated "
+              f"licence-checked {data.get('checked', '?')}, marked *"
+              + (f"; {directory_count} directory licence-unknown"
+                 if directory_count else "")
+              + f"; {status_text}). "
+              "Keyword search covers all, e.g. registries chart.")
+        for entry in merged[:len(regs)]:
+            show(entry)
+        if directory_count:
+            print(f"+{directory_count} directory registries not listed; "
+                  "search by keyword and check licence/price before use.")
+        note("Install needs shadcn init first when components.json is missing. "
+             "Use --dry-run or --diff before overwriting customised components.")
+        return
+    keyword = " ".join(keyword.split()).lower()
+    stripped_kw = keyword.lstrip("!@#%^*+=|~`")
+    if not re.search(r"[a-z0-9\u4e00-\u9fff]", stripped_kw):
+        print(f"no registry matched '{keyword}' in {total} merged registries, "
+              "run without a keyword to list the curated six.")
         sys.exit(1)
-    print("Install needs shadcn init first when components.json is missing. "
-          "Use --dry-run or --diff before overwriting customised components.")
+    keyword = stripped_kw
+    compact_kw = re.sub(r"[-\s@]", "", keyword)
+    words = keyword.split()
+    hits = []
+    for entry in merged:
+        hay = " ".join([str(entry.get(k, "")) for k in
+                        ("name", "namespace", "use", "licence", "site",
+                         "directory_description")] +
+                       [str(a) for a in entry.get("aliases", [])]).lower()
+        compact_hay = re.sub(r"[-\s@]", "", hay)
+        namespace = str(entry.get("namespace", "")).lstrip("@").lower()
+        name = str(entry.get("name", "")).lower()
+        if keyword in (namespace, name) or compact_kw == re.sub(r"[-\s@]", "", namespace):
+            score = 0
+        elif namespace.startswith(keyword) or name.startswith(keyword):
+            score = 1
+        elif any(keyword == str(a).lower() for a in entry.get("aliases", [])):
+            score = 2
+        elif re.search(r"(?<![a-z0-9])" + re.escape(keyword) + r"(?![a-z0-9])", hay):
+            score = 3
+        elif keyword in hay or compact_kw in compact_hay:
+            # Short keywords need a boundary or alias hit, so "ui" does
+            # not match every description containing those letters.
+            if len(keyword) <= 3 and keyword.isascii():
+                continue
+            score = 4
+        elif len(words) > 1 and all(w in hay for w in words):
+            score = 5
+        else:
+            continue
+        hits.append((score, not entry.get("curated"), namespace, entry))
+    hits.sort(key=lambda h: h[:3])
+    if not hits:
+        print(f"no registry matched '{keyword}' in {total} merged registries; "
+              "try a shorter keyword or run without a keyword for the "
+              "curated six. Licence keywords: mit, paid, commons clause.")
+        sys.exit(1)
+    limit = 20
+    print(f"registries matching '{keyword}': {len(hits)} of {total} merged "
+          f"(showing {min(limit, len(hits))}; * = curated licence-checked, "
+          f"directory = licence unknown; {status_text})")
+    for _, _, _, entry in hits[:limit]:
+        show(entry)
+    if len(hits) > limit:
+        print(f"+{len(hits) - limit} more; narrow the keyword.")
+    note("Install needs shadcn init first when components.json is missing. "
+         "Use --dry-run or --diff before overwriting customised components.")
 
 def cmd_reference(keyword, offset=0):
     check_text(keyword, "keyword", 100)
@@ -3087,7 +3431,9 @@ def cmd_reference(keyword, offset=0):
                  "craft tokens", "motion tokens", "质感", "微交互",
                  "骨架屏", "空状态", "乐观更新", "感知性能", "阴影层级",
                  "动效 token", "键盘可达", "状态完整", "landing",
-                 "落地页", "营销页", "单强调色")
+                 "落地页", "营销页", "单强调色", "placeholders", "placeholder",
+                 "missing assets", "screenshot self-review",
+                 "self-review", "占位", "截图自查")
     _fname = ("persist-guide.md" if keyword.lower() in _persist_kw
               else "craft-guide.md" if keyword.lower() in _craft_kw
               else "quick-reference.md")
@@ -3144,6 +3490,16 @@ def cmd_reference(keyword, offset=0):
                "动效 token": "motion elevation radius tokens",
                "keyboard craft": "keyboard reachability",
                "键盘可达": "keyboard reachability"}
+    if norm(keyword) in ("craft", "质感"):
+        _heads = [sec.splitlines()[0].lstrip("# ").strip()
+                  for sec in sections[1:]]
+        print("# Craft Guide — sections (extract one by keyword)\n")
+        for _h in _heads:
+            print(f"- {_h}: reference {_h.lower()}")
+        print("\nStart with micro-interactions + state completeness "
+              "for any build; motion elevation radius tokens for "
+              "values; landing colour discipline for marketing pages.")
+        return
     lookup = aliases.get(norm(keyword), keyword)
     hits = []
     for idx, sec in enumerate(sections):
@@ -3187,18 +3543,10 @@ def cmd_reference(keyword, offset=0):
               f"{shell_arg(os.path.join(ROOT, 'scripts', 'design.py'))} "
               f"reference {shell_arg(keyword)} {offset + len(chunk)}]")
 
-# Verify: axe-core (vendored, MPL-2.0, upstream/axe-core/) for WCAG
-# semantics and contrast, plus a small geometry smoke for what axe does
-# not check: horizontal overflow, 44/24px touch targets, text under
-# 12px, blank page, fixed bottom bar covering the last element, and a
-# cheap focus-indicator differential. Static items axe misses (missing
-# viewport, duplicate id, placeholder-only label, interactive role not
-# focusable, unmuted autoplay) are in the geometry layer. The craft
-# smoke (ACCEPTANCE E, references/craft-guide.md) reads CSSOM in the
-# same probe: silent buttons, >500ms or linear motion (var()/calc()
-# resolved), >300ms transition delay, layout-property animation and
-# keyframes without a real reduced-motion disabling rule are issues;
-# partial hover/active coverage warns so normal pages stay green.
+# Verify is a compliance report, not a beauty verdict: axe
+# serious/critical plus geometry/a11y smoke are hard failures;
+# craft numeric advice (>500ms, linear, >300ms delay, 44px touch
+# suggestion over the WCAG 24px hard minimum) only warns.
 # Local relative CSS inlines into the probe copy (cmd_verify) so its
 # rules are checked; remote CSS stays unchecked and warned.
 # Skeleton quality, empty/error completeness, optimistic update and
@@ -3208,7 +3556,7 @@ const geoIssues = [], geoWarnings = [];
 let hasAnimation = false;
 let hasCraftKeyframe = false;
 (() => {
-  const W = innerWidth, min = W >= 1280 ? 24 : 44;
+  const W = innerWidth, min = 24;
   const vis = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect();
     return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
   const name = el => el.tagName.toLowerCase() +
@@ -3241,7 +3589,16 @@ let hasCraftKeyframe = false;
     }
     return true; });
   } catch (e) {}
-  if (!document.body || !document.body.textContent.trim()) geoIssues.push('blank page');
+  // Blank: injected probe/axe scripts live in body, so raw
+  // textContent is never empty; strip script/style and count
+  // visible media as content (image-only pages are not blank).
+  const _clone = document.body ? document.body.cloneNode(true) : null;
+  if (_clone) _clone.querySelectorAll('script,style,template,noscript')
+    .forEach(n => n.remove());
+  const _hasMedia = [...document.querySelectorAll('img,canvas,svg,video')]
+    .some(el => vis(el));
+  if (!_clone || (!_clone.textContent.trim() && !_hasMedia))
+    geoIssues.push('blank page');
   const vp = document.querySelector('meta[name=viewport]');
   if (!vp) geoIssues.push('missing meta viewport');
   else if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/.test(vp.content))
@@ -3271,7 +3628,7 @@ let hasCraftKeyframe = false;
       if (el.namespaceURI.includes('svg') && el.tagName !== 'svg') continue;
       if ([...flagged].some(f => f.contains(el))) continue;
       const r = el.getBoundingClientRect();
-      if (getComputedStyle(el).position === 'fixed' || r.left >= W) continue;
+      if (getComputedStyle(el).position === 'fixed' || r.left >= W || r.right <= 0) continue;
       if (!(r.right > W + 1 || r.left < -1)) continue;
       let clipped = false;
       for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
@@ -3286,6 +3643,7 @@ let hasCraftKeyframe = false;
     }
   }
   const interactive = 'a[href],button,input,select,textarea,[role=button],[tabindex]';
+  const smallTargets = new Map();
   for (const el of document.querySelectorAll(interactive)) {
     if (!vis(el) || el.disabled || el.type === 'hidden') continue;
     if (el.getAttribute('tabindex') === '-1') continue;
@@ -3297,8 +3655,25 @@ let hasCraftKeyframe = false;
       el.parentElement && /^(P|LI|TD)$/.test(el.parentElement.tagName) &&
       el.parentElement.textContent.trim().length > el.textContent.trim().length + 20;
     if (!inline && (r.width < min || r.height < min))
-      geoIssues.push(`touch target ${Math.round(r.width)}x${Math.round(r.height)}px below ${min}px: ${name(el)}`);
+      geoIssues.push(`touch target ${Math.round(r.width)}x${Math.round(r.height)}px below ${min}px WCAG minimum: ${name(el)}`);
+    else if (!inline && W < 1280 && (r.width < 44 || r.height < 44)) {
+      const key = `${Math.round(r.width)}x${Math.round(r.height)}`;
+      const agg = smallTargets.get(key) || {n: 0, ex: []};
+      agg.n++; if (agg.ex.length < 2) agg.ex.push(name(el));
+      smallTargets.set(key, agg);
+    }
   }
+  const denseLayout = document.querySelectorAll(interactive).length > 60 ||
+    document.querySelectorAll('table tr').length > 20;
+  if (denseLayout && smallTargets.size) {
+    let totalSmall = 0; const exSmall = [];
+    for (const agg of smallTargets.values()) { totalSmall += agg.n; exSmall.push(...agg.ex); }
+    geoWarnings.push(`touch targets below suggested 44px (WCAG 24px minimum met) ` +
+      `x${totalSmall} on a dense layout, e.g. ${exSmall.slice(0, 2).join(', ')}; ` +
+      `44px matters most on touch-first screens, keep primary actions >=44px`);
+  } else for (const [size, agg] of smallTargets)
+    geoWarnings.push(`touch target ${size}px below suggested 44px ` +
+      `(WCAG 24px minimum met) x${agg.n}, e.g. ${agg.ex.join(', ')}`);
   for (const el of all) {
     if (!vis(el) || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
     const s = getComputedStyle(el); let scale = 1;
@@ -3307,8 +3682,9 @@ let hasCraftKeyframe = false;
     const px = parseFloat(s.fontSize) * scale;
     if (px < 12) geoIssues.push(`text ${px.toFixed(1)}px below 12px: ${name(el)}`);
   }
-  // Cheap focus differential: no computed-style change on focus,
-  // including parent and next sibling, means no visible indicator.
+  // Focus differential: inspect visual style changes on focus across the
+  // control itself, up to 3 ancestors (:focus-within), next sibling, up to 8
+  // visible descendants (e.g. .slot:focus-visible .face), and ::before/::after.
   const focusableAll = [...document.querySelectorAll(interactive)]
     .filter(el => vis(el) && !el.disabled && el.tabIndex >= 0);
   if (focusableAll.length > 300)
@@ -3322,17 +3698,42 @@ let hasCraftKeyframe = false;
   const freeze = document.createElement('style');
   freeze.textContent = '*,*::before,*::after{transition:none!important}';
   document.head.appendChild(freeze);
+  const styleSig = n => {
+    const s = getComputedStyle(n);
+    const parts = [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset,
+      s.boxShadow, s.borderTopColor, s.borderRightColor, s.borderBottomColor,
+      s.borderLeftColor, s.borderTopWidth, s.borderBottomWidth,
+      s.backgroundColor, s.color, s.textDecorationLine, s.opacity];
+    for (const ps of ['::before', '::after']) {
+      const p = getComputedStyle(n, ps);
+      if (p.content && p.content !== 'none' && p.content !== 'normal') {
+        parts.push(ps, p.outlineStyle, p.outlineWidth, p.outlineColor,
+          p.boxShadow, p.borderTopColor, p.backgroundColor, p.opacity, p.transform);
+      }
+    }
+    return parts.join('|');
+  };
+  const savedScrollX = scrollX, savedScrollY = scrollY;
   for (const el of focusables) {
     const ownVisible = parseFloat(getComputedStyle(el).opacity) > 0.05;
-    const snap = () => [ownVisible ? el : null, el.parentElement, el.nextElementSibling]
-      .filter(Boolean).map(n => { const s = getComputedStyle(n);
-        return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow,
-                s.borderTopColor, s.backgroundColor, s.textDecorationLine].join('|'); }).join('~');
-    el.blur(); const before = snap(); el.focus();
+    const targets = [];
+    if (ownVisible) targets.push(el);
+    let anc = el.parentElement;
+    for (let d = 0; d < 3 && anc && anc !== document.body; d++, anc = anc.parentElement)
+      targets.push(anc);
+    if (el.nextElementSibling) targets.push(el.nextElementSibling);
+    let descCount = 0;
+    for (const ch of el.querySelectorAll('*')) {
+      if (descCount >= 8) break;
+      if (vis(ch)) { targets.push(ch); descCount++; }
+    }
+    const snap = () => targets.map(styleSig).join('~');
+    el.blur(); const before = snap(); el.focus({preventScroll: true});
     if (document.activeElement === el && snap() === before)
       geoIssues.push(`no visible focus indicator: ${name(el)}`);
     el.blur();
   }
+  scrollTo(savedScrollX, savedScrollY);
   freeze.remove();
   // Disabled must look disabled (craft-guide): only judged when the
   // page actually disables something (attribute or inline script),
@@ -3435,6 +3836,8 @@ let hasCraftKeyframe = false;
     const usedCustom = new Set(); const craftIssueSeen = new Set();
     const issue = msg => { if (!craftIssueSeen.has(msg)) {
       craftIssueSeen.add(msg); geoIssues.push(msg); } };
+    const warnCraft = msg => { if (!craftIssueSeen.has(msg)) {
+      craftIssueSeen.add(msg); geoWarnings.push(msg); } };
     const splitTop = s => { const out = []; let d = 0, cur = '';
       for (const c of s) { if (c === '(' || c === '[') d++;
         if (c === ')' || c === ']') d--;
@@ -3841,14 +4244,14 @@ let hasCraftKeyframe = false;
           issue(`craft: transition animates layout ` +
             `property ${e.prop} (${where})`);
         if (e.dur !== null && e.dur > 500)
-          issue(`craft: transition duration ` +
+          warnCraft(`craft: transition duration ` +
             `${Math.round(e.dur)}ms over 500ms (${where})`);
         if (e.delay !== null && e.delay > 300)
-          issue(`craft: transition delay ` +
+          warnCraft(`craft: transition delay ` +
             `${Math.round(e.delay)}ms over 300ms, press feedback ` +
             `arrives late (${where})`);
         if (isLinearTok(e.timing) && e.dur > 0)
-          issue(`craft: linear transition easing, use ` +
+          warnCraft(`craft: linear transition easing, use ` +
             `ease-out (${where})`);
       }
       let anims = [];
@@ -3875,14 +4278,14 @@ let hasCraftKeyframe = false;
             `duration ${e.dur === null ? '?' : Math.round(e.dur)}ms, ` +
             `not a spinner/shimmer form (${where})`);
         else if (total !== null && total > 500 && !exempt)
-          issue(e.dur > 500
+          warnCraft(e.dur > 500
             ? `craft: animation duration ${Math.round(e.dur)}ms ` +
               `over 500ms (${where})`
             : `craft: animation "${e.name}" total ` +
               `${Math.round(total)}ms over 500ms ` +
               `(duration x iterations + delay) (${where})`);
         if (isLinearTok(e.timing) && e.dur > 0 && !exempt && !infinite)
-          issue(`craft: linear animation easing, use ease-out (${where})`);
+          warnCraft(`craft: linear animation easing, use ease-out (${where})`);
       }
     };
     const visualRe = /^(color|background|border|outline|box-shadow|transform|opacity|text-decoration|filter|scale|rotate|translate|font-weight|visibility|display|fill|stroke|backdrop-filter|content|animation-name|width|height|padding|margin|font-size|letter-spacing|top|left|right|bottom|inset|clip-path|mask)/;
@@ -4400,8 +4803,15 @@ let hasCraftKeyframe = false;
             selCover(entry, reducedTransSels) !== 'covered')
           uncovered++;
       if (uncovered)
-        geoWarnings.push('craft: transitions with no ' +
-          'prefers-reduced-motion rule disabling or shortening them');
+        geoWarnings.push(reducedTransSels.length
+          ? 'craft: prefers-reduced-motion rule exists but may not ' +
+            'override the transition (specificity/order); add ' +
+            '!important or repeat the animated selector, e.g. ' +
+            '@media (prefers-reduced-motion: reduce)' +
+            '{*{transition-duration:.01ms !important}}'
+          : 'craft: transitions with no prefers-reduced-motion ' +
+            'rule; add @media (prefers-reduced-motion: reduce)' +
+            '{*{transition-duration:.01ms !important}}');
     }
     hasCraftKeyframe = hasKeyframeAnim;
     // Tailwind classes count only with real evidence: script/link,
@@ -4570,11 +4980,11 @@ let hasCraftKeyframe = false;
       el.getAttribute('role') === 'button');
     const silentSink = (unreadableSheets || jsGlobalHover ||
                         jsGlobalActive) ? geoWarnings : geoIssues;
-    for (const el of silentButtons.slice(0, 5))
-      silentSink.push(`craft: silent button, no hover/active style: ${name(el)}`);
-    if (silentButtons.length > 5)
+    if (silentButtons.length === 1)
+      silentSink.push(`craft: silent button, no hover/active style: ${name(silentButtons[0])}`);
+    else if (silentButtons.length > 1)
       silentSink.push(`craft: ${silentButtons.length} silent buttons ` +
-        'with no hover/active style');
+        'with no hover/active style, e.g. ' + name(silentButtons[0]));
     if (clickables.length && silent.length === clickables.length &&
         !silentButtons.length)
       silentSink.push('craft: no hover/active styling on any clickable element');
@@ -4589,6 +4999,78 @@ let hasCraftKeyframe = false;
       geoWarnings.push(`craft: ${noHover.length} clickable element(s) ` +
         'have active but no hover style, e.g. ' + name(noHover[0]));
   } catch (e) { geoWarnings.push('craft check error: ' + e.message); }
+  // Fixed/sticky overlay occlusion & mobile initial-viewport (scroll=0) checks.
+  const isDialog = el => el.matches('dialog,[role=dialog],[aria-modal=true]') ||
+    !!el.closest('dialog,[role=dialog],[aria-modal=true]');
+  const scrollClipRect = el => {
+    let left = 0, top = 0, right = W, bottom = innerHeight;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (['hidden','clip','auto','scroll'].includes(s.overflowX) ||
+          ['hidden','clip','auto','scroll'].includes(s.overflowY)) {
+        const ar = a.getBoundingClientRect();
+        left = Math.max(left, ar.left);
+        top = Math.max(top, ar.top);
+        right = Math.min(right, ar.right);
+        bottom = Math.min(bottom, ar.bottom);
+      }
+    }
+    return {left, top, right, bottom};
+  };
+  const findOverlayAncestor = node => {
+    for (let a = node; a && a !== document.body; a = a.parentElement) {
+      const pos = getComputedStyle(a).position;
+      if ((pos === 'fixed' || pos === 'sticky') && vis(a) && !isDialog(a)) return a;
+    }
+    return null;
+  };
+  const coveredByOverlay = new Map();
+  for (const el of focusables) {
+    if (el.closest('[inert]') || el.getAttribute('aria-disabled') === 'true') continue;
+    if (findOverlayAncestor(el)) continue;
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const clip = scrollClipRect(el);
+    if (cx < clip.left || cy < clip.top || cx >= clip.right || cy >= clip.bottom) continue;
+    const hit = document.elementFromPoint(cx, cy);
+    if (!hit || el.contains(hit)) continue;
+    const lab = hit.closest('label');
+    if (lab && lab.control === el) continue;
+    const overlay = findOverlayAncestor(hit);
+    if (overlay) {
+      const entry = coveredByOverlay.get(overlay) || {count: 0, first: name(el)};
+      entry.count++;
+      coveredByOverlay.set(overlay, entry);
+    }
+  }
+  for (const [overlay, info] of coveredByOverlay) {
+    geoIssues.push(`fixed/sticky overlay ${name(overlay)} covers ${info.count} interactive control(s), e.g. ${info.first}`);
+  }
+  if (W <= 480) {
+    for (const el of all) {
+      if (!vis(el) || isDialog(el)) continue;
+      if (getComputedStyle(el).position !== 'fixed') continue;
+      const r = el.getBoundingClientRect();
+      const vh = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+      const vw = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0));
+      if (vw >= W * 0.5 && vh > innerHeight * 0.35) {
+        const pct = Math.round((vh / innerHeight) * 100);
+        geoWarnings.push(`fixed overlay covers ${pct}% of initial mobile viewport (${name(el)}), consider making it compact or collapsible`);
+      }
+    }
+    const asides = [...document.querySelectorAll('aside,[role=complementary]')].filter(el => vis(el) && !isDialog(el));
+    const primaries = [...document.querySelectorAll('main,[role=grid],table')].filter(el => vis(el) && !isDialog(el));
+    for (const aside of asides) {
+      const ar = aside.getBoundingClientRect();
+      if (ar.height < innerHeight * 0.45) continue;
+      const pushed = primaries.find(p => !aside.contains(p) && !p.contains(aside) &&
+        p.getBoundingClientRect().top >= Math.max(ar.bottom - 8, innerHeight - 40));
+      if (pushed) {
+        geoWarnings.push(`secondary panel (${name(aside)}) pushes primary content below the initial mobile fold`);
+        break;
+      }
+    }
+  }
   // Fixed bottom bar covering the last in-flow element at max scroll.
   const bars = [...all].filter(el => vis(el) &&
     getComputedStyle(el).position === 'fixed' &&
@@ -4625,8 +5107,12 @@ VERIFY_RUNNER = r"""
         rules: {region: {enabled: false}, 'landmark-one-main': {enabled: false}}});
       for (const v of r.violations) {
         const node = v.nodes[0] || {};
-        out.issues.push(`axe[${v.impact}] ${v.id} x${v.nodes.length} ` +
-          `${(node.target || []).join(' ')} ${(node.html || '').slice(0, 90)}`);
+        const line = `axe[${v.impact}] ${v.id} x${v.nodes.length} ` +
+          `${(node.target || []).join(' ')} ${(node.html || '').slice(0, 90)}`;
+        if (v.impact === 'serious' || v.impact === 'critical')
+          out.issues.push(line);
+        else
+          out.warnings.push(line + ' (advisory, below serious/critical)');
       }
       for (const v of r.incomplete)
         out.warnings.push(`axe incomplete ${v.id} x${v.nodes.length}: ` +
@@ -4852,12 +5338,16 @@ def cmd_verify(path):
                 except OSError:
                     continue
         for profile in delayed:
-            warn(f"warning: could not clean browser profile {profile.name}")
+            note(f"warning: could not clean browser profile {profile.name}")
 
 
 def _verify_page(path, delayed):
     if not os.path.isfile(path):
-        fail(f"verify: not a file: {path}")
+        fail(f"verify: not a file: {path} — check the path, or write "
+             "the page first")
+    if not path.lower().endswith((".html", ".htm")):
+        tip(f"warning: {path} is not .html/.htm, verify renders it "
+            "as HTML anyway; if you passed the wrong file, stop here")
     if os.path.getsize(path) > 8 * 1024 * 1024:
         fail("verify: file over 8MB, too large for smoke check")
     chrome = _find_chrome()
@@ -4904,11 +5394,11 @@ def _verify_page(path, delayed):
         fail("verify: expects an HTML page, not a standalone SVG file")
     if re.search(r'<link\b[^>]*href\s*=\s*["\']?(?:https?:)?//', html, re.I) or \
             re.search(r'@import\s+(?:url\()?[\"\']?(?:https?:)?//', html, re.I):
-        warn("warning: external stylesheet will not load during verify "
+        tip("warning: external stylesheet will not load during verify "
              "(network blocked), its rules are not checked")
     _base = re.search(r'<base\b[^>]*href\s*=\s*["\']?(https?://[^"\' >]+)', html, re.I)
     if _base:
-        warn(f"warning: remote <base href> {_base.group(1)}, relative assets "
+        tip(f"warning: remote <base href> {_base.group(1)}, relative assets "
              "will not load during verify (network blocked)")
     static_issues = []
     if re.search(r'<script\b[^>]*type\s*=\s*["\']?module["\']?[^>]*\bsrc\s*=', html, re.I) or \
@@ -4942,14 +5432,14 @@ def _verify_page(path, delayed):
     html = re.sub(r"(@import\s+(?:url\(\s*)?[\"'])([^\"']+)([\"']\s*\)?)", _sub_ref, html, flags=re.I)
     html = re.sub(r"(url\(\s*[\"']?)([^\"')]+)([\"']?\s*\))", _sub_ref, html, flags=re.I)
     if _neutralized:
-        warn("warning: local subresource(s) are not regular files and "
+        tip("warning: local subresource(s) are not regular files and "
              "were not loaded during verify: "
              + ", ".join(disp(x) for x in _neutralized[:5]))
     # Local relative CSS inlines into the probe copy so its rules
     # are checked, not just warned about; remote CSS stays unchecked.
     html, _css_warnings = _inline_local_css(html, os.path.dirname(real))
     for _w in _css_warnings:
-        warn(_w)
+        tip(_w)
     has_dark = bool(re.search(
         r"prefers-color-scheme\s*:\s*dark|light-dark\(|color-scheme\s*:[^;}]*\bdark\b",
         html, re.I))
@@ -5034,7 +5524,7 @@ def _verify_page(path, delayed):
                         page = page[:head_m.end()] + f'<base href="{base}">' + page[head_m.end():]
                     else:
                         page = f'<head><base href="{base}"></head>' + page
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
                 f.write(viewport(page))
             import atexit, signal as _signal
             def _cleanup(tmp=tmp):
@@ -5073,7 +5563,7 @@ def _verify_page(path, delayed):
                     # Probe injection point may have been inside a
                     # template or comment; retry appended at the end.
                     fallback = (f"<script>{axe_js}</script>" if use_axe else "") + runner
-                    with open(tmp, "w", encoding="utf-8") as f:
+                    with open(tmp, "w", encoding="utf-8", newline="") as f:
                         f.write(viewport(html + fallback))
             return None
         finally:
@@ -5112,6 +5602,73 @@ def _verify_page(path, delayed):
             pending[key] = pool.submit(_render, other_width, axe, flags)
             return _render(width, use_axe=(width != 768))
 
+    _advisory_buffer = []
+    def _emit_advisories(prefix, warnings):
+        # Buffer advisories across widths; flushed aggregated before
+        # the verdict (the decision point is fixing the page), so
+        # distinct kinds are never starved by per-selector repeats.
+        for w in warnings:
+            if w not in seen_warnings:
+                seen_warnings.add(w)
+                _advisory_buffer.append((prefix, w))
+    def _flush_advisories():
+        # Cross-run dedup (long-session sim: identical advisory set
+        # reprinted 6 verifies running, 76% of stderr was repeats).
+        # An unchanged set for the same file collapses to one line
+        # with count + report pointer; any change, a new file, or
+        # --verbose prints in full, so recall at decision points
+        # is unchanged. State is a hashed-path signature in cache.
+        if _advisory_buffer and not VERBOSE:
+            try:
+                _sig = hashlib.sha256(
+                    "\n".join(sorted(f"{a}|{b}" for a, b
+                                     in _advisory_buffer))
+                    .encode()).hexdigest()
+                _key = hashlib.sha256(
+                    os.path.realpath(real).encode()).hexdigest()
+                _state_path = (_shared.user_cache_dir()
+                               / "verify-advisory-state.json")
+                _state = {}
+                if _state_path.is_file():
+                    _state = json.loads(_state_path.read_text(
+                        encoding="utf-8", errors="ignore") or "{}")
+                if _state.get(_key) == _sig:
+                    for _a, _b in _advisory_buffer:
+                        note(f"{_a} warning: {_b}")
+                    tip(f"warning: same {len(set(_advisory_buffer))} "
+                        "advisory warning(s) as last verify of this "
+                        "file, unchanged; full list in report, "
+                        "--verbose reprints.")
+                    return
+                _state[_key] = _sig
+                _state_path.parent.mkdir(parents=True, exist_ok=True)
+                _state_path.write_text(
+                    json.dumps(dict(list(_state.items())[-50:])),
+                    encoding="utf-8")
+            except Exception:
+                pass  # dedup state must never break verify
+        kinds = {}
+        order = []
+        for prefix, w in _advisory_buffer:
+            key = re.sub(r"\([^)]*\)", "(...)", w)
+            key = re.sub(r"\d+(\.\d+)?", "N", key)
+            if key not in kinds:
+                kinds[key] = [prefix, w, 0]
+                order.append(key)
+            kinds[key][2] += 1
+        shown = order if VERBOSE else order[:12]
+        for key in shown:
+            prefix, w, n = kinds[key]
+            tip(f"{prefix} warning: {w}" +
+                (f" (+{n - 1} similar)" if n > 1 else ""))
+        suppressed = len(order) - len(shown)
+        if suppressed:
+            for key in order[len(shown):]:
+                prefix, w, n = kinds[key]
+                note(f"{prefix} warning: {w} (x{n} similar)")
+            tip(f"warning: {suppressed} more advisory kind(s) not "
+                "shown; fix the ones above and re-run, or use "
+                "--verbose / report for the full list")
     for width in (390, 768, 1280):
         if hung:
             could_not_check += 1
@@ -5130,10 +5687,7 @@ def _verify_page(path, delayed):
             issues = parsed["issues"]
             has_animation = has_animation or bool(parsed.get("hasAnimation"))
             has_keyframe = has_keyframe or bool(parsed.get("hasKeyframe"))
-            for w in parsed.get("warnings", []):
-                if w not in seen_warnings:
-                    seen_warnings.add(w)
-                    warn(f"{width}px warning: {w}")
+            _emit_advisories(f"{width}px", parsed.get("warnings", []))
         elif not hung:
             issues = ["probe did not run"]
             could_not_check += 1
@@ -5147,11 +5701,41 @@ def _verify_page(path, delayed):
                   if i not in unique_issues]
         total += len(issues)
         unique_issues.update(re.sub(r" \(x\d+\)$", "", i) for i in issues)
-        print(f"{width}px: " + ("ok" if not issues else f"{len(issues)} issues"))
-        for issue in issues[:30]:
+        _shell_only = bool(static_issues) and width != 390 and not issues
+        print(f"{width}px: " + ("shell only (module SPA not rendered, see 390px)"
+              if _shell_only else "ok" if not issues else f"{len(issues)} issues"))
+        if VERBOSE:
+            shown_issues = issues
+        else:
+            grouped_buckets = {}
+            for item in issues:
+                if ": " in item and not item.startswith("axe["):
+                    pref, rest = item.split(": ", 1)
+                    grouped_buckets.setdefault(pref, []).append((item, rest))
+            # Preserve first-occurrence order deterministically.
+            emitted_pref = set()
+            shown_issues = []
+            for item in issues:
+                if ": " in item and not item.startswith("axe["):
+                    pref = item.split(": ", 1)[0]
+                    if pref in emitted_pref:
+                        continue
+                    bucket = grouped_buckets[pref]
+                    if len(bucket) > 3:
+                        emitted_pref.add(pref)
+                        examples = ", ".join(r for _, r in bucket[:3])
+                        extra = len(bucket) - 3
+                        shown_issues.append(f"{pref} (x{len(bucket)}): {examples} (+{extra} more)")
+                    else:
+                        for raw_item, _ in bucket:
+                            shown_issues.append(raw_item)
+                        emitted_pref.add(pref)
+                else:
+                    shown_issues.append(item)
+        for issue in shown_issues[:30]:
             print(f"  {disp(issue)}")
-        if len(issues) > 30:
-            print(f"  issue list truncated: showing 30 of {len(issues)}, "
+        if len(shown_issues) > 30:
+            print(f"  issue list truncated: showing 30 of {len(shown_issues)}, "
                   "fix these and re-run to see the rest")
     # Conditional second passes at phone width: dark scheme and
     # reduced motion, reporting only issues not already seen.
@@ -5182,10 +5766,7 @@ def _verify_page(path, delayed):
         if label == "reduced-motion" and parsed.get("hasAnimation"):
             found.append("long or infinite animation still runs "
                          "under prefers-reduced-motion")
-        for w in parsed.get("warnings", []):
-            if w not in seen_warnings:
-                seen_warnings.add(w)
-                warn(f"390px {label} warning: {w}")
+        _emit_advisories(f"390px {label}", parsed.get("warnings", []))
         total += len(found)
         unique_issues.update(found)
         if not found:
@@ -5201,9 +5782,13 @@ def _verify_page(path, delayed):
         print("warning: file changed during verify, results are for the "
               "earlier version, re-run verify")
         total += 1
-    print("verify passed" if total == 0 and could_not_check == 0
-          else f"verify found {total} rendered issues "
-               f"({len(unique_issues)} unique kinds across widths)"
+    _flush_advisories()
+    print(f"verify passed (compliance report: no hard failures, "
+          f"{len(seen_warnings)} advisory warning(s); not a beauty verdict)"
+          if total == 0 and could_not_check == 0
+          else f"verify found {total} hard issues "
+               f"({len(unique_issues)} unique kinds across widths, "
+               f"{len(seen_warnings)} advisory warning(s); compliance report)"
                + (f", {could_not_check} checks could not run" if could_not_check else ""))
     if could_not_check:
         sys.exit(2)
@@ -5251,7 +5836,7 @@ def cmd_master(path, keyword=None, offset=0):
     if not text.strip():
         fail("master: file is empty")
     if "Project:" not in text[:2000] and "Design System" not in text[:2000]:
-        warn("warning: file has no MASTER markers (Project:/Design System), "
+        tip("warning: file has no MASTER markers (Project:/Design System), "
              "it may not be a MASTER.md")
     sections = [sec for sec in re.split(r"(?m)(?=^#{2,3} )", text) if sec.strip()]
     if keyword:
@@ -5325,7 +5910,7 @@ EXPECTED_HASHES = {
     "references/quick-reference.md":
         "7f6a7ff42d2b10bf03a01aba0258c20735286f0e812a39b5a54fc3e785213e11",
 }
-EXPECTED_DATA_HASH = "99b16942590c38fffa86c80c52673859e9069f27c8d2ec9431f0fdd664244176"
+EXPECTED_DATA_HASH = "2322dca8e23c217934979e9e54cdfb3049bc57d79cd49f19e01aaf6efb52775c"
 
 
 STANDARD_SKILL_FIELDS = {"name", "description", "license", "compatibility",
@@ -6233,7 +6818,8 @@ def cmd_validate():
     _dh = hashlib.sha256()
     _dd = os.path.join(ROOT, "upstream", "ui-ux-pro-max", "data")
     if os.path.isdir(_dd):
-        for _dp, _, _fs in os.walk(_dd):
+        for _dp, _dirs, _fs in os.walk(_dd):
+            _dirs.sort()  # match update_corpus.data_hash order
             for _fn in sorted(_fs):
                 if _fn.endswith(".csv"):
                     try:
@@ -6247,6 +6833,8 @@ def cmd_validate():
                         "typography", "icons", "gsap", "react", "web", "google-fonts"}:
         problems.append("wrapper DOMAINS table drifted from expected set")
     for rel in ("SKILL.md", "skill.yaml", "UPSTREAM.md",
+                os.path.join("scripts", "_shared.py"),
+                os.path.join("scripts", "browser_settings.py"),
                 os.path.join("scripts", "recommend.py"),
                 os.path.join("scripts", "review.py"),
                 os.path.join("scripts", "review_probe.js"),
@@ -6254,6 +6842,7 @@ def cmd_validate():
                 os.path.join("scripts", "review-requirements.txt"),
                 os.path.join("references", "review-guide.md"),
                 os.path.join("scripts", "mcp_server.py"),
+                os.path.join("scripts", "registries_fetch.py"),
                 os.path.join("references", "mcp-config.example.json"),
                 os.path.join("upstream", "ui-ux-pro-max", "LICENSE")):
         if not os.path.isfile(os.path.join(ROOT, rel)):
@@ -6463,6 +7052,35 @@ def cmd_validate():
         sys.exit(1)
     print("local references ok")
 
+
+def cmd_screenshot(args):
+    if len(args) not in (1, 2):
+        fail("usage: design.py screenshot <file.html> [out-dir]")
+    src = Path(args[0]).resolve()
+    if not src.is_file():
+        fail(f"screenshot: not a file: {args[0]} — write the page "
+             "first, then screenshot it")
+    out_dir = Path(args[1]).resolve() if len(args) == 2 else src.parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+    chrome = _find_chrome()
+    for width, height in ((390, 844), (1280, 900)):
+        out = out_dir / f"{src.stem}-{width}.png"
+        argv = [os.path.abspath(chrome), "--headless", "--no-first-run",
+                "--no-default-browser-check", "--disable-gpu",
+                *([] if os.name == "nt" else ["--no-sandbox"]),
+                "--hide-scrollbars", f"--window-size={width},{height}",
+                f"--screenshot={out}", src.as_uri()]
+        try:
+            r = subprocess.run(argv, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace",
+                               timeout=30)
+        except subprocess.TimeoutExpired:
+            fail(f"screenshot timed out at {width}px")
+        if not out.is_file() or out.stat().st_size == 0:
+            fail(f"screenshot failed at {width}px: "
+                 f"{(r.stderr or '').strip()[-300:]}")
+        print(out)
+
 def cmd_review(args):
     opts, paths = parse_args(args, {"previous": ["--previous"], "baseline": ["--baseline"]}, {})
     if len(paths) != 1:
@@ -6470,7 +7088,10 @@ def cmd_review(args):
     source = Path(paths[0]).resolve()
     if not source.is_file() or source.suffix.lower() not in (".json", ".html", ".htm"):
         fail("review expects an existing plan.json or local HTML page")
-    runtime = Path.home() / ".cache/lean-design-system/review-v1"
+    runtime = _shared.user_cache_dir() / "review-v1"
+    legacy = Path.home() / ".cache/lean-design-system/review-v1"
+    if os.name == "nt" and not runtime.exists() and legacy.exists():
+        runtime = legacy
     python = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     python = os.environ.get("DESIGN_REVIEW_PYTHON") or (str(python) if python.is_file() else sys.executable)
     worker = os.path.join(ROOT, "scripts", "review.py")
@@ -6483,16 +7104,26 @@ def cmd_review(args):
                                     None if os.name == "nt" else _pdeath_preexec))
     except subprocess.TimeoutExpired:
         fail("review exceeded 180 seconds. Split the plan. No passing result.")
-    if result.stderr:
-        warn(result.stderr[-1000:])
+    _err_lines = [ln.strip() for ln in
+                  _esc_splitlines(result.stderr).splitlines() if ln.strip()]
     if result.returncode not in (0, 1) or not result.stdout.startswith("Review "):
-        fail("browser review incomplete, check the plan, runtime and references/review-guide.md")
+        _detail = f": {_err_lines[-1][:300]}" if _err_lines else ""
+        fail("browser review incomplete" + _detail +
+             " Check the plan, runtime and references/review-guide.md.")
+    for _ln in dict.fromkeys(_err_lines[-5:]):
+        tip(_ln[:500])
     print(result.stdout.rstrip())
     sys.exit(result.returncode)
 
 
 def _main():
+        global VERBOSE
         args = sys.argv[1:]
+        if "--verbose" in args:
+            VERBOSE = True
+            args = [a for a in args if a != "--verbose"]
+        if args:
+            _REPORT_CMD.append(args[0])
         if not args:
             # No command is a usage error, not success: exit 0 here
             # would silently tell a caller that a command ran.
@@ -6502,19 +7133,31 @@ def _main():
             if len(args) > 1:
                 fail("usage: design.py --help")
             print(__doc__)
+        elif len(args) == 2 and args[1] in ("--help", "-h") and args[0] in (
+                "search", "system", "registries", "reference", "verify",
+                "review", "master", "validate", "report", "screenshot"):
+            _doc = __doc__
+            _start = _doc.find(f"  design.py {args[0]}")
+            if _start < 0:
+                print(_doc)
+            else:
+                _next = _doc.find("\n  design.py ", _start + 1)
+                print(_doc[_start:_next if _next > 0 else len(_doc)].rstrip())
         elif args[0] == "search":
             cmd_search(args[1:])
         elif args[0] == "system":
             if not _cmd_system_designmd(args[1:]):
                 cmd_system(args[1:])
-        elif len(args) == 2 and args[0] in ("search", "system", "registries",
-                                            "reference", "verify", "review", "master", "validate") \
-                and args[1] in ("--help", "-h"):
-            print(__doc__)
+        elif args[0] == "screenshot":
+            cmd_screenshot(args[1:])
         elif args[0] == "registries":
-            if len(args) > 2:
-                fail("usage: design.py registries [keyword]")
-            cmd_registries(args[1] if len(args) > 1 else None)
+            _flags = [a for a in args[1:] if a in ("--offline", "--refresh")]
+            _pos = [a for a in args[1:] if a not in ("--offline", "--refresh")]
+            if len(_pos) > 1 or len(_flags) != len(set(_flags)):
+                fail("usage: design.py registries [keyword] [--offline] [--refresh]")
+            cmd_registries(_pos[0] if _pos else None,
+                           offline="--offline" in _flags,
+                           refresh="--refresh" in _flags)
         elif args[0] == "reference":
             if len(args) not in (2, 3) or (len(args) == 3 and not re.fullmatch(r"[0-9]{1,9}", args[2])):
                 fail("usage: design.py reference <keyword> [offset]")
@@ -6534,8 +7177,18 @@ def _main():
             if len(args) != 1:
                 fail("usage: design.py validate")
             cmd_validate()
+        elif args[0] == "report":
+            cmd_report(args[1:])
         else:
-            print(__doc__)
+            import difflib as _dl
+            _cmds = ["search", "system", "registries", "reference",
+                     "verify", "review", "master", "validate", "report",
+                     "screenshot"]
+            _near = _dl.get_close_matches(args[0], _cmds, n=1)
+            print(f"unknown command: {args[0]}" +
+                  (f" — did you mean {_near[0]}?" if _near else "") +
+                  "\ncommands: " + " ".join(_cmds) +
+                  "\nfull help: design.py --help", file=sys.stderr)
             sys.exit(2)
 
 if __name__ == "__main__":
@@ -6583,4 +7236,5 @@ if __name__ == "__main__":
     # os._exit, not sys.exit: streams are flushed above, and a leaked
     # PYTHONINSPECT=1 would otherwise drop into an interactive REPL
     # after a successful run (hang on open stdin, traceback on EOF).
+    _flush_report_log()  # os._exit skips atexit
     os._exit(_exit_code)

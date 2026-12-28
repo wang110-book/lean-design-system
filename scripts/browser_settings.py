@@ -1,12 +1,29 @@
-"""Small per-user browser preference. Reading the preference never starts a server."""
+"""Small per-user browser preference. Reading never starts a server."""
 import os
 from pathlib import Path
 import stat
 
+
+def _load_shared():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_shared", str(Path(__file__).with_name("_shared.py")))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_shared = _load_shared()
 MODES = ("serial", "parallel")
 
 
 def preference_path():
+    # Windows: %APPDATA%\lean-design-system (roaming profile), not the
+    # POSIX ~/.config layout that OneDrive redirection can break.
+    return _shared.user_config_dir() / "browser-mode"
+
+
+def _legacy_path():
     return Path.home() / ".config" / "lean-design-system" / "browser-mode"
 
 
@@ -20,6 +37,11 @@ def preference(path):
         if len(value) < 32 and value.strip() in (b"serial", b"parallel"):
             return value.strip().decode("ascii"), False
     except FileNotFoundError:
+        # Pre-APPDATA Windows installs kept the file under ~/.config;
+        # honour it until the next save migrates to preference_path().
+        legacy = _legacy_path()
+        if os.name == "nt" and Path(path) != legacy and legacy.exists():
+            return preference(legacy)
         # Preserve old automation until this user saves a preference.
         return ("parallel" if os.environ.get("DESIGN_SERIAL") == "0" else "serial"), False
     except OSError:
@@ -46,6 +68,6 @@ def save(path, mode):
             stream.write((mode + "\n").encode("ascii"))
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(name, path)
+        _shared.replace_with_retry(name, path)
     finally:
         Path(name).unlink(missing_ok=True)

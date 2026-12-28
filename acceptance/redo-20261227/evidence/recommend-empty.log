@@ -1,0 +1,3 @@
+$ echo {} | timeout 30 python3 scripts/recommend.py
+render() missing 2 required positional arguments: 'plan' and 'opts'
+[exit 2]

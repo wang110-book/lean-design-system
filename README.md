@@ -4,6 +4,98 @@ An Agent Skill (agentskills.io format) that lets an agent apply real
 design systems accurately and efficiently, with low token cost, using
 vendored open-source community tooling instead of hand-written rules.
 
+The purpose is a good-looking front end, not policing the agent: hard
+rules cover only disaster/accessibility guardrails, the rest are
+recommendations, each tool in its role. Default loop: generate,
+screenshot at 390/1280px, self-review, fix, deliver — `verify` is a
+compliance health check, not an aesthetic verdict. Query budget is
+difficulty-adaptive: avoid duplicate queries, no fixed total cap;
+no process reporting. External research or non-registry components are allowed with
+source/licence noted in one line, no overwriting MASTER
+tokens, and a passing verify plus screenshot self-review. Touch
+targets: 24px is the hard WCAG AA floor; 44px is recommended.
+
+## Use
+
+From the skill root:
+
+```sh
+DESIGN="python3 -I -X utf8 scripts/design.py"
+$DESIGN search "dashboard color palette" --domain ux   # Chinese auto-translates
+$DESIGN system "saas dashboard analytics" -p MyApp      # generate a design system
+$DESIGN system "saas dashboard" -p MyApp --persist --output-dir <project root>
+$DESIGN registries 动效                                  # component libraries
+$DESIGN reference craft                                  # one reference section
+$DESIGN verify page.html                                 # compliance health check
+$DESIGN validate                                         # self-check
+$DESIGN report                                           # on-demand summary notes
+```
+
+Agents should read `SKILL.md` first; it is the operating manual.
+In-role prompts that affect the current decision (translation,
+recommendation, palette/verify advisories) print inline, one line
+each; boilerplate/summary notes are recorded and pulled on demand via
+`design.py report` / MCP `get_report`, or shown with `--verbose`. Query budget is difficulty-adaptive:
+avoid duplicate queries, no fixed total cap; no process reporting.
+
+## Matching a design to a brief
+
+Name the screen first, then the industry and any explicit constraints.
+For example, these are three different tasks.
+
+```powershell
+python -I -X utf8 scripts/design.py system "SaaS analytics dashboard" -p Metrics
+python -I -X utf8 scripts/design.py system "Landing page for a SaaS dashboard" -p Metrics
+python -I -X utf8 scripts/design.py system "Rhino 插件属性面板，浅色，禁用动画" -p Modeler
+```
+
+The first suggests filters, KPIs, trends and drill-down. The second
+introduces the product to visitors. The third suggests grouped parameters,
+preview and apply/reset actions. The recommendation on stderr explains
+the workflow, related catalog query, style and appearance. A related
+catalog supplies fonts and colors, not evidence of a native Rhino UI test.
+
+The `system` command and MCP `generate_system` share these rules. Explicit
+screen types override generic product defaults. Named styles take priority
+over variance. A no-animation request overrides the motion dial and sets
+duration tokens to zero. Named page overrides can choose another workflow
+while inheriting the master palette. Raw `search` is still a keyword lookup.
+
+For an unrecognized brief or conflicting constraints the generator can
+exit 1 before writing. Clarify the target screen, choose one style and
+one appearance, then retry. A catalog-only match needs manual layout
+review. Matching is deterministic and rule-based. It does not understand
+all negations or compound briefs. Give separate screens separate names.
+
+The matching revision is part of the generation fingerprint. Read and
+back up existing work before regenerating an older master. For a safe
+comparison use a new project name. See [persist guide](references/persist-guide.md)
+before using `--force`, which replaces the specified generated files.
+
+## Review the running UI
+
+`verify` is a compliance health check (accessibility/geometry), not
+proof of beauty. The default aesthetic loop — screenshots at 390 and
+1280px plus self-review before delivery — applies to single-page
+deliveries too. For heavier screenshot review,
+cross-page design rules and real browser interaction, install the optional
+review worker once in the isolated runtime described in the
+[review guide](references/review-guide.md). Then run
+
+```powershell
+python -I -X utf8 scripts/design.py review acceptance/ui-review.json
+python -I -X utf8 scripts/design.py review acceptance/repair/review.json
+```
+
+The second fixture is deliberately broken. Expect exit 1. The HTML report
+links to full-resolution evidence and repair notes. Give the AI the plan
+and feedback, fix source files in a disposable copy, and rerun the unchanged
+plan with `--previous <report.json>`. Use `--baseline` only for approved
+screenshots. The same workflow is available via MCP `review_ui`. Reports
+and screenshots stay under %LOCALAPPDATA%/lean-design-system/reviews/ on Windows
+and otherwise under `~/.cache/lean-design-system/reviews/`.
+Use only trusted local fixtures and test data. Browser actions are explicit.
+
 ## Install
 
 Choose one installation method per host. A **local marketplace** includes
@@ -22,7 +114,9 @@ PATH 中找到 Python 3.10+ 的 `python`。检查功能依赖见[审查说明](r
 | Antigravity | 从解压根目录下的 `lean-design-system` 文件夹安装插件 |
 | ZCode | 将包含 `marketplace.json` 的解压根目录添加为本地市场，再安装 lean-design-system |
 
-更新后开启新会话。若以前已单独配置同名 MCP 和 Skill，请保留一种方式以免重复注册。
+更新后开启新会话。若以前已单独配置 MCP 和 Skill，请优先使用插件自己的服务。
+Codex 与 ZCode 使用 `lean-ui`，Antigravity 使用 `ui`。设置面板会标明运行来源。
+独立 MCP 仍可使用，验收原生插件时还需核对宿主的安装记录。
 常规检查使用串行模式。宿主是否可展示设置面板取决于其 MCP Apps 支持情况。
 
 ### Skill only
@@ -64,26 +158,6 @@ that directory into the host's skills folder. The root `SKILL.md` is the
 Agent Skill entry point. Register the optional stdio server separately
 when the host supports MCP. No desktop setup or HTTP service is required.
 
-## Review the running UI
-
-Keep `verify` for quick accessibility and geometry checks. For screenshots,
-cross-page design rules and real browser interaction, install the optional
-review worker once in the isolated runtime described in the
-[review guide](references/review-guide.md). Then run
-
-```powershell
-python -I -X utf8 scripts/design.py review acceptance/ui-review.json
-python -I -X utf8 scripts/design.py review acceptance/repair/review.json
-```
-
-The second fixture is deliberately broken. Expect exit 1. The HTML report
-links to full-resolution evidence and repair notes. Give the AI the plan
-and feedback, fix source files in a disposable copy, and rerun the unchanged
-plan with `--previous <report.json>`. Use `--baseline` only for approved
-screenshots. The same workflow is available via MCP `review_ui`. Reports
-and screenshots stay under `~/.cache/lean-design-system/reviews/`.
-Use only trusted local fixtures and test data. Browser actions are explicit.
-
 ### 检查设置
 
 在 Agent 中请求「打开设计检查设置」。支持 MCP Apps 的宿主可以内嵌显示设置面板，
@@ -95,68 +169,24 @@ Use only trusted local fixtures and test data. Browser actions are explicit.
 See [the integration contract](references/integration.md) for embedding and automation.
 
 For full regression coverage run `python -I -X utf8 -m unittest discover -s tests -v`
-in a checkout with review dependencies installed. Tests include CLI,
+with Git and the review dependencies installed. Tests redirect user profiles
+and caches to temporary folders. The packaging test builds a temporary
+Git snapshot of the runtime files. A release still requires a clean diff
+against the actual repository index. Tests include CLI,
 persistence recovery, seven original MCP tools, the new browser review
 tool, malformed plans, negative controls and image comparisons.
-
-## Matching a design to a brief
-
-Name the screen first, then the industry and any explicit constraints.
-For example, these are three different tasks.
-
-```powershell
-python -I -X utf8 scripts/design.py system "SaaS analytics dashboard" -p Metrics
-python -I -X utf8 scripts/design.py system "Landing page for a SaaS dashboard" -p Metrics
-python -I -X utf8 scripts/design.py system "Rhino 插件属性面板，浅色，禁用动画" -p Modeler
-```
-
-The first suggests filters, KPIs, trends and drill-down. The second
-introduces the product to visitors. The third suggests grouped parameters,
-preview and apply/reset actions. The recommendation on stderr explains
-the workflow, related catalog query, style and appearance. A related
-catalog supplies fonts and colors, not evidence of a native Rhino UI test.
-
-The `system` command and MCP `generate_system` share these rules. Explicit
-screen types override generic product defaults. Named styles take priority
-over variance. A no-animation request overrides the motion dial and sets
-duration tokens to zero. Named page overrides can choose another workflow
-while inheriting the master palette. Raw `search` is still a keyword lookup.
-
-For an unrecognized brief or conflicting constraints the generator can
-exit 1 before writing. Clarify the target screen, choose one style and
-one appearance, then retry. A catalog-only match needs manual layout
-review. Matching is deterministic and rule-based. It does not understand
-all negations or compound briefs. Give separate screens separate names.
-
-The matching revision is part of the generation fingerprint. Read and
-back up existing work before regenerating an older master. For a safe
-comparison use a new project name. See [persist guide](references/persist-guide.md)
-before using `--force`, which replaces the specified generated files.
-
-## Use
-
-From the skill root:
-
-```sh
-DESIGN="python3 -I -X utf8 scripts/design.py"
-$DESIGN search "dashboard color palette" --domain ux   # Chinese auto-translates
-$DESIGN system "saas dashboard analytics" -p MyApp      # generate a design system
-$DESIGN system "saas dashboard" -p MyApp --persist --output-dir <project root>
-$DESIGN registries 动效                                  # component libraries
-$DESIGN reference craft                                  # one reference section
-$DESIGN verify page.html                                 # accessibility + craft smoke check
-$DESIGN validate                                         # self-check
-```
-
-Agents should read `SKILL.md` first; it is the operating manual.
-Default budget: one system generation, at most two searches, plus
-verify.
 
 ## MCP
 
 `scripts/mcp_server.py` is a stdio MCP server (2025-06-18) exposing
 the same tools. See `references/mcp-config.example.json` for a client
 config snippet; adjust the path to where you installed the skill.
+
+The historical design comparisons used development tasks. They do not
+establish a statistically significant improvement on unseen tasks. See
+[the acceptance criteria](ACCEPTANCE.md) for the evidence required for
+both design quality and cost. Run the additional prompt checks with
+python -I -X utf8 tests/prompt_matrix.py.
 
 ## Docs
 

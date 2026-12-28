@@ -1,7 +1,16 @@
 # Browser review and repair
 
-Use this with the existing `verify` command. Keep release smoke tests,
-axe checks and actual product flows separate in the final report.
+Use this with the existing `verify` command. `verify` is a compliance
+health check; beauty is judged by looking. The default aesthetic loop
+for any generated/restyled page — including a single-page delivery —
+is screenshots at 390 and 1280px plus self-review against the
+brief/MASTER before delivery; this review workflow is the heavier
+tool for interaction testing, multi-page consistency and screenshot
+regression, and it is equally available for one page. Keep release
+smoke tests, axe checks and actual product flows separate in the
+final report,
+external sources with licence, deviations from recommendations, the
+screenshot self-review verdict, and the verify result.
 
 ## Setup
 
@@ -55,7 +64,9 @@ Browser discovery follows `verify`, including `DESIGN_CHROME`.
 `review` and `verify` run one browser check at a time by default. Ask the agent
 to open check settings. MCP Apps hosts can display the embedded UI.
 Plain MCP clients can call the same two tools. See [integration](integration.md).
-Preferences are per OS user in `~/.config/lean-design-system/browser-mode`.
+Windows stores the per-user preference in %APPDATA%/lean-design-system/browser-mode.
+Other systems use ~/.config/lean-design-system/browser-mode. Windows reads the old
+~/.config location until a preference is saved in the new location.
 Missing settings honor legacy automation. Invalid settings fall back to serial.
 Large HTML inputs over
 2 Mi characters still run serially in `verify`. Each flow starts in a clean
@@ -109,22 +120,32 @@ plan on a stable copy. Screenshots and baselines retain their integrity checks.
   pointerdown, inside the browser. It is a target-specific diagnostic, not
   a general input latency benchmark or a substitute for the final assertion.
 - Group by page `group` (default `default`). Within each group at the same width,
-  the first occurrence of each component and shared variable is the reference.
-  Explicit components, `data-design-key` and shared CSS variables compare
-  computed typography, spacing, radii, colors and elevation. The first
-  automatic primary-button match is advisory. Use different keys for
-  intentional variants and `data-align` with a common value for elements
-  whose left edges must agree within 2 px. Specify `master` as a relative
-  MASTER.md path to require its palette custom properties at :root.
-  `tokens` overrides individual expected values. Use six-digit hex for colors.
-- Output goes into a new local `~/.cache/lean-design-system/reviews/run-*`.
+  components and shared variables compare against the majority value
+  (ties keep the earliest page), so one drifted reference page cannot
+  make the correct pages look wrong. Explicit components and
+  `data-design-key` are errors; automatic primary/secondary button,
+  card and same-label input matches, extended token names (shadcn
+  `--background`, `--radius`, `--text-*`, …), a shared key/token/nav
+  missing from a minority page, and primary-nav item/order/active
+  mismatches (exactly one active item, and it should be the page
+  itself) are advisory `review` findings. Core token names
+  (`--color-*`, `--font-*`, `--radius-*`, `--space-*`, `--shadow-*`)
+  stay errors. Use different keys/groups for intentional variants and
+  `data-align` with a common value for elements whose left edges must
+  agree within 2 px. Specify `master` as a relative MASTER.md path to
+  require its palette custom properties at :root. `tokens` overrides
+  individual expected values. Use six-digit hex for colors.
+- Windows writes reports under %LOCALAPPDATA%/lean-design-system/reviews/run-*.
+  Other systems use `~/.cache/lean-design-system/reviews/run-*`.
   Review and explicitly approve a passing report before using it as
   `--baseline <report.json>` (MCP `baseline`). No auto-promotion. Reuse
   the exact plan, browser build, font set, viewport and fixture data.
   Reports flag image size changes and pixel changes over 0.5% with a
   per-channel difference above 24. A local tile (about 48 px square) with
   over 20% changed pixels also triggers review, both initially and after successful
-  flows. Dynamic content should be stabilized first.
+  flows. These thresholds mean "a human/agent must look", not an
+  automatic aesthetic failure: judge the actual screenshots and
+  record the verdict. Dynamic content should be stabilized first.
 - Visibility probes omit some offscreen elements, iframes, shadow DOM,
   canvas, animation timing and intentional overlays. Pixel contrast samples
   only simple text on dominant backgrounds (up to 250 rectangles).

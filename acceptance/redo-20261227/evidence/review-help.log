@@ -1,0 +1,10 @@
+$ timeout 30 python3 scripts/review.py --help
+Offline browser review worker invoked by design.py review.
+
+Direct use: review.py --help. Normal entry is
+``design.py review <plan.json|file.html>``; the worker itself takes
+<source> <chromium-executable> <previous-report|""> <baseline|"">.
+Pixel-diff against a baseline only marks findings "review"
+(needs a human look); it never counts as an error by itself.
+
+[exit 0]

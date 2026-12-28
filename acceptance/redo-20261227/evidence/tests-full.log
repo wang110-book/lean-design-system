@@ -1,0 +1,155 @@
+test_bm25_scores_are_exact_including_duplicates_and_ties (test_optimizations.Optimizations.test_bm25_scores_are_exact_including_duplicates_and_ties) ... ok
+test_catalog_rechecked_even_if_metadata_matches (test_optimizations.Optimizations.test_catalog_rechecked_even_if_metadata_matches) ... ok
+test_multi_page_includes_workflow_and_unknown_page_fallback (test_optimizations.Optimizations.test_multi_page_includes_workflow_and_unknown_page_fallback) ... ok
+test_review_source_recheck_and_uncached_fallback (test_optimizations.Optimizations.test_review_source_recheck_and_uncached_fallback) ... FAIL
+test_serial_and_parallel_findings_and_order (test_optimizations.Optimizations.test_serial_and_parallel_findings_and_order) ... FAIL
+test_synonym_gate_preserves_order_and_boundaries (test_optimizations.Optimizations.test_synonym_gate_preserves_order_and_boundaries) ... ok
+test_token_warnings_match_markdown (test_optimizations.Optimizations.test_token_warnings_match_markdown) ... ok
+test_verify_axe_is_active_by_default (test_optimizations.Optimizations.test_verify_axe_is_active_by_default) ... ok
+test_verify_retries_busy_profiles_even_on_failure (test_optimizations.Optimizations.test_verify_retries_busy_profiles_even_on_failure) ... ok
+test_market_and_skill_share_runtime (test_packaging.Packaging.test_market_and_skill_share_runtime) ... ERROR
+test_baseline_and_retest (test_review.Review.test_baseline_and_retest) ... FAIL
+test_blank_and_external_assets (test_review.Review.test_blank_and_external_assets) ... FAIL
+test_invalid_plans_never_pass (test_review.Review.test_invalid_plans_never_pass) ... FAIL
+test_master_consistency_and_grouping (test_review.Review.test_master_consistency_and_grouping) ... FAIL
+test_negative_controls (test_review.Review.test_negative_controls) ... FAIL
+test_no_fake_interaction_pass (test_review.Review.test_no_fake_interaction_pass) ... FAIL
+test_abstain_before_writing (test_runtime.Runtime.test_abstain_before_writing) ... ok
+test_bad_mobile_page (test_runtime.Runtime.test_bad_mobile_page) ... ok
+test_chinese_and_invalid_input (test_runtime.Runtime.test_chinese_and_invalid_input) ... ok
+test_concurrent_writer_and_interrupted_recovery (test_runtime.Runtime.test_concurrent_writer_and_interrupted_recovery) ... ok
+test_constraints_win_over_dials (test_runtime.Runtime.test_constraints_win_over_dials) ... ok
+test_design_tools_and_settings_discovery (test_runtime.Runtime.test_design_tools_and_settings_discovery) ... FAIL
+test_directory_boundary (test_runtime.Runtime.test_directory_boundary) ... ok
+test_save_update_and_backup (test_runtime.Runtime.test_save_update_and_backup) ... ok
+test_tokens_and_no_overwrite (test_runtime.Runtime.test_tokens_and_no_overwrite) ... ok
+test_workflow_overrides_and_exports (test_runtime.Runtime.test_workflow_overrides_and_exports) ... ok
+test_default_legacy_and_saved_precedence (test_settings.Settings.test_default_legacy_and_saved_precedence) ... ok
+test_no_rewrite_or_partial_save (test_settings.Settings.test_no_rewrite_or_partial_save) ... ok
+test_stdio_settings_and_resource (test_settings.Settings.test_stdio_settings_and_resource) ... ok
+
+======================================================================
+ERROR: test_market_and_skill_share_runtime (test_packaging.Packaging.test_market_and_skill_share_runtime)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_packaging.py", line 21, in test_market_and_skill_share_runtime
+    BUILD(skill)
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tools/package_skill.py", line 52, in build
+    git("diff", "--exit-code", "--", *FILES)
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tools/package_skill.py", line 51, in git
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'diff', '--exit-code', '--', 'SKILL.md', 'skill.yaml', 'README.md', 'UPSTREAM.md', 'scripts', 'references', 'upstream']' returned non-zero exit status 1.
+
+======================================================================
+FAIL: test_review_source_recheck_and_uncached_fallback (test_optimizations.Optimizations.test_review_source_recheck_and_uncached_fallback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_optimizations.py", line 186, in test_review_source_recheck_and_uncached_fallback
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : Review dependencies missing. See references/review-guide.md for setup.
+
+
+======================================================================
+FAIL: test_serial_and_parallel_findings_and_order (test_optimizations.Optimizations.test_serial_and_parallel_findings_and_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_optimizations.py", line 97, in test_serial_and_parallel_findings_and_order
+    r = self.invoke("review", str(plan), serial=serial, code=1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_optimizations.py", line 54, in invoke
+    self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+AssertionError: 2 != 1 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_baseline_and_retest (test_review.Review.test_baseline_and_retest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 104, in test_baseline_and_retest
+    ref, report = self.run_review(0)
+                  ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 30, in run_review
+    self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+AssertionError: 0 != 2 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_blank_and_external_assets (test_review.Review.test_blank_and_external_assets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 138, in test_blank_and_external_assets
+    _, empty = self.run_review(1)
+               ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 30, in run_review
+    self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+AssertionError: 1 != 2 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_invalid_plans_never_pass (test_review.Review.test_invalid_plans_never_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 57, in test_invalid_plans_never_pass
+    self.assertIn("Duplicate", self.run_review(2))
+AssertionError: 'Duplicate' not found in 'Review dependencies missing. See references/review-guide.md for setup.\\n\nbrowser review incomplete, check the plan, runtime and references/review-guide.md\n'
+
+======================================================================
+FAIL: test_master_consistency_and_grouping (test_review.Review.test_master_consistency_and_grouping)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 87, in test_master_consistency_and_grouping
+    _, report = self.run_review(1)
+                ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 30, in run_review
+    self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+AssertionError: 1 != 2 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_negative_controls (test_review.Review.test_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 71, in test_negative_controls
+    _, report = self.run_review(1)
+                ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 30, in run_review
+    self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+AssertionError: 1 != 2 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_no_fake_interaction_pass (test_review.Review.test_no_fake_interaction_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 132, in test_no_fake_interaction_pass
+    _, report = self.run_review(1)
+                ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_review.py", line 30, in run_review
+    self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+AssertionError: 1 != 2 : Review dependencies missing. See references/review-guide.md for setup.\n
+browser review incomplete, check the plan, runtime and references/review-guide.md
+
+
+======================================================================
+FAIL: test_design_tools_and_settings_discovery (test_runtime.Runtime.test_design_tools_and_settings_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/lean-design-system-pc/lean-design-system/tests/test_runtime.py", line 186, in test_design_tools_and_settings_discovery
+    self.assertFalse(results[11]["isError"])
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 29 tests in 29.631s
+
+FAILED (failures=9, errors=1)

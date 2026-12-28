@@ -1,0 +1,112 @@
+{
+ "scores": [
+  {
+   "judge": "j1",
+   "task": "H1",
+   "page": "plugin",
+   "total": 35
+  },
+  {
+   "judge": "j1",
+   "task": "H1",
+   "page": "baseline",
+   "total": 30
+  },
+  {
+   "judge": "j1",
+   "task": "H2",
+   "page": "plugin",
+   "total": 34
+  },
+  {
+   "judge": "j1",
+   "task": "H2",
+   "page": "baseline",
+   "total": 29
+  },
+  {
+   "judge": "j1",
+   "task": "H3",
+   "page": "plugin",
+   "total": 36
+  },
+  {
+   "judge": "j1",
+   "task": "H3",
+   "page": "baseline",
+   "total": 31
+  },
+  {
+   "judge": "j2",
+   "task": "H1",
+   "page": "plugin",
+   "total": 34
+  },
+  {
+   "judge": "j2",
+   "task": "H1",
+   "page": "baseline",
+   "total": 31
+  },
+  {
+   "judge": "j2",
+   "task": "H2",
+   "page": "plugin",
+   "total": 35
+  },
+  {
+   "judge": "j2",
+   "task": "H2",
+   "page": "baseline",
+   "total": 30
+  },
+  {
+   "judge": "j2",
+   "task": "H3",
+   "page": "plugin",
+   "total": 35
+  },
+  {
+   "judge": "j2",
+   "task": "H3",
+   "page": "baseline",
+   "total": 30
+  },
+  {
+   "judge": "j3",
+   "task": "H1",
+   "page": "plugin",
+   "total": 36
+  },
+  {
+   "judge": "j3",
+   "task": "H1",
+   "page": "baseline",
+   "total": 29
+  },
+  {
+   "judge": "j3",
+   "task": "H2",
+   "page": "plugin",
+   "total": 33
+  },
+  {
+   "judge": "j3",
+   "task": "H2",
+   "page": "baseline",
+   "total": 28
+  },
+  {
+   "judge": "j3",
+   "task": "H3",
+   "page": "plugin",
+   "total": 34
+  },
+  {
+   "judge": "j3",
+   "task": "H3",
+   "page": "baseline",
+   "total": 32
+  }
+ ]
+}
