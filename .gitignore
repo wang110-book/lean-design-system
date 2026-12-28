@@ -7,3 +7,4 @@ __pycache__/
 .design-probe-*.html
 Thumbs.db
 .DS_Store
+dist/

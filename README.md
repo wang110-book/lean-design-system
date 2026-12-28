@@ -38,6 +38,19 @@ each; boilerplate/summary notes are recorded and pulled on demand via
 `design.py report` / MCP `get_report`, or shown with `--verbose`. Query budget is difficulty-adaptive:
 avoid duplicate queries, no fixed total cap; no process reporting.
 
+## Repository Layout
+
+| Path | Purpose |
+| --- | --- |
+| `SKILL.md`, `skill.yaml` | Agent Skill entry point (slimmed to 4,771 B) and metadata |
+| `assets/logo.svg` | Shared 128×128 plugin brand icon (light/dark legible) |
+| `scripts/` | Wrapper CLI (`design.py`), MCP server (`mcp_server.py`), intent routing (`recommend.py`), browser review (`review.py`, `review_probe.js`), installer (`install.py`), corpus updater (`update_corpus.py`), registry cache (`registries_fetch.py`) |
+| `references/` | On-demand guides (`craft-guide.md`, `persist-guide.md`, `review-guide.md`, `integration.md`, `prompt-quality.md`, `quick-reference.md`, `registries.json`, `zh-keywords.json`) |
+| `tools/package_skill.py` | Builds clean `skill`, `--plugin`, and `--marketplace` ZIP archives for Antigravity, Codex, and ZCode |
+| `tests/` | Automated regression suite (75 unit tests + `prompt_matrix.py`) |
+| `upstream/` | Vendored MIT/MPL-2.0 design data & `axe-core` (see `UPSTREAM.md`) |
+| `acceptance/` | Fixtures, hardened `score.py`, and archived verification summaries — see [acceptance/README.md](acceptance/README.md) |
+
 ## Matching a design to a brief
 
 Name the screen first, then the industry and any explicit constraints.
@@ -103,10 +116,23 @@ the skill and MCP tools together. The **skill-only** archive is for hosts
 that only load Agent Skills or already have a separate MCP registration.
 Avoid registering both copies of the same service.
 
-### 本地插件市场
+### 本地插件市场与三平台标准打包
 
-将 `lean-tools-windows.zip` 解压到稳定的短路径，保留隐藏目录。运行环境需要能在
-PATH 中找到 Python 3.10+ 的 `python`。检查功能依赖见[审查说明](references/review-guide.md)。
+从干净的 Git 仓库构建三种分发包（`dist/` 已加入 `.gitignore`）：
+
+```powershell
+python -I -B -X utf8 tools/package_skill.py dist/skill.zip
+python -I -B -X utf8 tools/package_skill.py --plugin dist/plugin.zip
+python -I -B -X utf8 tools/package_skill.py --marketplace dist/market.zip
+```
+
+插件包同时包含三家官方规范清单与共享图标 `assets/logo.svg`：
+
+- **Antigravity**：根目录 `plugin.json` + `.antigravity-plugin/plugin.json`（含 `displayName`、`logo`、3 条 `suggestedPrompts`）与 `mcp_config.json`（服务名 `ui`）。
+- **Codex**：`.codex-plugin/plugin.json`（含 `license`、`keywords`、`interface` / `composerIcon` / `defaultPrompt`）与 `.codex-plugin/mcp.json`（服务名 `lean-ui`）。
+- **ZCode**：`.zcode-plugin/plugin.json`（含 `description_i18n`、`license`）与 `.zcode-plugin/mcp.json`（服务名 `lean-ui`）。
+
+将市场包解压到稳定的短路径并保留隐藏目录（需要 PATH 中存在 Python 3.10+ 的 `python`；检查依赖见[审查说明](references/review-guide.md)）：
 
 | 宿主 | 选择的本地目录 |
 | --- | --- |
@@ -182,11 +208,7 @@ tool, malformed plans, negative controls and image comparisons.
 the same tools. See `references/mcp-config.example.json` for a client
 config snippet; adjust the path to where you installed the skill.
 
-The historical design comparisons used development tasks. They do not
-establish a statistically significant improvement on unseen tasks. See
-[the acceptance criteria](ACCEPTANCE.md) for the evidence required for
-both design quality and cost. Run the additional prompt checks with
-python -I -X utf8 tests/prompt_matrix.py.
+Latest consolidated verification summary: [acceptance/v1.1.1-20261228/SUMMARY.md](acceptance/v1.1.1-20261228/SUMMARY.md) (index: [acceptance/README.md](acceptance/README.md)). See [the acceptance criteria](ACCEPTANCE.md) for the evidence required for both design quality and cost. Run the additional prompt checks with `python -I -B -X utf8 tests/prompt_matrix.py`.
 
 ## Docs
 
