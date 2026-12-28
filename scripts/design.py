@@ -70,6 +70,12 @@
   design.py validate
       Upstream data validator plus local reference checks, output capped.
   design.py report [--json] [--clear] [--all]
+  design.py feedback <record|stats|clear> [options]
+      Opt-in local feedback log (never uploads). Record with
+      --query, --domain, --picked, --rating good|bad [--route] [--note].
+  design.py search ... [--semantic] [--rerank]
+      Optional offline semantic retrieval / cross-encoder reranking
+      (uses local HuggingFace cache only; default stays stdlib BM25F).
       On-demand summary interface: notes recorded by recent runs
       in this directory tree (--all for every project).
       In-role prompts that affect the current decision (translation,
@@ -405,6 +411,47 @@ def _flush_report_log():
 
 import atexit as _atexit
 _atexit.register(_flush_report_log)
+
+def cmd_feedback(args):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "feedback", os.path.join(ROOT, "scripts", "feedback.py"))
+    fb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fb)
+    if not args or args[0] not in ("record", "stats", "clear"):
+        fail("usage: design.py feedback <record|stats|clear> [options]")
+    sub = args[0]
+    if sub == "stats":
+        if len(args) != 1:
+            fail("usage: design.py feedback stats")
+        print(json.dumps(fb.feedback_stats(), ensure_ascii=False, indent=2))
+        return
+    if sub == "clear":
+        if len(args) != 1:
+            fail("usage: design.py feedback clear")
+        removed = fb.clear_feedback()
+        print("feedback cleared" if removed else "no feedback file present")
+        return
+    opts, pos = parse_args(args[1:], {
+        "query": ["--query"], "domain": ["--domain", "-d"],
+        "picked": ["--picked"], "rating": ["--rating"],
+        "route": ["--route"], "note": ["--note"],
+    }, {})
+    if pos:
+        fail("usage: design.py feedback record --query <q> --domain <d> --picked <item> --rating good|bad [--route <r>] [--note <n>]")
+    try:
+        entry = fb.record_feedback(
+            opts.get("query", ""),
+            opts.get("domain", ""),
+            opts.get("picked", ""),
+            opts.get("rating", ""),
+            route=opts.get("route"),
+            note=opts.get("note"),
+        )
+    except ValueError as exc:
+        fail(str(exc))
+    print(json.dumps(entry, ensure_ascii=False))
+
 
 def cmd_report(args):
     """On-demand report: advisory notes from recent runs, pulled
@@ -1110,7 +1157,7 @@ def _all_system_warnings(out, query):
                  "hardcode light colours (card/input/modal), derive them "
                  "from palette tokens and check border visibility.")
 
-def run_capture(script, args, *, payload=None):
+def run_capture(script, args, *, payload=None, use_site=False):
     directory = os.path.dirname(__file__) if payload is not None else UPSTREAM
     path = os.path.join(directory, script)
     if not os.path.isfile(path):
@@ -1120,21 +1167,34 @@ def run_capture(script, args, *, payload=None):
         for _k in list(env):
             if _k.startswith("_DESIGN_INCLUDED"):
                 env.pop(_k, None)
-        # These workers use only stdlib and the vendored scripts. Skip
-        # system site hooks. Upstream entry points need their sibling imports.
-        return subprocess.run([sys.executable] + (["-I"] if payload is not None else [])
-                              + ["-S", "-X", "utf8", path] + args, input=payload,
+        # Default workers use only stdlib and vendored scripts. Optional
+        # semantic/rerank mode explicitly enables site-packages.
+        py_flags = ["-X", "utf8"] if use_site else ((["-I"] if payload is not None else []) + ["-S", "-X", "utf8"])
+        return subprocess.run([sys.executable] + py_flags + [path] + args, input=payload,
                               capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=30, env=env,
+                              errors="replace", timeout=60 if use_site else 30, env=env,
                               preexec_fn=None if os.name == "nt" else _pdeath_preexec)
     except subprocess.TimeoutExpired:
         fail("upstream command timed out after 30s, narrow the query")
+
+def _ranked_search(query, domain, limit, as_json, *, raw=None, semantic=False, rerank=False):
+    use_sem = bool(semantic or rerank)
+    return run_capture(
+        "retrieval.py",
+        [],
+        payload=json.dumps(dict(
+            query=query, domain=domain, limit=limit, json=as_json, raw=raw,
+            semantic=use_sem, rerank=bool(rerank),
+        )),
+        use_site=use_sem,
+    )
+
 
 def cmd_search(args):
     opts, pos = parse_args(args,
         {"domain": ["--domain", "-d"], "stack": ["--stack", "-s"],
          "max": ["--max-results", "-n"]},
-        {"json": ["--json"]})
+        {"json": ["--json"], "semantic": ["--semantic"], "rerank": ["--rerank"]})
     if len(pos) != 1:
         fail('usage: design.py search "<query>" [--domain ux] [--stack shadcn] [-n 3]')
     check_text(pos[0], "query")
@@ -1158,15 +1218,19 @@ def cmd_search(args):
     if "domain" not in opts and "stack" not in opts:
         tip("warning: no --domain given, upstream auto-detection often "
               "picks the wrong domain. Pass an explicit domain.")
-    pos[0] = warnings(pos[0])
-    cmd = [pos[0], "--max-results", n]
-    if "domain" in opts:
-        cmd += ["--domain", opts["domain"]]
+    translated = warnings(pos[0])
     if "stack" in opts:
-        cmd += ["--stack", opts["stack"]]
-    if opts.get("json"):
-        cmd.append("--json")
-    r = run_capture("search.py", cmd)
+        cmd = [translated, "--max-results", n, "--stack", opts["stack"]]
+        if opts.get("json"):
+            cmd.append("--json")
+        r = run_capture("search.py", cmd)
+    else:
+        use_sem = bool(opts.get("semantic") or opts.get("rerank") or os.environ.get("DESIGN_SEMANTIC") == "1")
+        use_rerank = bool(opts.get("rerank") or os.environ.get("DESIGN_SEMANTIC_RERANK") == "1")
+        r = _ranked_search(
+            translated, opts.get("domain"), int(n), bool(opts.get("json")),
+            raw=pos[0], semantic=use_sem, rerank=use_rerank,
+        )
     # check_text already rejects line-separator/bidi chars in the
     # query; escape them in upstream output too, before splitlines()
     # could turn an echoed one into a real newline forging a line.
@@ -1291,8 +1355,12 @@ def _craft_token_export(out, fmt, still=False):
             warn("warning: dtcg export was not parseable JSON, craft "
                  "tokens not added; check the export manually")
             return out
-        return json.dumps(_craft_dtcg_inject(data, still), indent=2,
-                          ensure_ascii=False) + "\n"
+        rendered = json.dumps(_craft_dtcg_inject(data, still), indent=2,
+                              ensure_ascii=False) + "\n"
+        if len(rendered) > 5900:
+            rendered = json.dumps(_craft_dtcg_inject(data, still),
+                                  separators=(",", ":"), ensure_ascii=False) + "\n"
+        return rendered
     return out
 
 def _designmd_from_markdown(text, project):
@@ -1685,14 +1753,14 @@ def _recommendation(query, batch=None):
     def product_lookup(terms):
         if batch is not None and terms in batch["products"]:
             return batch["products"][terms]
-        result = run_capture("search.py", [terms, "--domain", "product", "-n", "1", "--json"])
+        result = _ranked_search(terms, "product", 5, True, raw=query)
         if result.returncode:
             fail("product lookup failed, run validate")
         try:
             rows = json.loads(result.stdout).get("results", [])
         except ValueError:
             fail("invalid catalog response, run validate")
-        product = rows[0]["Product Type"] if rows else None
+        product = tuple(row["Product Type"] for row in rows)
         if batch is not None:
             batch["products"][terms] = product
         return product
@@ -1737,6 +1805,18 @@ def _catalog_digest(batch=None, *, verify=False):
         if not verify:
             batch.update(catalog_stamp=stamp, catalog_digest=result)
     return result
+
+
+def _normalize_brand_hex(val):
+    if not isinstance(val, str):
+        fail(f"invalid --brand colour {val!r}, expected #RGB or #RRGGBB")
+    m = re.fullmatch(r"#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", val.strip())
+    if not m:
+        fail(f"invalid --brand colour {val!r}, expected #RGB or #RRGGBB")
+    raw = m.group(1).upper()
+    if len(raw) == 3:
+        raw = "".join(ch * 2 for ch in raw)
+    return "#" + raw
 
 
 def cmd_system(args, _windows_chain=None):
@@ -1811,6 +1891,8 @@ def cmd_system(args, _windows_chain=None):
                 fail(f"invalid --lang value: {_lang_v!r}")
         if "tokens" in _opts and _opts["tokens"].lower() not in ("dtcg", "css", "designmd"):
             fail("tokens must be dtcg, css or designmd")
+        if "brand" in _opts:
+            _opts["brand"] = _normalize_brand_hex(_opts["brand"])
         for _k in ("variance", "motion", "density"):
             if _k in _opts and not (re.fullmatch(r"[0-9]{1,3}", _opts[_k])
                                     and 1 <= int(_opts[_k]) <= 10):
@@ -2210,7 +2292,7 @@ def cmd_system(args, _windows_chain=None):
         {"project": ["--project-name", "-p"], "output": ["--output-dir", "-o"],
          "page": ["--page"], "tokens": ["--tokens"],
          "variance": ["--variance"], "motion": ["--motion"],
-         "density": ["--density"], "lang": ["--lang"]},
+         "density": ["--density"], "lang": ["--lang"], "brand": ["--brand"]},
         {"persist": ["--persist"], "force": ["--force"]})
     if len(pos) != 1:
         fail('usage: design.py system "<product> <industry> <keywords>" [-p Name] [--persist --output-dir <root>]')
@@ -2256,6 +2338,8 @@ def cmd_system(args, _windows_chain=None):
         opts["tokens"] = opts["tokens"].lower()
     if "tokens" in opts and opts["tokens"] not in ("dtcg", "css"):
         fail("tokens must be dtcg, css or designmd")
+    if "brand" in opts:
+        opts["brand"] = _normalize_brand_hex(opts["brand"])
     for key in ("variance", "motion", "density"):
         if key in opts and not (re.fullmatch(r"[0-9]{1,3}", opts[key]) and 1 <= int(opts[key]) <= 10):
             fail(f"{key} must be 1-10")
@@ -2395,6 +2479,8 @@ def cmd_system(args, _windows_chain=None):
     if opts.get("persist") and _batch is None:
         _TIP_BUFFER = []
     policy, plan = _recommendation(pos[0], _batch)
+    if opts.get("brand"):
+        tip(f"brand: {opts['brand']} (OKLCH tonal palette & WCAG contrast derivation)")
     still = "motion" in plan["avoid"]
     if still and opts.get("motion"):
         tip("warning: explicit no-motion requirement overrides --motion")
@@ -2545,6 +2631,7 @@ def cmd_system(args, _windows_chain=None):
                      if t.strip(".,;:!?\"\'")),
             safe_slug(opts.get("project", "")), _lang,
             _dial("variance"), _dial("motion"), _dial("density"),
+            opts.get("brand", ""),
             _data_hash[:16], policy.REVISION, json.dumps(plan, sort_keys=True)]).encode()).hexdigest()[:16]
         if _batch is not None and _batch.get("fingerprint", pre_fingerprint) != pre_fingerprint:
             fail("generation inputs changed during multi-page save; retry the whole command")
@@ -3433,7 +3520,10 @@ def cmd_reference(keyword, offset=0):
                  "动效 token", "键盘可达", "状态完整", "landing",
                  "落地页", "营销页", "单强调色", "placeholders", "placeholder",
                  "missing assets", "screenshot self-review",
-                 "self-review", "占位", "截图自查")
+                 "self-review", "占位", "截图自查",
+                 "aesthetic", "aesthetics", "slop", "anti-slop",
+                 "critique", "visual quality", "color harmony",
+                 "审美", "去ai味", "模板感", "视觉质量", "色彩协调")
     _fname = ("persist-guide.md" if keyword.lower() in _persist_kw
               else "craft-guide.md" if keyword.lower() in _craft_kw
               else "quick-reference.md")
@@ -3489,7 +3579,19 @@ def cmd_reference(keyword, offset=0):
                "motion tokens": "motion elevation radius tokens",
                "动效 token": "motion elevation radius tokens",
                "keyboard craft": "keyboard reachability",
-               "键盘可达": "keyboard reachability"}
+               "键盘可达": "keyboard reachability",
+               "aesthetic": "aesthetic critique and anti-slop",
+               "aesthetics": "aesthetic critique and anti-slop",
+               "slop": "aesthetic critique and anti-slop",
+               "anti-slop": "aesthetic critique and anti-slop",
+               "critique": "aesthetic critique and anti-slop",
+               "visual quality": "aesthetic critique and anti-slop",
+               "color harmony": "aesthetic critique and anti-slop",
+               "审美": "aesthetic critique and anti-slop",
+               "去ai味": "aesthetic critique and anti-slop",
+               "模板感": "aesthetic critique and anti-slop",
+               "视觉质量": "aesthetic critique and anti-slop",
+               "色彩协调": "aesthetic critique and anti-slop"}
     if norm(keyword) in ("craft", "质感"):
         _heads = [sec.splitlines()[0].lstrip("# ").strip()
                   for sec in sections[1:]]
@@ -6836,6 +6938,11 @@ def cmd_validate():
                 os.path.join("scripts", "_shared.py"),
                 os.path.join("scripts", "browser_settings.py"),
                 os.path.join("scripts", "recommend.py"),
+                os.path.join("scripts", "retrieval.py"),
+                os.path.join("scripts", "color_science.py"),
+                os.path.join("scripts", "aesthetics.py"),
+                os.path.join("scripts", "semantic.py"),
+                os.path.join("scripts", "feedback.py"),
                 os.path.join("scripts", "review.py"),
                 os.path.join("scripts", "review_probe.js"),
                 os.path.join("scripts", "review_report.html"),
@@ -7179,11 +7286,13 @@ def _main():
             cmd_validate()
         elif args[0] == "report":
             cmd_report(args[1:])
+        elif args[0] == "feedback":
+            cmd_feedback(args[1:])
         else:
             import difflib as _dl
             _cmds = ["search", "system", "registries", "reference",
                      "verify", "review", "master", "validate", "report",
-                     "screenshot"]
+                     "screenshot", "feedback"]
             _near = _dl.get_close_matches(args[0], _cmds, n=1)
             print(f"unknown command: {args[0]}" +
                   (f" — did you mean {_near[0]}?" if _near else "") +

@@ -44,10 +44,10 @@ avoid duplicate queries, no fixed total cap; no process reporting.
 | --- | --- |
 | `SKILL.md`, `skill.yaml` | Agent Skill entry point (slimmed to 4,771 B) and metadata |
 | `assets/logo.svg` | Shared 128×128 plugin brand icon (light/dark legible) |
-| `scripts/` | Wrapper CLI (`design.py`), MCP server (`mcp_server.py`), intent routing (`recommend.py`), browser review (`review.py`, `review_probe.js`), installer (`install.py`), corpus updater (`update_corpus.py`), registry cache (`registries_fetch.py`) |
+| `scripts/` | Wrapper CLI (`design.py`), MCP server (`mcp_server.py`), intent routing (`recommend.py`), ranked retrieval (`retrieval.py`), optional offline semantic search (`semantic.py`), opt-in feedback log (`feedback.py`), OKLCH brand palette (`color_science.py`), visual aesthetics (`aesthetics.py`), browser review (`review.py`, `review_probe.js`), installer (`install.py`), corpus updater (`update_corpus.py`), registry cache (`registries_fetch.py`) |
 | `references/` | On-demand guides (`craft-guide.md`, `persist-guide.md`, `review-guide.md`, `integration.md`, `prompt-quality.md`, `quick-reference.md`, `registries.json`, `zh-keywords.json`) |
 | `tools/package_skill.py` | Builds clean `skill`, `--plugin`, and `--marketplace` ZIP archives for Antigravity, Codex, and ZCode |
-| `tests/` | Automated regression suite (75 unit tests + `prompt_matrix.py`) |
+| `tests/` | Automated regression suite (`unittest` discovery and `prompt_matrix.py`) |
 | `upstream/` | Vendored MIT/MPL-2.0 design data & `axe-core` (see `UPSTREAM.md`) |
 | `acceptance/` | Fixtures, hardened `score.py`, and archived verification summaries — see [acceptance/README.md](acceptance/README.md) |
 
@@ -73,6 +73,24 @@ screen types override generic product defaults. Named styles take priority
 over variance. A no-animation request overrides the motion dial and sets
 duration tokens to zero. Named page overrides can choose another workflow
 while inheriting the master palette. Raw `search` is still a keyword lookup.
+
+A timetable, itinerary or overlapping time slots suggest a schedule with
+aligned intervals and a chronological mobile list. Request a booking or
+reservation to get availability and confirmation steps. A landing page
+about a scheduler still gets a marketing layout. For a records workflow,
+name both the data and the action, such as “edit supplier records”.
+
+For supported workflows, requests such as “archive records” or
+“permanently delete records” can add one relevant interaction guideline
+from the local UX catalog to the Markdown output. The CLI and persisted
+`MASTER.md` include the first-screen guidance. Token exports keep their
+original format. Pass `--brand <#RRGGBB>` (or MCP `brand`) to derive a
+harmonised OKLCH tonal ramp (`50..950`), interaction states and
+WCAG-verified light/dark palette tokens from an existing brand colour.
+Pass `--semantic` or `--rerank` on `search` to opt into local-cache-only
+bi-encoder / cross-encoder ranking when optional ML packages are installed
+(default remains stdlib BM25F). Use `design.py feedback <record|stats|clear>`
+for opt-in local rating storage (never uploads).
 
 For an unrecognized brief or conflicting constraints the generator can
 exit 1 before writing. Clarify the target screen, choose one style and

@@ -31,7 +31,7 @@ def _load_shared():
     return module
 
 _shared = _load_shared()
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 PROTOCOL = "2025-06-18"
 SUPPORTED = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 SETTINGS_UI = {"uri": "ui://lean-design-system/settings.html",
@@ -143,6 +143,8 @@ TOOLS = [
             "density": {"type": "integer", "minimum": 1, "maximum": 10},
             "lang": _str("Language tag such as zh-Hans for CJK fonts.",
                          maxLength=20),
+            "brand": _str("Optional brand hex colour (#RGB or #RRGGBB) to derive a harmonised tonal palette.",
+                          maxLength=16),
         }, ["query"]),
         "annotations": {"readOnlyHint": False, "destructiveHint": True,
                         "openWorldHint": False},
@@ -479,6 +481,8 @@ def call_tool(name, args):
                 argv += [f"--{dial}", str(args[dial])]
         if args.get("lang"):
             argv += ["--lang", args["lang"]]
+        if args.get("brand"):
+            argv += ["--brand", args["brand"]]
         return run_design(argv, timeout=300)
     if name == "list_registries":
         argv = ["registries"]

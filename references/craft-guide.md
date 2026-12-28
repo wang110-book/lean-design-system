@@ -366,3 +366,32 @@ Displaced from `SKILL.md` to keep resident context lean — read on demand:
   tabular records keeping identifier + key status visible on 390px
   without horizontal scroll, or stacked summary rows) — never narrow
   vertical micro-specialization.
+
+### Aesthetic critique and anti-slop
+
+Separate **compliance** (`verify` / `review` errors) from **visual critique**
+(advisory notes in `review` reports under `aesthetics`). Calibrate density
+and restraint to the product archetype — dense monitoring dashboards and
+editorial portfolios do not share one clutter threshold.
+
+- **Brand palette derivation (`--brand #RRGGBB`)**: when the user already
+  has a brand colour, derive tinted neutrals, split-complementary accents,
+  harmonized semantic reds, tonal stops (`50..950`), and hover/active states
+  in OKLCH with WCAG contrast verified on both light and dark surfaces.
+- **Anti-slop checks** (fix unless the brand explicitly requests them):
+  - Avoid cliché **purple-indigo-blue gradients** across generic headers or
+    buttons; prefer crisp neutral surfaces and one deliberate brand accent.
+  - Avoid **nested bordered/shadowed cards** (card inside card); group inner
+    items with spacing, subtle dividers, or slight surface tint shifts.
+  - Avoid putting a **rounded colored icon badge** above every heading; rely
+    on typographic hierarchy and breathing room.
+  - Avoid **desaturated gray text on tinted/colored backgrounds**; tint
+    secondary copy toward the container hue or use high-contrast neutral ink.
+- **Visual hierarchy & rhythm**: keep one leading primary CTA above the fold
+  (demote secondary actions to outline, ghost, or text links), maintain a
+  clear H1-to-body scale (typically `1.6x–2.5x`), consolidate font sizes onto
+  a tight scale (`<=8` distinct sizes), and break walls of `6+` identical
+  cards with grouping, featured sizing, or compact list/table rows.
+- **AIM-inspired balance metrics**: `whitespace_ratio`, `edge_density`,
+  `chromatic_hues`, and `balance_x` flag crowding, competing accent hues,
+  and lopsided wide layouts as prompts for human/agent screenshot review.

@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "lean-design-system"
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 MARKET = "lean-tools"
 FILES = ("SKILL.md", "skill.yaml", "README.md", "UPSTREAM.md", "INSTALL.md", "LICENSE", "ACCEPTANCE.md", "scripts", "references", "upstream")
 
@@ -109,6 +109,9 @@ def build(dest, *, plugin=False, marketplace=False, python="python"):
     git("diff", "--exit-code", "--", *FILES)
     names = git("ls-files", "-z", "--", *FILES).decode("utf8").strip("\0").split("\0")
     required = {*FILES[:4], "scripts/design.py", "scripts/mcp_server.py", "scripts/settings.html",
+                "scripts/recommend.py", "scripts/retrieval.py",
+                "scripts/color_science.py", "scripts/aesthetics.py",
+                "scripts/semantic.py", "scripts/feedback.py",
                 "scripts/browser_settings.py", "scripts/_shared.py", "scripts/install.py",
                "scripts/update_corpus.py", "scripts/registries_fetch.py", "upstream/axe-core/LICENSE", "upstream/ui-ux-pro-max/LICENSE"}
     if not required.issubset(names):

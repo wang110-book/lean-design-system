@@ -258,7 +258,8 @@ def system_arg_tokens(args):
                    "--output-dir": "output", "-o": "output",
                    "--page": "page", "--tokens": "tokens",
                    "--variance": "variance", "--motion": "motion",
-                   "--density": "density", "--lang": "lang"}
+                   "--density": "density", "--lang": "lang",
+                   "--brand": "brand"}
     bool_flags = {"--persist": "persist", "--force": "force"}
     i = 0
     while i < len(args):

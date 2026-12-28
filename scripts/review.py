@@ -31,16 +31,17 @@ import stat
 import tempfile
 from urllib.parse import quote, unquote, urlsplit
 
-def _load_shared():
+def _load_sibling(name):
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "_shared", str(Path(__file__).with_name("_shared.py")))
+        name, str(Path(__file__).with_name(name + ".py")))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-_shared = _load_shared()
+_shared = _load_sibling("_shared")
+_aesthetics = _load_sibling("aesthetics")
 
 _missing = []
 try:
@@ -455,6 +456,8 @@ async def review_view(browser, root, folder, plan, baseline, index, item, width,
         issue(**problem)
     view["text_samples"] = state["textCount"]
     view["contrast_checked"] = inspect_pixels(image, state["textSamples"], issue)
+    view["aesthetics"] = _aesthetics.evaluate_view(
+        state.get("aesthetic") or {}, _aesthetics.analyze_image(image), width)
     view["component_keys"] = sorted(state["styles"])
     view["tokens"] = state["variables"]
     if all(hi-lo < 3 for lo, hi in image.getextrema()):
@@ -721,6 +724,10 @@ LABELS = {
     "interaction": ("交互检查失败", "复现指定步骤，检查事件、状态变化、焦点与遮挡。"),
     "offline": ("外部资源被阻止", "将所需资源放入本地项目后复测。"),
     "runtime": ("资源或脚本异常", "检查本地文件路径与脚本运行错误。"),
+    "anti-slop": ("审美反模式提示", "核对是否需要去模板化，保持品牌特征与清晰层级。"),
+    "structure": ("结构重复提示", "考虑分组、主次尺寸变化或改用列表/表格呈现。"),
+    "typography": ("字号碎片提示", "收敛到统一的字号阶梯。"),
+    "aim": ("计算式视觉指标提示", "结合产品类型判断是否需要调整密度、色相或重心。"),
 }
 
 
@@ -781,8 +788,41 @@ def report_html(report):
                      f'<em class="{level}">{label} · {view["width"]} px</em>'
                      f'<h2>{esc(view.get("name",view["page"]))}</h2>'
                      f'<small>{esc(view["page"])} · {caption}</small><ul>{"".join(details)}</ul></aside></article>')
+    aesth_html = ""
+    aesth_data = report.get("aesthetics") or {}
+    aesth_adv = aesth_data.get("advisories") or []
+    aesth_sum = aesth_data.get("summary") or {}
+    if aesth_sum or aesth_adv:
+        metric_parts = []
+        if "avg_whitespace_ratio" in aesth_sum:
+            metric_parts.append(f"<span>平均留白率 <code>{aesth_sum['avg_whitespace_ratio']:.1%}</code></span>")
+        if "avg_edge_density" in aesth_sum:
+            metric_parts.append(f"<span>平均边缘密度 <code>{aesth_sum['avg_edge_density']:.3f}</code></span>")
+        if "max_chromatic_hues" in aesth_sum:
+            metric_parts.append(f"<span>显著色相带峰值 <code>{aesth_sum['max_chromatic_hues']}</code></span>")
+        if "max_balance_x" in aesth_sum:
+            metric_parts.append(f"<span>水平重心偏移峰值 <code>{aesth_sum['max_balance_x']:.3f}</code></span>")
+        adv_items = []
+        for item in aesth_adv:
+            kind = item["rule"].partition(":")[0]
+            label = LABELS.get(kind, (item["rule"], ""))[0]
+            adv_items.append(
+                f'<li><b class="review">{esc(label)} · {esc(item["rule"])}</b> '
+                f'· <code>{esc(item["page"])} {item["width"]}px</code> '
+                f'<code>{esc(item["target"])}</code> '
+                f'<div>实际值 <code>{esc(item["actual"])}</code> / 建议 <code>{esc(item["expected"])}</code></div>'
+                f'{esc(item["fix"])}</li>'
+            )
+        aesth_list = f"<ul>{''.join(adv_items)}</ul>" if adv_items else ""
+        aesth_html = (
+            '<section id="aesthetics" aria-label="审美与视觉质量复核">'
+            '<h2>审美与视觉质量参考（非阻塞）</h2>'
+            f'<div class="aim-metrics">{"".join(metric_parts)}</div>'
+            f'{aesth_list}</section>'
+        )
     values = {"TITLE":title, "SUMMARY":" ".join(summary),
               "METRICS":"".join(f"<div>{label}<strong>{value}</strong></div>" for value,label in metrics),
+              "AESTHETICS":aesth_html,
               "WIDTHS":"".join(f'<option value="{w}">{w} px</option>' for w in sorted({v["width"] for v in views})),
               "CARDS":"".join(cards)}
     template = Path(__file__).with_name("review_report.html").read_text("utf8")
@@ -818,6 +858,21 @@ def publish(folder, report):
                      f"{item['flow']} {item['rule']} {item['target']} | "
                      f"got {str(item['actual'])[:180]} | want {str(item['expected'])[:180]} | "
                      f"{item['fix']} ({item['image']})")
+    aesth = report.get("aesthetics") or {}
+    aesth_adv = aesth.get("advisories") or []
+    if aesth_adv:
+        aesth_sum = aesth.get("summary") or {}
+        lines.append(
+            f"Aesthetics advisory (non-blocking): {len(aesth_adv)} note(s) | "
+            f"whitespace={aesth_sum.get('avg_whitespace_ratio', 0)} "
+            f"edge={aesth_sum.get('avg_edge_density', 0)} "
+            f"hues={aesth_sum.get('max_chromatic_hues', 0)}"
+        )
+        for item in aesth_adv[:6]:
+            lines.append(
+                f"[aesthetic] {item['page']} {item['width']}px {item['rule']} "
+                f"{item['target']} | {item['fix']}"
+            )
     _shared.atomic_write_text(folder / "report.json",
                               json.dumps(report, ensure_ascii=False, indent=2))
     _shared.atomic_write_text(folder / "feedback.txt", "\n".join(lines))
@@ -860,6 +915,7 @@ async def main():
                   status="issues" if any(i["level"] == "error" for i in issues) else ("review" if issues else "pass"),
                   multi=max(groups.values()) > 1, groups=groups, views=views, flows=flows, issues=issues,
                   untested=[p["path"] for p in plan["pages"] if not p["flows"]],
+                  aesthetics=_aesthetics.summarize_report(views),
                   previous=previous or None, baseline=baseline or None)
     if old:
         was = {i["id"] for i in old["issues"]}

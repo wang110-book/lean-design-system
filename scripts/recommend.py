@@ -26,7 +26,7 @@ import unicodedata
 UPSTREAM = Path(__file__).resolve().parents[1] / "upstream/ui-ux-pro-max"
 # Revision is part of the persist fingerprint. Changing a layout must not silently
 # mix old masters and overrides with new ones.
-REVISION = "intent-v2"
+REVISION = "intent-v4"
 
 # Each task supplies a catalog search seed, a default catalog style and a workflow.
 # Industry and visual adjectives alone should never select an application layout.
@@ -53,6 +53,9 @@ WORKFLOWS = {
                  "Browse > Product details > Cart items > Quantity and totals > Checkout", "Review items and update quantities"),
     "booking": ("booking appointment app", "minimalism-and-swiss-style", "Appointment Booking",
                 "Service > Availability > Time slot > Contact details > Confirmation", "Confirm or reschedule an appointment"),
+    "schedule": ("Calendar & Scheduling App", "flat-design", "Schedule / Agenda",
+                 "Date and resource filters > Time intervals by resource > Item details > Conflict review",
+                 "Compare times and resolve overlaps before changing the plan"),
     "checkout": ("e-commerce", "flat-design", "Checkout",
                  "Order summary > Delivery > Payment > Review > Confirmation", "Confirm order with the full price visible"),
     "app": ("productivity tool", "flat-design", "Application Workspace",
@@ -74,6 +77,7 @@ FIRST_SCREEN = {
     "docs": "Show article title, first section and search trigger above the fold; collapse navigation tree into a drawer on 390px.",
     "commerce": "Show product/cart items and clear total/CTA above the fold; avoid tall promotional headers pushing items down.",
     "booking": "Prioritize the availability/schedule grid or time slots at scroll=0 on 390px and 1280px; keep confirmation/details panel compact, collapsible, or below/docked without covering slots.",
+    "schedule": "Show the active date and first time intervals at scroll=0. Align resources on one time axis; on 390px use a chronological list with start/end, resource and conflicts visible.",
     "checkout": "Show active step fields, live total and primary Continue/Confirm button at scroll=0; keep full summary compact on 390px.",
     "app": "Lead with the user's primary list, queue or workspace at scroll=0; keep secondary controls, summaries and creation forms compact or toggleable on 390px.",
     "marketing": "Lead with value proposition, real product preview and one clear CTA above the fold; keep nav single-row on 390px.",
@@ -83,9 +87,9 @@ FIRST_SCREEN = {
 TERMS = {
     "marketing": ("landing(?: page)?|marketing (?:site|page|website)|homepage|home page|website|waitlist|promo page|product showcase|pricing page", "官网|网站|介绍页|营销落地页|落地页|宣传页|营销页|产品展示页|推广页|着陆页"),
     "settings": ("settings?|preferences|account configuration", "设置|偏好|配置页"),
-    "auth": ("log[ -]?in|sign[ -]?(?:in|up)|registration|authentication|password reset", "登录|登陆页|注册|找回密码"),
+    "auth": ("log[ -]?in|sign[ -]?(?:in|up)|registration|authentication|password reset|account recovery", "登录|登陆页|注册|找回密码|账户恢复"),
     "commerce": ("shopping cart|storefront|product listing", "购物车|商品列表|商城"),
-    "booking": ("booking(?: (?:form|app|system|timetable|grid|calendar))?|appointment(?: (?:app|booking))?|reservation(?: (?:form|system|grid))?|schedul(?:ing|er)(?: (?:grid|timetable|board|view))?", "预约|预订|排期|排班|日程表"),
+    "booking": ("bookings?|appointments?|reservations?|(?:book|reserve) (?:a |an )?(?:time )?slot", "预约|预订|预定时段"),
     "checkout": ("checkout|payment form", "结账|结算页|收银台|支付页"),
     "docs": ("documentation|knowledge base|docs portal", "文档站|开发文档|知识库"),
     "panel": ("plug[ -]?in|add[ -]?in|inspector|property panel|tool panel|dockable|sidebar|side panel", "插件|参数面板|属性面板|侧栏|侧边栏|工具面板|停靠面板"),
@@ -94,7 +98,9 @@ TERMS = {
     "dashboard": ("dashboards?|analytics|kpi|metrics|data visualization", "看板|仪表盘|数据分析|数据可视化|驾驶舱|报表中心"),
     "admin": ("admin(?:istration)?|back[ -]?office|erp|crm|inventory|internal tool|management system|control panel|console", "后台|管理系统|管理端|库存|进销存|控制台"),
     "chat": ("chat|messaging|chatbot", "聊天|对话界面|即时通讯"),
-    "app": ("mobile app|desktop app|web app|application ui|mobile application|app (?:ui|screen)|productivity tool", "应用界面|桌面应用|小程序|移动应用|手机应用|桌面软件"),
+    "schedule": (r"timetables?|itinerar(?:y|ies)|agenda|(?:shift|resource|event|personal|team|class) (?:planner|schedules?)|schedul(?:ing|er)(?: (?:grid|timetable|board|view))?|calendar (?:view|planner|grid)",
+                 "时间表|日程|行程表|行程规划|排期|排班|课表|日历视图"),
+    "app": ("mobile app|desktop app|web app|application ui|mobile application|app (?:ui|screen)|productivity tool|self service|kiosk|workspace ui", "应用界面|桌面应用|小程序|移动应用|手机应用|桌面软件|自助终端|自助服务"),
     "dark": ("dark(?: (?:mode|theme|background))?|oled", "深色|暗色|暗黑|黑底|夜间|黑色背景"),
     "light": ("light(?: (?:mode|theme|background))?|bright theme", "浅色|亮色|白底|明亮模式|白色背景"),
     "motion": ("animations?|motion|animated", "动效|动画"),
@@ -109,6 +115,25 @@ TERMS = {
     "brutalism": ("brutalism|brutalist", "粗野主义"),
     "bento-box-grid": ("bento(?: grid)?", "便当盒"),
 }
+# Secondary evidence needs a combination of signals. A subject such as
+# "calendar" or one action such as "export" is not a screen specification.
+SIGNALS = {
+    "intervals": (r"calendar|schedules?|time slots?|time intervals?", "日历|时段|时间段|行程"),
+    "start": (r"start(?: time)?", "开始(?:时间)?|起始(?:时间)?"),
+    "end_time": (r"(?:end|finish) times?", "结束时间|终止时间"),
+    "overlap": (r"overlaps?|overlapping|conflicts?|clashes?", "重叠|冲突|撞期"),
+    "records": (r"records?|rows|data table|entries", "记录|台账|数据表|明细表"),
+    "find": (r"(?:search|filter|sort)(?:ing)?", "查找|搜索|筛选|过滤|排序"),
+    "edit": (r"edit(?:ing)?|updat(?:e|ing)|bulk|batch", "编辑|批量|修改"),
+    "remove": (r"(?:remov|archiv|replac|unfavorit)(?:e|ing)|move to trash", "移除|归档|替换|取消收藏|移入回收站"),
+    "destroy": (r"permanently delete|delete permanently|irreversible deletion|purge", "永久删除|彻底删除|清空回收站"),
+    "undo": (r"undo", "撤销"),
+    "capture": (r"collect|capture|upload|scan|attach|fill (?:out|in)", "采集|拍照|上传|扫码|填写|录入"),
+    "submit": (r"submit|send|retry|save|publish|sync", "提交|上报|发送|重试|保存|发布|同步"),
+    "retain": (r"save|bookmark|favorites?|favourites?|shortlist|pin", "收藏|保存|置顶"),
+    "message": (r"messages?|threads?|conversations?", "消息|会话"),
+    "compose": (r"compose|reply|forward|resend|retry", "回复|转发|重发|群聊"),
+}
 NEG = re.compile(r"(?:\b(?:not|without|avoid|no|exclude|never|instead of|rather than|don['’]t (?:use|want))"
                  r"\s+(?:(?:a|an|the|any|be|use|using|want|with|heavy|excessive)\s+)*"
                  r"|(?:不要|不做|不需要|不想要|不希望|不想|不能|不可|不允许|不用|避免|禁用|禁止|拒绝|去掉|排除|并非|不是|非|无|别用)(?:是|用|有|使用|做成|做|采用|带有)?\s*)$")
@@ -120,7 +145,7 @@ def clean(text):
 
 @lru_cache(maxsize=1)
 def vocabulary():
-    terms = dict(TERMS)
+    terms = {**TERMS, **SIGNALS}
     with (UPSTREAM / "data/styles.csv").open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.DictReader(stream):
             ident = row["Style ID"]
@@ -135,28 +160,90 @@ def vocabulary():
             for key, (en, zh) in terms.items()}
 
 
-def features(text):
+def _matches(text):
     text = clean(text)
     positive, negative = set(), set()
     matches = [(m.start(), m.end(), key) for key, regex in vocabulary().items()
                for m in regex.finditer(text)]
     # Negation continues across a coordinated list, but stops at a new clause.
-    last, negated = -1, False
+    last, last_span, negated = -1, (-1, -1), False
     for start, end, key in sorted(matches, key=lambda hit: (hit[0], -hit[1])):
-        if start < last:
+        same_signal_span = (start, end) == last_span and key in SIGNALS
+        if start < last and not same_signal_span:
             continue
-        shared = negated and re.fullmatch(r"\s*(?:(?:模式|主题|背景)?(?:和|或|以及|、)|and|or|nor)\s*",
-                                          text[last:start])
-        negated = bool(shared or NEG.search(text[:start]))
+        if not same_signal_span:
+            shared = negated and re.fullmatch(r"\s*(?:(?:模式|主题|背景)?(?:和|或|以及|、)|and|or|nor)\s*",
+                                              text[last:start])
+            negated = bool(shared or NEG.search(text[:start]))
         (negative if negated else positive).add(key)
-        last = end
+        last, last_span = end, (start, end)
         if key == "data-dense-dashboard" and "dashboard" in text[start:end]:
             (negative if negated else positive).add("dashboard")
     return positive, negative
 
 
+def features(text):
+    positive, negative = _matches(text)
+    return positive - SIGNALS.keys(), negative - SIGNALS.keys()
+
+
 def task(positive):
     return next((key for key in TERMS if key in WORKFLOWS and key in positive), None)
+
+
+def _intent(text):
+    positive, negative = _matches(text)
+    signals = (positive - negative) & SIGNALS.keys()
+    suppress_undo = "undo" in negative
+    positive -= SIGNALS.keys()
+    negative -= SIGNALS.keys()
+    # An explicit target in the leading clause outranks incidental controls
+    # elsewhere (e.g. dashboard with a settings flyout). Keep explicit
+    # landing-page requests and within-clause precedence intact.
+    if len(positive & WORKFLOWS.keys()) > 1 and "marketing" not in positive:
+        head = re.split(r"[,;:，；：。]|\b(?:with|including|featuring)\b|(?:包含|带有|附带|并支持|并提供)", clean(text), 1)[0]
+        primary = features(head)[0] & positive & WORKFLOWS.keys() - {"app"}
+        if len(primary) == 1:
+            positive -= (WORKFLOWS.keys() - primary)
+    # Explicit screen types take priority over operations mentioned inside
+    # them. A generic app, however, can be refined by its data and actions.
+    if task(positive) in (None, "app"):
+        timed = "intervals" in signals or {"start", "end_time"} <= signals
+        if timed and "overlap" in signals and "schedule" not in negative:
+            positive.add("schedule")
+        elif ("records" in signals and signals & {"edit", "remove", "destroy"}
+              and "admin" not in negative):
+            positive.add("admin")
+        elif {"message", "compose"} <= signals and "chat" not in negative:
+            positive.add("chat")
+        elif (("find" in signals and signals & {"edit", "remove", "destroy", "retain"})
+              or {"capture", "submit"} <= signals) and "app" not in negative:
+            positive.add("app")
+    if suppress_undo:
+        signals.discard("remove")
+    return positive, negative, signals
+
+
+def _interaction_tip(signals):
+    """Read at most one relevant instruction, only for a requested risky action."""
+    if "destroy" in signals:
+        issue = "Confirmation Dialogs"
+    elif "remove" in signals:
+        issue = "Undo for Reversible Actions"
+    else:
+        return None
+    try:
+        with (UPSTREAM / "data/ux-guidelines.csv").open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                if row.get("Issue") == issue:
+                    advice = " ".join((row.get("Do") or "").split())
+                    if advice and len(advice) <= 240:
+                        return advice
+                    break
+    except (OSError, UnicodeError, csv.Error):
+        # Optional guidance may be unavailable in another corpus revision.
+        return None
+    return None
 
 
 def industry_seed(text):
@@ -180,30 +267,63 @@ def industry_seed(text):
     return None
 
 
+def expand_exclusions(negative):
+    out = set(negative)
+    if "neon" in out:
+        out.add("cyberpunk-ui")
+    if "glassmorphism" in out:
+        out.add("liquid-glass")
+    if "motion" in out:
+        out.update({"motion-driven", "kinetic-typography", "parallax-storytelling"})
+    return out
+
+
 def decide(raw, translated, lookup):
-    positive, negative = features(raw)
+    positive, negative, signals = _intent(raw)
     # Dictionary expansion only fills gaps. It must never resurrect a negated term.
     if not task(positive) and not negative.intersection(WORKFLOWS):
         positive.update(features(translated)[0].intersection(WORKFLOWS))
     route = task(positive)
+    def candidates(subject):
+        result = lookup(subject)
+        if isinstance(result, str):
+            return [result]
+        return result or ()
+
+    def best(subject):
+        return next(iter(candidates(subject)), None)
     mode = {m for m in ("light", "dark") if m in positive}
     mode.update({"light": "dark", "dark": "light"}[m] for m in negative if m in ("light", "dark"))
     styles = positive - WORKFLOWS.keys() - {"dark", "light", "motion", "gradient", "neon"}
     if len(mode) > 1 or positive & negative or len(styles) > 1:
         raise ValueError("conflicting requirements. Specify one appearance and one target style.")
     preferred = next(iter(styles), None)
-    if "neon" in negative:
-        negative.add("cyberpunk-ui")
-    if "glassmorphism" in negative:
-        negative.add("liquid-glass")
-    if "motion" in negative:
-        negative.update({"motion-driven", "kinetic-typography", "parallax-storytelling"})
+    negative = expand_exclusions(negative)
     if preferred in negative:
         raise ValueError("conflicting style and effect requirements.")
+    def strip_negated(text):
+        cleaned = text
+        vocab = vocabulary()
+        for key in sorted(negative):
+            pat = vocab.get(key)
+            if pat:
+                cleaned = pat.sub(" ", cleaned)
+        return re.sub(r"\s+", " ", cleaned).strip()
+
+    def norm_words(text):
+        return {
+            w[:-1] if len(w) >= 5 and w.endswith("s") and not w.endswith("ss") else w
+            for w in re.findall(r"[a-z]{4,}", clean(text))
+        }
+
     industry = industry_seed(clean(raw))
     evidence = "workflow" if route else "catalog"
     if route:
         seed = WORKFLOWS[route][0]
+        if route == "schedule":
+            # Anchor the catalog to time planning even if a prominent
+            # industry word scores higher in free-text product search.
+            evidence = "workflow + time intervals"
         if route == "dashboard" and re.search(r"financ|bank|财务|金融", raw, re.I):
             seed = "financial dashboard"
         if route == "admin":
@@ -221,26 +341,36 @@ def decide(raw, translated, lookup):
             # style still come from the route. Token overlap guards
             # against BM25 near-misses (saas landing -> link-in-bio).
             subject = re.sub(r"\b(dashboard|analytics|admin|settings|preferences|"
-                             r"account|page|screen|mobile|desktop|app|application)\b",
+                             r"booking|bookings|appointment|appointments|reservation|reservations|"
+                             r"chat|messaging|account|page|screen|mobile|desktop|app|application)\b",
                              " ", clean(translated)).strip()
-            candidate = lookup(subject or translated) if not negative else None
-            if candidate and candidate.lower() != seed.lower():
-                generic_words = {"dashboard", "management", "system", "platform",
-                                 "tool", "app", "service", "general", "online"}
-                words = {w for w in re.findall(r"[a-z]{4,}", clean(translated))} - generic_words
-                if words & (set(re.findall(r"[a-z]{4,}", clean(candidate))) - generic_words):
-                    seed = candidate
-                    evidence = "workflow + catalog"
+            generic_words = {"dashboard", "management", "system", "platform",
+                             "tool", "app", "service", "general", "online",
+                             "record", "records", "rows", "entries", "table",
+                             "data", "search", "filter", "archive", "edit",
+                             "booking", "appointment", "reservation", "chat", "messaging"}
+            generic_norm = norm_words(" ".join(generic_words))
+            words = norm_words(translated) - generic_norm
+            lookup_subject = strip_negated(subject or translated)
+            for candidate in candidates(lookup_subject) if words and lookup_subject else ():
+                if candidate.lower() == seed.lower():
+                    break
+                if words.intersection(norm_words(candidate)):
+                    seed, evidence = candidate, "workflow + catalog"
+                    break
+        elif route == "marketing" and "schedule" in positive:
+            seed = WORKFLOWS["schedule"][0]
+            evidence = "workflow + time intervals"
         elif route == "marketing":
             # Remove delivery format before matching the industry (a website
             # about a dashboard still needs a landing layout).
-            subject = vocabulary()["marketing"].sub(" ", clean(translated)).strip()
-            candidate = lookup(subject) if subject and not negative else None
+            subject = strip_negated(vocabulary()["marketing"].sub(" ", clean(translated)))
+            candidate = best(subject) if subject else None
             if candidate:
                 seed = candidate
                 evidence = "workflow + catalog"
     else:
-        seed = industry or lookup(translated)
+        seed = industry or best(translated)
         if not seed or ("marketing" in negative and not route):
             raise ValueError("no match for a product or workflow. Name the product and screen, e.g. inventory dashboard.")
         if re.search(r"\b(app|tool|platform|workspace|tracker|manager|builder)\b", seed, re.I):
@@ -265,14 +395,19 @@ def decide(raw, translated, lookup):
                             "minimal", "simple", "design", "interface", "user", "storefront",
                             "commerce", "checkout", "booking", "chat", "messaging",
                             "saas", "general", "online", "service", "product")]
-    return dict(route=route, seed=seed, style=style, explicit=bool(preferred),
+    plan = dict(route=route, seed=seed, style=style, explicit=bool(preferred),
                 evidence=evidence,
                 mismatch=bool(generic and content and route not in ("settings", "auth", "panel", "editor", "docs")),
                 mode=next(iter(mode), None), avoid=sorted(negative))
+    if route in ("app", "admin", "schedule", "booking", "commerce", "editor", "chat"):
+        tip = _interaction_tip(signals)
+        if tip:
+            plan["interaction"] = tip
+    return plan
 
 
 def page_text(page, plan, original):
-    positive, _ = features(page)
+    positive, _, _ = _intent(page)
     route = task(positive) or plan["route"]
     if not route:
         return original
@@ -288,13 +423,15 @@ def tune_text(text, plan):
     if plan["mode"] == "dark":
         text = text.replace("Light mode: text contrast", "Dark mode: text contrast")
     route = plan["route"]
+    # The CLI calls this field Sections, persisted MASTER uses Section Order.
+    notes = []
     if route and route in FIRST_SCREEN and "- **First Screen:**" not in text:
-        text = re.sub(
-            r"(?m)^(- \*\*Sections:\*\* .*)$",
-            lambda m: m.group(1) + f"\n- **First Screen:** {FIRST_SCREEN[route]}",
-            text,
-            count=1,
-        )
+        notes.append("- **First Screen:** " + FIRST_SCREEN[route])
+    if plan.get("interaction") and "- **UX (ux-guidelines.csv):**" not in text:
+        notes.append("- **UX (ux-guidelines.csv):** " + plan["interaction"])
+    if notes:
+        text = re.sub(r"(?m)^(- \*\*Section(?:s| Order):\*\* .*)$",
+                      lambda m: "\n".join([m.group(1), *notes]), text, count=1)
     if route and route != "marketing":
         text = text.replace("Hero padding", "Large section padding").replace("Hero images, featured cards", "Floating panels")
     if "motion" in plan["avoid"]:
@@ -374,6 +511,17 @@ def generate(plan, opts, cached=None):
                     if s not in WORKFLOWS and s not in ("dark", "light")]
     if restrictions:
         system["anti_patterns"] = " + ".join(filter(None, [system["anti_patterns"], *restrictions]))
+    if opts.get("brand"):
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import color_science
+        resolved_mode = mode or ("dark" if ds._palette_is_dark({"Background": colors["background"]}) else "light")
+        derived = color_science.derive_brand_palette(opts["brand"], mode=resolved_mode)
+        system["brand_states"] = derived.pop("states")
+        system["brand_tonal"] = derived.pop("tonal")
+        system["colors"].update(derived)
+        system["color_mode"] = resolved_mode
     return ds, system
 
 
@@ -385,10 +533,36 @@ def marked_page(text, name, fingerprint):
             f"<!-- design-generation: {fingerprint} -->\n")
 
 
+def _brand_css_block(system):
+    states = system.get("brand_states") or {}
+    tonal = system.get("brand_tonal") or {}
+    if not states and not tonal:
+        return ""
+    lines = ["/* Brand tonal ramp and interaction state tokens (OKLCH, WCAG verified) */", ":root {"]
+    for key, val in states.items():
+        lines.append(f"  --color-{key.replace('_', '-')}: {val};")
+    for stop, val in tonal.items():
+        lines.append(f"  --color-brand-{stop}: {val};")
+    lines.append("}")
+    return "\n".join(lines)
+
+
 def render(plan, opts, *, cached=None, share=False, warnings=False, fingerprint=None):
     ds, system = generate(plan, opts, cached)
     fmt = opts.get("tokens")
     tokens = ds.build_design_tokens(system) if fmt else None
+    if tokens is not None and (system.get("brand_states") or system.get("brand_tonal")):
+        color_group = tokens.setdefault("color", {})
+        if system.get("brand_tonal"):
+            color_group["brand"] = {
+                stop: {"$value": val, "$type": "color"}
+                for stop, val in system["brand_tonal"].items()
+            }
+        if system.get("brand_states"):
+            color_group["state"] = {
+                key.replace("_", "-"): {"$value": val, "$type": "color"}
+                for key, val in system["brand_states"].items()
+            }
     if opts.get("persist"):
         page = opts.get("page")
         # Avoid three extra domain searches for an override the local
@@ -404,6 +578,9 @@ def render(plan, opts, *, cached=None, share=False, warnings=False, fingerprint=
                                  tokens=tokens, page_content=content)
     if fmt == "css":
         output = ds.format_tokens_css(tokens)
+        brand_css = _brand_css_block(system)
+        if brand_css:
+            output = output.rstrip("\n") + "\n\n" + brand_css + "\n"
     elif fmt == "dtcg":
         output = ds.format_tokens_dtcg(tokens)
     else:

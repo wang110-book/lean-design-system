@@ -240,7 +240,152 @@
   }
   if (Object.keys(variables).length > 300 || Object.keys(styles).length > 200)
     throw Error('Too many component or token keys');
+  // Non-blocking aesthetic & anti-slop telemetry (piggybacks on existing nodes).
+  const parseRgba = val => {
+    const m = String(val || '').match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)$/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+  };
+  const rgbSat = ([r, g, b]) => {
+    const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255;
+    return mx === 0 ? 0 : (mx - mn) / mx;
+  };
+  const rgbLum = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const isCardLike = el => {
+    if (el.matches('body,main,section,article,header,footer,nav,dialog')) return el.matches('.card,[data-slot=card]');
+    if (el.matches('.card,[data-slot=card]')) return true;
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const radius = parseFloat(s.borderTopLeftRadius) || 0;
+    const hasBorder = (parseFloat(s.borderTopWidth) >= 1 && (parseRgba(s.borderTopColor)?.[3] || 0) > 0.05) ||
+      (s.boxShadow && s.boxShadow !== 'none');
+    return radius >= 6 && hasBorder && (r.width * r.height) >= 8000;
+  };
+  const cardSet = new Set(nodes.filter(isCardLike));
+  const nestedCards = [];
+  for (const el of cardSet) {
+    let anc = el.parentElement;
+    while (anc && anc !== document.body) {
+      if (cardSet.has(anc)) {
+        if (nestedCards.length < 5) nestedCards.push(selector(el));
+        break;
+      }
+      anc = anc.parentElement;
+    }
+  }
+  const purpleBlueGradient = [];
+  const fontSizeSet = new Set();
+  const fontFamilySet = new Set();
+  let elementCount = 0;
+  for (const el of nodes) {
+    const r = el.getBoundingClientRect();
+    const aboveFold = r.top < innerHeight && r.bottom > 0;
+    const s = getComputedStyle(el);
+    if (aboveFold && (el.matches(clickable) || (el.childElementCount === 0 && el.textContent.trim()))) {
+      elementCount++;
+    }
+    if (el.childElementCount === 0 && el.textContent.trim()) {
+      fontSizeSet.add(Math.round(parseFloat(s.fontSize) || 0));
+      const fam = (s.fontFamily || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase();
+      if (fam && fontFamilySet.size < 10) fontFamilySet.add(fam);
+    }
+    if (purpleBlueGradient.length < 5 && s.backgroundImage && s.backgroundImage.includes('gradient(')) {
+      const bgImg = s.backgroundImage.toLowerCase();
+      const stops = Array.from(bgImg.matchAll(/rgba?\((\d+),\s*(\d+),\s*(\d+)/g)).map(m => [Number(m[1]), Number(m[2]), Number(m[3])]);
+      const hasPurple = stops.some(([rr, gg, bb]) => bb > gg + 25 && rr >= 85 && bb >= 150) ||
+        /#(?:6366f1|7c3aed|8b5cf6|a855f7|9333ea)\b/.test(bgImg);
+      const hasBlueOrPink = stops.some(([rr, gg, bb]) => bb >= 160 && (bb > rr + 20 || rr >= 170)) ||
+        /#(?:3b82f6|2563eb|4f46e5|60a5fa|0ea5e9|ec4899)\b/.test(bgImg);
+      if (hasPurple && hasBlueOrPink && stops.length >= 2) {
+        purpleBlueGradient.push(selector(el));
+      } else if (/#(?:6366f1|7c3aed|8b5cf6|a855f7|9333ea)\b/.test(bgImg) && /#(?:3b82f6|2563eb|4f46e5|60a5fa|ec4899)\b/.test(bgImg)) {
+        purpleBlueGradient.push(selector(el));
+      }
+    }
+  }
+  const bodyStyle = getComputedStyle(document.body);
+  const h1El = headings[0];
+  const h1Style = h1El ? getComputedStyle(h1El) : null;
+  const primaryCtas = [];
+  for (const el of items) {
+    const r = el.getBoundingClientRect();
+    if (r.top >= innerHeight || r.bottom <= 0 || r.width < 64 || r.height < 32) continue;
+    const s = getComputedStyle(el);
+    const bg = parseRgba(s.backgroundColor);
+    const isMarked = el.matches('.btn-primary,button.primary,[data-variant=primary]');
+    const isChromaticFill = bg && bg[3] > 0.7 && rgbSat(bg) > 0.25;
+    if ((isMarked || isChromaticFill) && primaryCtas.length < 10) {
+      primaryCtas.push({target: selector(el), text: (el.textContent || '').trim().slice(0, 40), box: box(el)});
+    }
+  }
+  let repeatedCards = 0;
+  const blockParents = new Set(nodes.map(e => e.parentElement).filter(Boolean));
+  for (const parent of blockParents) {
+    const kids = Array.from(parent.children).filter(k => visible(k) && !k.matches('script,style'));
+    if (kids.length < 6) continue;
+    const groupsMap = new Map();
+    for (const k of kids) {
+      const r = k.getBoundingClientRect();
+      if (r.width < 120 || r.height < 60 || r.width * r.height < 10000) continue;
+      const s = getComputedStyle(k);
+      const border = (parseFloat(s.borderTopWidth) >= 1 && (parseRgba(s.borderTopColor)?.[3] || 0) > 0.05) ||
+        (s.boxShadow && s.boxShadow !== 'none');
+      const sig = `${k.localName}:${Math.round(r.width / 20)}:${Math.round(parseFloat(s.borderTopLeftRadius) || 0)}:${border}`;
+      groupsMap.set(sig, (groupsMap.get(sig) || 0) + 1);
+    }
+    for (const cnt of groupsMap.values()) {
+      if (cnt > repeatedCards) repeatedCards = cnt;
+    }
+  }
+  const isBadgeBox = el => {
+    if (!el || !visible(el)) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 20 || r.width > 64 || r.height < 20 || r.height > 64) return false;
+    const s = getComputedStyle(el);
+    if ((parseFloat(s.borderTopLeftRadius) || 0) < 6) return false;
+    const bg = parseRgba(s.backgroundColor);
+    if (!bg || bg[3] < 0.2 || rgbSat(bg) < 0.20) return false;
+    return Boolean(el.querySelector('svg,img')) || (el.textContent || '').trim().length <= 2;
+  };
+  let iconBadgeHeadings = 0;
+  for (const h of nodes.filter(e => e.matches('h1,h2,h3,h4'))) {
+    if (isBadgeBox(h.previousElementSibling) || isBadgeBox(h.firstElementChild)) {
+      iconBadgeHeadings++;
+    }
+  }
+  const grayOnTinted = [];
+  for (const el of nodes) {
+    if (grayOnTinted.length >= 5) break;
+    if (!el.matches('p,span,small,li,div,a,label,h2,h3') || el.childElementCount || !el.textContent.trim()) continue;
+    const fg = parseRgba(getComputedStyle(el).color);
+    if (!fg || fg[3] < 0.5) continue;
+    const fgSat = rgbSat(fg), fgLum = rgbLum(fg);
+    if (!(fgSat < 0.14 && fgLum > 0.25 && fgLum < 0.72)) continue;
+    let anc = el;
+    while (anc && anc !== document.documentElement) {
+      const bg = parseRgba(getComputedStyle(anc).backgroundColor);
+      if (bg && bg[3] >= 0.65) {
+        if (rgbSat(bg) > 0.12) grayOnTinted.push(selector(el));
+        break;
+      }
+      anc = anc.parentElement;
+    }
+  }
+  const aesthetic = {
+    elementCount,
+    bodySize: parseFloat(bodyStyle.fontSize) || 16,
+    bodyWeight: Number(bodyStyle.fontWeight) || 400,
+    h1Size: h1Style ? (parseFloat(h1Style.fontSize) || 0) : null,
+    h1Weight: h1Style ? (Number(h1Style.fontWeight) || 400) : null,
+    distinctFontSizes: fontSizeSet.size,
+    fontFamilies: Array.from(fontFamilySet),
+    primaryCtas,
+    nestedCards,
+    repeatedCards,
+    iconBadgeHeadings,
+    purpleBlueGradient,
+    grayOnTinted,
+  };
   return {width:innerWidth, height:doc.scrollHeight, issues, styles, variables, nav,
-          textSamples, textCount,
+          textSamples, textCount, aesthetic,
           controls:items.length, text:!!document.body.innerText.trim()};
 }

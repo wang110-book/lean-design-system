@@ -152,3 +152,20 @@ plan on a stable copy. Screenshots and baselines retain their integrity checks.
   Capture is bounded to 6 million pixels and 12000 CSS pixels in height.
   Review uncovered regions and uncertain contrast manually. A review has
   a 180-second deadline. Split large plans when necessary.
+
+## Aesthetics and anti-slop advisories
+
+Each `review` report also computes non-blocking `aesthetics` metrics
+(inspired by Aalto Interface Metrics: `whitespace_ratio`, `edge_density`,
+`chromatic_hues`, `accent_share`, `balance_x`, `balance_y`) and DOM-level
+anti-slop advisories (nested cards, cliché purple-blue gradients, repeated
+icon badges above headings, gray text on tinted backgrounds, weak heading
+scale, competing CTAs, repetitive card walls, fragmented font sizes).
+
+- Advisories never change `report["status"]` or the exit code (`0`/`1`/`2`),
+  and clean pages emit zero extra stdout lines.
+- Interpret density and colour-band notes in product context (e.g. a dense
+  monitoring console or multi-series chart view may intentionally exceed a
+  marketing page's edge density or hue count).
+- For the full on-demand critique checklist, run
+  `design.py reference aesthetic` (or `get_reference` with `aesthetic`).
