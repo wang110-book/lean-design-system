@@ -156,3 +156,47 @@ with patch.object(design, 'run_capture', side_effect=[subprocess.TimeoutExpired(
             with self.assertRaises(ValueError):
                 stage_upgrade.stage(bundle, folder / "cache")
             self.assertEqual(old.read_text(), "legacy")
+
+    def test_destination_relations_not_just_nearby_verbs(self):
+        for q, want in (
+            ("An open source landing page for a dashboard", "marketing"),
+            ("A link management website with login", "marketing"),
+            ("Dashboard with a button to the company homepage", "dashboard"),
+            ("账户设置，附带官网超链接", "settings"),
+            ("链接分析工具的落地页，含登录入口", "marketing"),
+            ("Marketing site for a team scheduler, link to partner website", "marketing"),
+        ):
+            with self.subTest(query=q):
+                self.assertEqual(recommend.decide(q, q, lambda _: None)["route"], want)
+
+    def test_time_interval_role(self):
+        for query in ("trend at regular time intervals", "line chart sampled at random time intervals",
+                      "show measurements over time with unequal time intervals"):
+            self.assertEqual(retrieval.rank(core, query, "chart", 3)["results"][0]["Data Type"],
+                             "Trend Over Time", query)
+        for query in ("timeline of overlapping tasks at fixed time intervals",
+                      "start and finish times per employee on a timeline"):
+            self.assertFalse(retrieval.rank(core, query, "chart", 3)["results"], query)
+
+    def test_count_intervals_against_corpus(self):
+        # Exercise all integer bounds around the threshold, both word orders.
+        for constraint in ("Categories > 15", "more than 15 categories"):
+            limit, = retrieval._numeric_constraints(constraint)
+            for n in range(13, 18):
+                for op, excluded in (("=", n > 15), (">=", n > 15), (">", n >= 15),
+                                     ("<=", False), ("<", False)):
+                    self.assertEqual(retrieval._excluded_count((op, n, "category"), limit), excluded)
+        for q, op in (("不超过6个系列", "<="), ("不少于6条曲线", ">="),
+                      ("no more than 6 time series", "<="), ("no fewer than 6 series", ">="),
+                      ("≥6 series", ">="), ("≤6 series", "<=")):
+            self.assertEqual(retrieval._query_quantities(q), [(op, 6, "series")])
+        self.assertEqual(retrieval._query_quantities("12 quarterly readings and 8 data series"),
+                         [("=", 12, "point"), ("=", 8, "series")])
+        self.assertEqual(retrieval._query_quantities("2025, only 3 monthly observations"),
+                         [("=", 3, "point")])
+
+    def test_counts_apply_to_modified_units_and_replacements(self):
+        for q in ("compare 16 product categories", "trend over time for 7 time series",
+                  "hierarchical sunburst for 4 hierarchy levels", "line chart with 3 readings",
+                  "compare 21 store categories, no hierarchy or distributions"):
+            self.assertFalse(retrieval.rank(core, q, "chart", 3)["results"], q)

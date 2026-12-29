@@ -1,4 +1,5 @@
 """Stage 3 tests: optional offline semantic/rerank retrieval and opt-in feedback log."""
+import concurrent.futures
 import importlib.util
 import json
 import os
@@ -17,6 +18,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "upstream/ui-ux-pro-max/script
 import core
 import retrieval
 import semantic
+import feedback
 
 CLI = [sys.executable, "-I", "-B", "-X", "utf8", str(ROOT / "scripts/design.py")]
 
@@ -44,6 +46,8 @@ class SemanticOfflineIntegration(unittest.TestCase):
             self.skipTest("sentence_transformers not installed")
         if semantic._pick_model("DESIGN_SEMANTIC_MODEL", semantic.BIENCODER_CANDIDATES) is None:
             self.skipTest("no local bi-encoder model cached")
+        if semantic._pick_model("DESIGN_RERANK_MODEL", semantic.RERANKER_CANDIDATES) is None:
+            self.skipTest("no local cross-encoder model cached")
         with tempfile.TemporaryDirectory(prefix="sem cache ") as tmp:
             env = dict(os.environ, **profile(tmp), HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
             r1 = subprocess.run(
@@ -52,6 +56,10 @@ class SemanticOfflineIntegration(unittest.TestCase):
             )
             self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
             payload = json.loads(r1.stdout)
+            self.assertNotIn("semantic_note", payload, r1.stdout + r1.stderr)
+            stages = payload.get("semantic_stages", {})
+            self.assertGreaterEqual(stages.get("embedding", 0), 1, payload)
+            self.assertGreaterEqual(stages.get("rerank", 0), 2, payload)
             names = [row["Product Type"] for row in payload["results"]]
             self.assertTrue(any("Calendar" in n or "Scheduling" in n or "Event" in n for n in names), names)
 
@@ -97,3 +105,28 @@ class FeedbackCLI(unittest.TestCase):
             r3 = subprocess.run(CLI + ["feedback", "clear"], env=env, capture_output=True, encoding="utf8", timeout=30)
             self.assertEqual(r3.returncode, 0, r3.stderr)
             self.assertIn("cleared", r3.stdout)
+
+    def test_parallel_writers_preserve_every_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, **profile(tmp))
+            def submit(i):
+                return subprocess.run(CLI + ["feedback", "record", "--domain", "ux",
+                    "--query", str(i), "--picked", "x", "--rating", "good"],
+                    capture_output=True, encoding="utf8", env=env, timeout=60)
+            with concurrent.futures.ThreadPoolExecutor(5) as pool:
+                for result in pool.map(submit, range(15)):
+                    self.assertEqual(result.returncode, 0, result.stderr)
+            with patch.dict(os.environ, profile(tmp)):
+                records = feedback._read_lines(feedback.feedback_path())
+                self.assertCountEqual([r["query"] for r in records], list(map(str, range(15))))
+
+    def test_clear_and_write_respect_busy_lock(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, profile(tmp)):
+            feedback.record_feedback("initial", "ux", "x", "good")
+            with feedback._locked(feedback.feedback_path(), feedback._load_shared()):
+                with patch.object(feedback.time, "monotonic", side_effect=[1, 20, 21, 40]):
+                    with self.assertRaises(TimeoutError):
+                        feedback.clear_feedback()
+                    with self.assertRaises(TimeoutError):
+                        feedback.record_feedback("other", "ux", "y", "bad")
+            self.assertEqual(feedback.feedback_stats()["total"], 1)

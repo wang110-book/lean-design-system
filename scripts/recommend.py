@@ -26,7 +26,7 @@ import unicodedata
 UPSTREAM = Path(__file__).resolve().parents[1] / "upstream/ui-ux-pro-max"
 # Revision is part of the persist fingerprint. Changing a layout must not silently
 # mix old masters and overrides with new ones.
-REVISION = "intent-v5"
+REVISION = "intent-v6"
 
 # Each task supplies a catalog search seed, a default catalog style and a workflow.
 # Industry and visual adjectives alone should never select an application layout.
@@ -191,11 +191,18 @@ def task(positive):
     return next((key for key in TERMS if key in WORKFLOWS and key in positive), None)
 
 
+# A navigation noun needs a destination relation. Verbs with a direct
+# object accept determiners, not arbitrary intervening topic words.
 _LINK_PREFIX = re.compile(
-    r"(?:\b(?:link|links|linking|shortcut|redirect|navigate|go|back|return|visit|open)"
-    r"(?:\s+[\w'’]+){0,5}\s+|(?:跳转|链接|指向|访问|回到|返回|前往|跳回|回|打开|跳至)[^，。；,;]{0,8})$")
+    r"(?:\b(?:(?:hyper)?links?|linking|shortcut|button|redirect|navigate|go|back|return)"
+    r"(?:\s+back)?\s+(?:to|for|towards?)\s+(?:[\w'’]+\s+){0,5}"
+    r"|\b(?:open|visit|access)\s+(?:(?:the|our|their|its|your|this|an?)\s+"
+    r"(?:[\w'’]+\s+){0,3})?"
+    r"|(?:跳转到?|指向|访问|回到?|返回|前往|跳回|打开|跳至|链接(?:到|至))"
+    r"[^的，。；,;]{0,8})$")
 _LINK_SUFFIX = re.compile(
-    r"^(?:\s+(?:link|links|shortcut|url)\b|\s*(?:的)?(?:链接|入口|网址|快捷方式|跳转按钮))")
+    r"^(?:\s+(?:(?:hyper)?links?|shortcut|url|address|button)\b"
+    r"|\s*(?:的)?(?:超?链接|入口|网址|地址|快捷方式|(?:跳转)?按钮))")
 
 
 def _marketing_reference(text):

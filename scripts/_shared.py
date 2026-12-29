@@ -10,7 +10,7 @@ import tempfile
 import time
 from pathlib import Path
 
-VERSION = "1.2.1"
+VERSION = "1.2.3"
 
 DOMAINS = ["style", "color", "chart", "landing", "product", "ux",
            "typography", "icons", "gsap", "react", "web", "google-fonts"]
@@ -321,3 +321,74 @@ def system_arg_tokens(args):
             rest.append(a)
         i += 1
     return pages, rest, opts, pos, term_idx, tokens_idx
+
+
+def open_lock(path):
+    """Open a stable regular lock file. Never unlink it while waiters exist."""
+    import stat
+    if os.path.islink(path):
+        raise OSError("lock path is a link")
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fh = os.fdopen(os.open(path, flags, 0o644), "r+b")
+    try:
+        st = os.fstat(fh.fileno())
+        if not stat.S_ISREG(st.st_mode) or not os.path.samestat(st, os.lstat(path)):
+            raise OSError("lock path is not a regular file or changed")
+        return fh
+    except BaseException:
+        fh.close()
+        raise
+
+
+def try_lock(fh):
+    try:
+        if os.name == "nt":
+            import msvcrt
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def incomplete_html(source):
+    """Return a reason only for structural EOF failures, not a validity verdict.
+
+    Feeding without close() preserves unfinished markup. Browsers silently
+    drop partial tags and repair the DOM, hiding these failures from probes.
+    """
+    from html.parser import HTMLParser
+
+    class SourceParser(HTMLParser):
+        CDATA_CONTENT_ELEMENTS = ("script", "style", "textarea", "title", "iframe", "xmp")
+        required = frozenset(("main", "form", "dialog", "template", "button", "select",
+                              "section", "article", "table", "div", "svg", "canvas"))
+
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.depth = {}
+
+        def handle_starttag(self, tag, attrs):
+            if tag in self.required:
+                self.depth[tag] = self.depth.get(tag, 0) + 1
+
+        def handle_endtag(self, tag):
+            if self.depth.get(tag):
+                self.depth[tag] -= 1
+
+    parser = SourceParser()
+    try:
+        parser.feed(source)
+    except (AssertionError, ValueError):
+        return "unreadable markup"
+    if parser.cdata_elem:
+        return f"unfinished <{parser.cdata_elem}> at end of file"
+    if parser.rawdata.startswith("<") and len(parser.rawdata) > 1:
+        return "unfinished tag, attribute or comment at end of file"
+    for tag, count in parser.depth.items():
+        if count:
+            return f"unclosed <{tag}> at end of file"
+    return None

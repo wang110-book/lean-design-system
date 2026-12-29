@@ -395,3 +395,13 @@ editorial portfolios do not share one clutter threshold.
 - **AIM-inspired balance metrics**: `whitespace_ratio`, `edge_density`,
   `chromatic_hues`, and `balance_x` flag crowding, competing accent hues,
   and lopsided wide layouts as prompts for human/agent screenshot review.
+
+## Implementation order for single-page delivery
+
+Start from the working path through the page. Wire the primary action, input
+validation, visible result and recovery, then check the first viewport at
+390px and 1280px. Keep responsive typography, intentional hierarchy and
+accessible states. Generate repeated rows, ticks and labels from shared data
+and use reusable styles. Spend the remaining space on distinctive details
+that clarify the product. Remove redundant layers before dropping required
+controls, interaction feedback or accessibility affordances.

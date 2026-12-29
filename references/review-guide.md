@@ -169,3 +169,21 @@ scale, competing CTAs, repetitive card walls, fragmented font sizes).
   marketing page's edge density or hue count).
 - For the full on-demand critique checklist, run
   `design.py reference aesthetic` (or `get_reference` with `aesthetic`).
+
+## Interrupted output and repair
+
+Verify and review check the source before trusting a rendered DOM. A cut-off
+tag, raw text block or unclosed required container returns exit 2. HTML can
+omit some closing tags, including the final body and html tags. This check
+does not prove script correctness or completeness of a user journey.
+
+When generation stops early, keep the exact source and request the missing
+suffix. Never mark a partial file complete by appending only closing tags.
+For a finished page, stage edits on a copy. Reject ambiguous matches, malformed
+patches and partial batches. Check that the saved bytes changed as intended,
+reopen the page, replay the same actions at both widths and reject new failures.
+Keep the last working page until the candidate has been checked.
+
+Verify retries a missing probe once in an isolated browser profile within
+the existing time budget. Exit 2 means coverage is incomplete, even when no
+hard findings are reported. Preserve the first result in acceptance records.

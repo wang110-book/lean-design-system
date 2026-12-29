@@ -11,6 +11,8 @@ from math import log
 from pathlib import Path
 import re
 import sys
+import unicodedata
+from functools import lru_cache
 
 
 # Positive evidence only. Do not turn examples of mistakes into recommendations.
@@ -44,6 +46,7 @@ UNIT_ALIASES = {
     "data point": "point",
     "data points": "point",
     "points": "point",
+    **dict.fromkeys(("observation", "observations", "reading", "readings", "sample", "samples"), "point"),
     "kpis": "kpi",
     "bars": "bar",
     "cells": "cell",
@@ -210,46 +213,86 @@ def _plain(text):
     return " ".join(re.findall(r"\w+", text.casefold()))
 
 
-_UNIT_RE = r"(?:data\s+points?|source[- ]target\s+pairs?|categories|series|points?|items?|pairs?|levels?|stages?|axes|cells?|bars?|nodes?|kpis?)"
-
-
-def _numeric_constraints(not_use):
-    constraints = []
-    for clause in not_use.split(";"):
-        c = clause.split("(")[0].casefold()
-        for m in re.finditer(rf"(?:>|more than|over)\s*(\d+)\s*({_UNIT_RE})\b", c):
-            constraints.append((">", int(m.group(1)), _norm_unit(m.group(2))))
-        for m in re.finditer(rf"(?:<|fewer than|less than|under)\s*(\d+)\s*({_UNIT_RE})\b", c):
-            constraints.append(("<", int(m.group(1)), _norm_unit(m.group(2))))
-        for m in re.finditer(rf"({_UNIT_RE})\s*>\s*(\d+)", c):
-            constraints.append((">", int(m.group(2)), _norm_unit(m.group(1))))
-        for m in re.finditer(rf"({_UNIT_RE})\s*<\s*(\d+)", c):
-            constraints.append(("<", int(m.group(2)), _norm_unit(m.group(1))))
-    return constraints
+# Match the same count vocabulary on both sides of the catalog contract.
+# Multi-word nouns must precede their suffixes (e.g. source-target pairs).
+_UNIT_RE = (r"(?:source[- ]target\s+pairs?|(?:data\s+)?points?|observations?|"
+            r"readings?|samples?|categor(?:y|ies)|series|items?|pairs?|levels?|"
+            r"stages?|axes|cells?|bars?|nodes?|kpis?)")
+_ZH_UNITS = {
+    "数据点": "point", "观测点": "point", "采样点": "point", "样本点": "point",
+    "类别": "category", "分类": "category", "系列": "series", "曲线": "series",
+    "时间序列": "series", "节点": "node", "层级": "level", "层": "level",
+    "阶段": "stage", "单元格": "cell", "样本": "point",
+}
+_COMPARISONS = {
+    "<=": r"<=|≤|(?:no|not) more than|at most|up to|不超过|不多于|不大于|至多|最多",
+    ">=": r">=|≥|(?:no|not) (?:fewer|less) than|at least|不少于|不低于|至少|最少",
+    ">": r">|more than|over|above|超过|大于|多于",
+    "<": r"<|fewer than|less than|under|below|小于|少于|低于",
+}
+_COMPARE = re.compile(r"(?<![a-z])(?:" + "|".join(
+    f"(?P<op{i}>{pattern})" for i, pattern in enumerate(_COMPARISONS.values())
+) + r")\s*$")
+# Bounded modifiers must not jump over a conjunction, a different count,
+# a clause boundary or an already recognized unit.
+_COUNT = re.compile(
+    rf"(?<![a-z0-9.])(?P<n>\d{{1,9}})\s*"
+    rf"(?:(?:(?!(?:and|or|of|with|per|for|to|{_UNIT_RE})\b)[a-z]+(?:-[a-z]+)*\s+){{0,3}}"
+    rf"(?P<en>{_UNIT_RE})\b|[个条组类对]?(?:(?![和及或])[\u4e00-\u9fff]){{0,7}}?"
+    rf"(?P<zh>{'|'.join(_ZH_UNITS)}))")
+_REVERSED_COUNT = re.compile(rf"\b({_UNIT_RE})\s*([<>])\s*(\d+)")
 
 
 def _query_quantities(text):
+    low = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
     found = []
-    spans = []
-    low = text.casefold()
-    # Preserve comparators. "Only N" states an exact count, not < N.
-    low = re.sub(r"(?:超过|大于)\s*(?=\d)", "over ", low)
-    low = re.sub(r"(?:少于|小于)\s*(?=\d)", "under ", low)
-    for unit, name in (("数据点", "points"), ("类别|分类", "categories"),
-                       ("系列|曲线", "series"), ("节点", "nodes")):
-        low = re.sub(rf"(\d+)\s*[个条组]?(?:{unit})", rf"\1 {name} ", low)
-    for kind, pattern in (
-        (">", rf"(?:more than|over|>)\s*(\d+)\s*({_UNIT_RE})\b"),
-        ("<", rf"(?:fewer than|less than|under|<)\s*(\d+)\s*({_UNIT_RE})\b"),
-    ):
-        for m in re.finditer(pattern, low):
-            found.append((kind, int(m.group(1)), _norm_unit(m.group(2))))
-            spans.append(m.span())
-    for m in re.finditer(rf"(?<![a-z0-9.])(\d+)\s*({_UNIT_RE})\b", low):
-        if any(s <= m.start() < e for s, e in spans):
-            continue
-        found.append(("=", int(m.group(1)), _norm_unit(m.group(2))))
+    for m in _COUNT.finditer(low):
+        comp = _COMPARE.search(low[max(0, m.start()-32):m.start()])
+        op = tuple(_COMPARISONS)[comp.lastindex-1] if comp else "="
+        unit = _ZH_UNITS[m["zh"]] if m["zh"] else _norm_unit(m["en"])
+        found.append((op, int(m["n"]), unit))
     return found
+
+
+@lru_cache(maxsize=128)
+def _numeric_constraints(not_use):
+    constraints = []
+    for clause in not_use.split(";"):
+        text = clause.split("(")[0].casefold()
+        constraints.extend(c for c in _query_quantities(text) if c[0] != "=")
+        constraints.extend((op, int(n), _norm_unit(unit))
+                           for unit, op, n in _REVERSED_COUNT.findall(text))
+    return tuple(constraints)
+
+
+def _excluded_count(query, exclusion):
+    # Reject only when the whole integer range requested falls inside
+    # an excluded range. An upper bound is not an exact observation.
+    op, n, unit = query
+    cmp, limit, catalog_unit = exclusion
+    if unit != catalog_unit:
+        return False
+    lower = n + (op == ">") if op in (">", ">=", "=") else None
+    upper = n - (op == "<") if op in ("<", "<=", "=") else None
+    if cmp in (">", ">="):
+        return lower is not None and lower >= limit + (cmp == ">")
+    return upper is not None and upper <= limit - (cmp == "<")
+
+
+def _interval_layout(text, raw):
+    """Distinguish durations on lanes from timestamps sampled at intervals."""
+    if re.search(r"\b(?:gantt|timetable|overlapping (?:tasks?|intervals?|events?|schedules?|shifts?)|"
+                 r"(?:task|event|shift|resource)\s+(?:duration|intervals?|timetable|schedule))\b", text):
+        return True
+    if re.search(r"\bstart\b.{0,60}\b(?:end|finish)\b.{0,30}\b(?:time|times|lanes)\b", text):
+        return True
+    if re.search(r"甘特|并行.{0,10}时段|开始.{0,12}结束时间|重叠.{0,8}时段", raw):
+        return True
+    if not re.search(r"\btime intervals?\b", text):
+        return False
+    return bool(re.search(r"\b(?:lanes?|overlap\w*|durations?|concurrent|parallel)\b", text)
+                or not re.search(r"\b(?:sampl\w*|trend|readings?|observations?|frequency|"
+                                 r"measure\w*|line chart|time series|over time)\b", text))
 
 
 # Data requirements apply to *every* alternative, including semantic hits.
@@ -284,6 +327,14 @@ _DATA_EVIDENCE = {
 }
 
 
+def _positive_evidence(text):
+    # Excluded structures cannot justify a fallback chart. Limit the scope
+    # to a noun or a coordinated list, preserving the rest of the request.
+    return re.sub(r"\b(?:no|without|excluding|not)\s+(?!(?:more|less|fewer)\s+than\b)"
+                  r"(?:an?\s+)?[a-z-]+(?:\s+(?:or|and|nor)\s+[a-z-]+)*\b",
+                  " ", text.casefold())
+
+
 def _veto(query, row, raw=None):
     """Match explicit numeric and contextual exclusions conservatively."""
     not_use_raw = row.get("When NOT to Use", "")
@@ -291,20 +342,14 @@ def _veto(query, row, raw=None):
     source = (raw or query).casefold()
     kind = row.get("Data Type", "")
     required = _DATA_EVIDENCE.get(kind)
-    evidence = _plain(source + " " + query)
+    evidence = _plain(_positive_evidence(source) + " " + _positive_evidence(query))
     if required and not re.search(required, evidence) and _plain(kind) not in evidence:
         return True
 
     constraints = _numeric_constraints(not_use_raw)
-    if constraints:
-        for qop, qval, qunit in _query_quantities(source):
-            for cop, limit, cunit in constraints:
-                if qunit != cunit:
-                    continue
-                if cop == ">" and ((qop == ">" and qval >= limit) or (qop == "=" and qval > limit)):
-                    return True
-                if cop == "<" and ((qop == "<" and qval <= limit) or (qop == "=" and qval < limit)):
-                    return True
+    if constraints and any(_excluded_count(q, c) for q in _query_quantities(source)
+                           for c in constraints):
+        return True
 
     no_time = bool(re.search(
         r"\b(?:no|without|non[- ]?)\s*(?:a\s+)?time(?:\s+(?:dimension|axis|series))?\b|\bnon[- ]?temporal\b",
@@ -440,12 +485,7 @@ def rank(core, query, domain, limit, raw=None, *, semantic=False, rerank=False):
     if domain == "chart":
         filtered = _chart_query(filtered)
         # Do not substitute a trend line for an unsupported interval layout.
-        if re.search(
-            r"\b(?:gantt|timetable|overlapping (?:tasks?|intervals?|events?|schedules?)|"
-            r"time intervals?|(?:task|event|shift|resource)\s+(?:duration|intervals?|timetable|schedule))\b",
-            normalized,
-        ) or re.search(r"\bstart\b.{0,60}\b(?:end|finish)\b.{0,30}\b(?:time|times|lanes)\b", normalized) or re.search(
-                r"甘特|并行.{0,10}时段|开始.{0,12}结束时间|重叠.{0,8}时段", raw or query):
+        if _interval_layout(normalized, raw or query):
             rows = [
                 r for r in rows
                 if re.search(
@@ -473,6 +513,11 @@ def rank(core, query, domain, limit, raw=None, *, semantic=False, rerank=False):
     if semantic or rerank:
         import semantic as sem_mod
         sem_hits, sem_info = sem_mod.semantic_rank(rows, fields, filtered, raw=raw or query, domain=domain, top_k=20)
+        # Only count actual model output. A lexical fallback can produce
+        # the same winner, and an embedding cache says nothing about reranking.
+        stages = original["semantic_stages"] = {}
+        if sem_info.get("available") and sem_hits:
+            stages["embedding"] = len(sem_hits)
         if sem_hits and sem_hits[0][1] >= 0.48:
             floor = max(0.45, sem_hits[0][1] - 0.16)
             sem_top = [idx for idx, s in sem_hits if s >= floor]
@@ -532,6 +577,7 @@ def rank(core, query, domain, limit, raw=None, *, semantic=False, rerank=False):
         docs = [(i, sem_mod._row_text(rows[i], fields)) for i in top_ids]
         ce_scores, ce_info = sem_mod.rerank_candidates(filtered, docs)
         if ce_scores:
+            stages["rerank"] = len(ce_scores)
             s_max = max(scores[i] for i in top_ids) or 1.0
             for i in top_ids:
                 if i in direct_ids or i not in ce_scores:

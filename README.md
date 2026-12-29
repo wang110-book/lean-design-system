@@ -90,7 +90,19 @@ WCAG-verified light/dark palette tokens from an existing brand colour.
 Pass `--semantic` or `--rerank` on `search` to opt into local-cache-only
 bi-encoder / cross-encoder ranking when optional ML packages are installed
 (default remains stdlib BM25F). Use `design.py feedback <record|stats|clear>`
-for opt-in local rating storage (never uploads).
+for opt-in local rating storage (never uploads). Concurrent writers and clear
+operations share a process lock. A busy lock times out after 10 seconds.
+
+With optional models enabled, JSON search results report completed model
+stages in `semantic_stages` (counts of embedding hits and reranked candidates).
+A `semantic_note` explains degraded execution. An exact lookup or a single
+candidate can bypass model work. For an offline acceptance run set
+HF_HUB_CACHE to an existing Hugging Face hub cache with both models,
+HF_HUB_OFFLINE=1 and TRANSFORMERS_OFFLINE=1. The tests redirect HOME and
+APPDATA. Install the optional dependencies in the interpreter environment,
+or point PYTHONUSERBASE at the existing Python user base for the optional
+worker. Run python -I -B -X utf8 -m unittest discover -s tests -p test_stage3.py -v.
+A skip does not verify model execution.
 
 For an unrecognized brief or conflicting constraints the generator can
 exit 1 before writing. Clarify the target screen, choose one style and

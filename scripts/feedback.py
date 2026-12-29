@@ -4,9 +4,11 @@ Stores user-submitted ratings in ``<user_config_dir>/feedback.jsonl`` only when
 explicitly invoked via ``design.py feedback record``. Never uploads anything.
 """
 from collections import Counter
+from contextlib import contextmanager
+import os
+import time
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 
 MAX_RECORDS = 5000
@@ -44,6 +46,24 @@ def _read_lines(path):
     return entries
 
 
+@contextmanager
+def _locked(path, shared, timeout=10):
+    # Serialize the *whole* transaction on a sidecar. Atomic replacement
+    # changes the data file identity, so locking the JSONL itself is unsafe.
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    try:
+        os.chmod(path.parent, 0o700)
+    except OSError:
+        pass
+    with shared.open_lock(path.with_suffix(".lock")) as handle:
+        deadline = time.monotonic() + timeout
+        while not shared.try_lock(handle):
+            if time.monotonic() >= deadline:
+                raise TimeoutError("feedback file is busy, retry")
+            time.sleep(0.025)
+        yield
+
+
 def record_feedback(query, domain, picked, rating, *, route=None, note=None):
     """Validate and store one opt-in feedback entry in local feedback.jsonl."""
     shared = _load_shared()
@@ -69,17 +89,12 @@ def record_feedback(query, domain, picked, rating, *, route=None, note=None):
         record["note"] = shared.escape_text(str(note).strip(), cap=300)
 
     path = feedback_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        os.chmod(path.parent, 0o700)
-    except OSError:
-        pass
-    entries = _read_lines(path)
-    entries.append(record)
-    if len(entries) > MAX_RECORDS:
-        entries = entries[-MAX_RECORDS:]
-    payload = "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in entries)
-    shared.atomic_write_text(path, payload)
+    with _locked(path, shared):
+        entries = _read_lines(path)
+        entries.append(record)
+        payload = "".join(json.dumps(item, ensure_ascii=False) + "\n"
+                          for item in entries[-MAX_RECORDS:])
+        shared.atomic_write_text(path, payload)
     return record
 
 
@@ -104,7 +119,8 @@ def feedback_stats():
 def clear_feedback():
     """Delete local feedback.jsonl if present. Returns True if removed."""
     path = feedback_path()
-    if path.is_file():
-        path.unlink()
-        return True
-    return False
+    with _locked(path, _load_shared()):
+        if path.is_file():
+            path.unlink()
+            return True
+        return False

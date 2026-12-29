@@ -1,0 +1,40 @@
+marketing|Build an open collaboration website with registration and a dashboard preview|设计开源协作网站，含注册和看板预览
+marketing|A link sharing service homepage with sign up and analytics screenshots|链接分享工具的官网，展示注册和数据分析
+marketing|Create an open data landing page with a login form|做开放数据落地页，附带登录表单
+marketing|An open community website for a class planner|开放社区网站，展示课表工具
+marketing|Landing page for a chat app with links to the support website|聊天应用的落地页，包含帮助网站的链接
+marketing|A product showcase for an inventory dashboard with a login shortcut|库存看板的产品展示页，带登录入口
+settings|Notification preferences with an external website hyperlink|通知设置页，页脚显示企业官网超链接
+settings|Account configuration with a button to the vendor website|账号设置，含厂商官网按钮
+dashboard|Sales dashboard, footer links to our main website|销售看板，页脚链接到公司官网
+admin|Build an inventory console with the supplier website URL|库存后台，表格提供供应商官网地址
+monitor|Live telemetry with a shortcut to the equipment website|设备监测，提供设备官网快捷方式
+checkout|Checkout with a return to merchant homepage button|结账页面，有返回商户官网的按钮
+auth|Password reset form, bottom navigation links back to the website|重置登录密码，底部附带回到官网的入口
+schedule|Team schedule with a homepage link in the footer|排班表，底部放官网网址
+docs|Knowledge base with a link to the project homepage|知识库，带前往项目官网的按钮
+chat|Messaging screen with a company website link|聊天界面，含公司网站链接
+booking|Appointment booking, link to the clinic website|门诊预约，附有诊所官网链接
+editor|Drawing canvas editor with a shortcut to the official website|画布编辑器，提供官网入口
+Trend Over Time|Line chart for 12 samples collected at fixed time intervals|折线图，每隔固定时间采样，共12个数据点
+Trend Over Time|Hourly trend over time at equal time intervals|按固定间隔采集的小时趋势图
+Trend Over Time|Historical trend line chart, irregular time intervals|历史趋势折线图，不规则时间间隔
+Trend Over Time|Trend over time with no more than 6 sensor series|趋势折线图，不超过6条传感器曲线
+Trend Over Time|Line chart with no fewer than 4 weekly data points|折线图，不少于4个每周数据点
+Trend Over Time|Line chart with at most 6 series|折线图，最多6个系列
+Trend Over Time|Trend line chart with exactly 4 observations|折线图，仅4个观测点
+NONE|Line chart with 3 daily readings|折线图，只有3个采样点
+NONE|Trend over time of 8 temperature series|趋势图，有8个温度系列
+NONE|Trend line chart for more than 6 time series|趋势折线图，超过6个时间序列
+NONE|Line chart with fewer than 4 sensor data points|折线图，少于4个传感器数据点
+NONE|Gantt chart showing concurrent task durations|资源甘特图展示任务起止时间
+NONE|Overlapping shift intervals on a timeline|时间轴上展示重叠班次的开始和结束时间
+NONE|Timeline of room reservations from start to end time on separate lanes|各会议室的并行时段，显示起止时间
+Compare Categories|Compare at most 15 regional categories by bar chart|柱状图比较至多15个区域类别
+Compare Categories|Bar chart comparing 15 service categories|柱状图比较15个服务类别
+NONE|Bar chart comparing 17 expense categories|柱状图比较17个开支类别
+NONE|Compare more than 15 retail categories by bar chart|柱状图比较超过15个零售类别
+Correlation / Distribution|Scatter plot with at least 20 measured points|散点图，至少20个实测数据点
+NONE|Scatter plot with 18 sample points|散点图，18个样本点
+NONE|Scatter plot with less than 20 paired observations|散点图，少于20对观测点
+Correlation / Distribution|Scatter plot with no fewer than 20 observations|散点图，不少于20个观测点

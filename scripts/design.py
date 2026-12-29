@@ -1722,33 +1722,15 @@ def _cmd_system_designmd(args):
 
 
 def _open_lock(path):
-    import stat
     try:
         if _is_link(path):
             raise OSError("lock path is a link")
-        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-        fh = os.fdopen(os.open(path, flags, 0o644), "r+b")
-        st = os.fstat(fh.fileno())
-        if not stat.S_ISREG(st.st_mode) or not os.path.samestat(st, os.lstat(path)):
-            fh.close()
-            raise OSError("lock path is not a regular file or changed")
-        return fh
+        return _shared.open_lock(path)
     except OSError as exc:
         fail(f"cannot open persist lock safely: {exc}")
 
 
-def _try_lock(fh):
-    try:
-        if os.name == "nt":
-            import msvcrt
-            fh.seek(0)
-            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return True
-    except OSError:
-        return False
+_try_lock = _shared.try_lock
 
 
 def _windows_page(args, chain):
@@ -3401,7 +3383,7 @@ def _state_note(out):
             f"Chart (>=3:1): {cats} (assign in order).")
 
 SCALE_NOTE = """Scale: type 12/13/14/16/20/28px (w400/500/600, lh 1.5-1.6 body, 1.2 heading); space 4/8/12/16/24/32/48; max 1200, pad 16/24-32.
-Build: wrap 390px titles (min-width:0, stack badges below); tabular-nums; mutually exclusive states (skeleton/empty/error/success); no single-char colour-block placeholders or fake logos; accent <=10%; fake links use button/span."""
+Build: complete the core action and result before polish, reuse styles and data-driven rows. Wrap 390px titles (min-width:0, stack badges below); tabular-nums; mutually exclusive states (skeleton/empty/error/success); no single-char colour-block placeholders or fake logos; accent <=10%; fake links use button/span."""
 
 def cmd_registries(keyword, offline=False, refresh=False):
     try:
@@ -5459,6 +5441,34 @@ def _parallel_checks():
     return settings.allow_parallel()
 
 
+class _ProbeIncomplete(Exception):
+    pass
+
+
+def _probe_result(run, match, width):
+    """A crashed browser or missing probe is not a page compliance issue."""
+    from html import unescape
+    if run.returncode:
+        return None, f"browser exited {run.returncode}"
+    if not match:
+        return None, "probe did not finish"
+    try:
+        parsed = json.loads(match.group(1))
+        if parsed["width"] != width:
+            return None, f"expected {width}px but rendered {parsed['width']}px"
+        for key in ("issues", "warnings"):
+            values = parsed[key]
+            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+                return None, "invalid probe findings"
+            parsed[key] = [unescape(v) for v in values]
+        for issue in parsed["issues"]:
+            if issue.startswith(("geometry check error:", "axe error:")):
+                return None, disp(issue[:180])
+    except (KeyError, TypeError, ValueError):
+        return None, "invalid probe response"
+    return parsed, None
+
+
 def cmd_verify(path):
     delayed = []
     try:
@@ -5490,7 +5500,6 @@ def _verify_page(path, delayed):
             "as HTML anyway; if you passed the wrong file, stop here")
     if os.path.getsize(path) > 8 * 1024 * 1024:
         fail("verify: file over 8MB, too large for smoke check")
-    chrome = _find_chrome()
     axe_path = os.path.join(ROOT, "upstream", "axe-core", "axe.min.js")
     try:
         axe_raw, _st = _read_regular(axe_path, 4 * 1024 * 1024)
@@ -5527,6 +5536,11 @@ def _verify_page(path, delayed):
     html = re.sub(r'charset=["\'][^"\']*["\']', 'charset="utf-8"', html, count=1, flags=re.I)
     if not html.strip():
         fail("verify: file is empty, nothing to render")
+    reason = _shared.incomplete_html(html)
+    if reason:
+        fail(f"verify incomplete: {reason}. Restore the missing source and rerun. "
+             "No viewports checked.")
+    chrome = _find_chrome()
     if "<frameset" in html.lower():
         fail("verify: frameset pages are not supported")
     if path.lower().endswith(".svg") or re.match(
@@ -5617,7 +5631,7 @@ def _verify_page(path, delayed):
             else:
                 delayed.append(profile)
     def _render(width, use_axe, extra_flags=()):
-        """Returns parsed probe dict, or None when it could not run."""
+        """Retry transient failures once with a fresh profile and inline axe."""
         nonce = secrets.token_hex(6)
         runner = VERIFY_RUNNER.replace("__GEO__", GEO_JS).replace("__NONCE__", nonce)
         # Full Chromium on Windows clamps the top-level window to ~500px
@@ -5649,6 +5663,7 @@ def _verify_page(path, delayed):
         page = (html[:matches[-1].start()] + inject + html[matches[-1].start():]
                 if matches else html + inject)
         tmp = None
+        retry_source = html
         try:
             try:
                 fd, tmp = tempfile.mkstemp(prefix=".design-probe-", suffix=".html",
@@ -5664,6 +5679,7 @@ def _verify_page(path, delayed):
                         page = page[:head_m.end()] + f'<base href="{base}">' + page[head_m.end():]
                     else:
                         page = f'<head><base href="{base}"></head>' + page
+                    retry_source = page.replace(inject, "", 1)
             with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
                 f.write(viewport(page))
             import atexit, signal as _signal
@@ -5680,32 +5696,27 @@ def _verify_page(path, delayed):
                 except (ValueError, OSError):
                     pass
             for attempt in (0, 1):
-                run = _run_chrome([chrome, "--disable-gpu",
+                argv = [chrome, "--disable-gpu",
                      *([] if os.name == "nt" else ["--no-sandbox"]),
                      "--disable-extensions", "--hide-scrollbars",
                      "--proxy-server=127.0.0.1:9",
-                     "--proxy-bypass-list=<-loopback>"] + list(extra_flags) +
-                    [f"--window-size={width},900", "--virtual-time-budget=16000",
-                     "--dump-dom", Path(tmp).as_uri()])
+                     "--proxy-bypass-list=<-loopback>", *extra_flags,
+                     f"--window-size={width},900", f"--virtual-time-budget={32000 if attempt else 16000}",
+                     "--dump-dom", Path(tmp).as_uri()]
+                run = _run_chrome(argv)
                 mm = re.search(r'id="design-probe-' + nonce + r'">(\{.*?\})</pre>',
                                run.stdout, re.S)
-                if mm:
-                    parsed = json.loads(mm.group(1))
-                    if parsed.get("width") != width:
-                        fail(f"requested {width}px but browser rendered {parsed.get('width')}px")
-                    import html as _html_mod
-                    parsed["issues"] = [_html_mod.unescape(i)
-                                        for i in parsed["issues"]]
-                    parsed["warnings"] = [_html_mod.unescape(w)
-                                          for w in parsed["warnings"]]
-                    return parsed
-                if attempt == 0:
-                    # Probe injection point may have been inside a
-                    # template or comment; retry appended at the end.
+                result, reason = _probe_result(run, mm, width)
+                if result is not None:
+                    if attempt:
+                        result["warnings"].append("probe recovered on retry: " + first_error)
+                    return result
+                if not attempt:
+                    first_error = reason
                     fallback = (f"<script>{axe_js}</script>" if use_axe else "") + runner
                     with open(tmp, "w", encoding="utf-8", newline="") as f:
-                        f.write(viewport(html + fallback))
-            return None
+                        f.write(viewport(retry_source + fallback))
+            raise _ProbeIncomplete(f"{first_error}; retry: {reason}")
         finally:
             if tmp and os.path.exists(tmp):
                 os.unlink(tmp)
@@ -5818,19 +5829,19 @@ def _verify_page(path, delayed):
             parsed = render_width(width)
         except subprocess.TimeoutExpired:
             hung = True
-            parsed = None
-            issues = ["render timed out (25s per width, 75s total), page may hang"]
+            print(f"{width}px: incomplete, render timed out (25s per width, 75s total)")
             could_not_check += 1
+            continue
+        except _ProbeIncomplete as exc:
+            print(f"{width}px: incomplete, {exc}")
+            could_not_check += 1
+            continue
         except OSError as e:
             fail(f"verify: cannot run headless chrome: {e}")
-        if parsed is not None:
-            issues = parsed["issues"]
-            has_animation = has_animation or bool(parsed.get("hasAnimation"))
-            has_keyframe = has_keyframe or bool(parsed.get("hasKeyframe"))
-            _emit_advisories(f"{width}px", parsed.get("warnings", []))
-        elif not hung:
-            issues = ["probe did not run"]
-            could_not_check += 1
+        issues = parsed["issues"]
+        has_animation = has_animation or bool(parsed.get("hasAnimation"))
+        has_keyframe = has_keyframe or bool(parsed.get("hasKeyframe"))
+        _emit_advisories(f"{width}px", parsed.get("warnings", []))
         if width == 390:
             issues = static_issues + issues
         # Cross-width dedup: report each issue kind once, at the first
@@ -5892,10 +5903,9 @@ def _verify_page(path, delayed):
         try:
             parsed = (pending.pop(label).result() if label in pending else
                       _render(390, use_axe=True, extra_flags=flags))
-        except (OSError, subprocess.TimeoutExpired):
-            parsed = None
-        if parsed is None:
-            print(f"390px {label}: could not check")
+        except (OSError, subprocess.TimeoutExpired, _ProbeIncomplete) as exc:
+            reason = "render timed out" if isinstance(exc, subprocess.TimeoutExpired) else disp(str(exc)[:240])
+            print(f"390px {label}: incomplete, {reason}")
             could_not_check += 1
             continue
         if label == "dark" and not parsed.get("darkMatches"):
@@ -5926,7 +5936,7 @@ def _verify_page(path, delayed):
     print(f"verify passed (compliance report: no hard failures, "
           f"{len(seen_warnings)} advisory warning(s); not a beauty verdict)"
           if total == 0 and could_not_check == 0
-          else f"verify found {total} hard issues "
+          else ("verify incomplete, " if could_not_check else "verify ") + f"found {total} hard issues "
                f"({len(unique_issues)} unique kinds across widths, "
                f"{len(seen_warnings)} advisory warning(s); compliance report)"
                + (f", {could_not_check} checks could not run" if could_not_check else ""))
@@ -7252,7 +7262,7 @@ def cmd_review(args):
     _err_lines = [ln.strip() for ln in
                   _esc_splitlines(result.stderr).splitlines() if ln.strip()]
     if result.returncode not in (0, 1) or not result.stdout.startswith("Review "):
-        _detail = f": {_err_lines[-1][:300]}" if _err_lines else ""
+        _detail = ": " + _err_lines[-1].removeprefix("Review incomplete: ")[:300] if _err_lines else ""
         fail("browser review incomplete" + _detail +
              " Check the plan, runtime and references/review-guide.md.")
     for _ln in dict.fromkeys(_err_lines[-5:]):
