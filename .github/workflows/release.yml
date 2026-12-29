@@ -1,0 +1,137 @@
+name: Release Plugin Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish (e.g. v1.2.5)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify tag matches VERSION
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          python3 -I -B -X utf8 -c '
+          import os, runpy
+          ver = runpy.run_path("scripts/_shared.py")["VERSION"]
+          tag = os.environ["TAG"]
+          expected = f"v{ver}"
+          if tag != expected:
+              raise SystemExit(f"Tag {tag!r} does not match scripts/_shared.py VERSION {ver!r} (expected {expected!r})")
+          print(f"Verified tag {tag} == VERSION {ver}")
+          '
+
+      - name: Validate skill
+        run: python3 -I -B -X utf8 scripts/design.py validate
+
+      - name: Build release packages
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          mkdir -p release-assets
+          python3 -I -B -X utf8 tools/package_skill.py "release-assets/lean-design-system-${TAG}-windows-marketplace.zip" --marketplace --python python
+          python3 -I -B -X utf8 tools/package_skill.py "release-assets/lean-design-system-${TAG}-unix-marketplace.zip" --marketplace --python python3
+          python3 -I -B -X utf8 tools/package_skill.py "release-assets/lean-design-system-${TAG}-skill.zip"
+
+      - name: Verify archives and generate checksums
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          python3 -I -B -X utf8 -c '
+          import json, os, runpy, zipfile
+          tag = os.environ["TAG"]
+          ver = runpy.run_path("scripts/_shared.py")["VERSION"]
+          checks = [
+              (f"release-assets/lean-design-system-{tag}-windows-marketplace.zip", "python"),
+              (f"release-assets/lean-design-system-{tag}-unix-marketplace.zip", "python3"),
+          ]
+          for path, expected_cmd in checks:
+              with zipfile.ZipFile(path) as zf:
+                  bad = zf.testzip()
+                  assert bad is None, f"Corrupt zip entry {bad} in {path}"
+                  mcp = json.loads(zf.read("lean-design-system/.codex-plugin/mcp.json"))
+                  assert mcp["mcpServers"]["lean-ui"]["command"] == expected_cmd, (path, mcp)
+                  meta = json.loads(zf.read("lean-design-system/plugin.json"))
+                  assert meta["version"] == ver, (path, meta)
+                  print(f"OK {path}: {len(zf.namelist())} files, cmd={expected_cmd}, v{ver}")
+          skill_path = f"release-assets/lean-design-system-{tag}-skill.zip"
+          with zipfile.ZipFile(skill_path) as zf:
+              bad = zf.testzip()
+              assert bad is None, f"Corrupt zip entry {bad} in {skill_path}"
+              print(f"OK {skill_path}: {len(zf.namelist())} files")
+          '
+          (cd release-assets && sha256sum *.zip > SHA256SUMS.txt)
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Prepare release notes
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          cat > release-notes.md <<EOF
+          ## Lean Design System ${TAG}
+
+          ### 下载哪一个？ / Which package to download?
+
+          | 文件 / File | 适用环境 / Platform | 说明 / Notes |
+          | --- | --- | --- |
+          | \`lean-design-system-${TAG}-windows-marketplace.zip\` | Windows | 原生插件市场包（需 \`PATH\` 中有 Python 3.10+ 的 \`python\`） |
+          | \`lean-design-system-${TAG}-unix-marketplace.zip\` | macOS / Linux | 原生插件市场包（需 \`python3\`） |
+          | \`lean-design-system-${TAG}-skill.zip\` | 通用 / Claude Code | 独立 Skill 包（不含插件清单，需单独注册 MCP） |
+          | \`SHA256SUMS.txt\` | 校验 / Checksums | 以上压缩包的 SHA-256 校验值 |
+
+          ### 安装方式 / Quick install
+
+          解压到稳定目录并保留隐藏目录（\`.agents\` / \`.codex-plugin\` / \`.zcode-plugin\`），安装后重启或新开会话：
+
+          - **Antigravity**：安装解压目录下的 \`lean-design-system/\` 子目录。
+          - **Codex**：添加包含 \`.agents/plugins/marketplace.json\` 的解压根目录作为本地市场，再安装 \`lean-design-system\`。
+          - **ZCode**：添加包含 \`marketplace.json\` 的解压根目录作为本地市场，再安装 \`lean-design-system\`。
+
+          ### 可选依赖 / Optional browser review runtime
+
+          设计生成、规范检索及基于 Chrome / Edge 的 \`verify\` 开箱即用；深度交互审查（\`review_ui\`）需按 \`references/review-guide.md\` 另行安装 Playwright + Pillow 环境。
+          EOF
+
+      - name: Publish GitHub Release
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" release-assets/* --title "Lean Design System ${TAG}" --notes-file release-notes.md
+          fi

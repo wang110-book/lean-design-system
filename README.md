@@ -15,6 +15,24 @@ source/licence noted in one line, no overwriting MASTER
 tokens, and a passing verify plus screenshot self-review. Touch
 targets: 24px is the hard WCAG AA floor; 44px is recommended.
 
+## 快速安装（直接下载插件包）
+
+前往 [GitHub Releases](https://github.com/wang110-book/lean-design-system/releases/latest) 下载对应压缩包并解压到稳定目录（**保留 `.agents` / `.codex-plugin` / `.zcode-plugin` 等隐藏目录**）：
+
+| 包名 | 适用环境 | 说明 |
+| --- | --- | --- |
+| `lean-design-system-vX.Y.Z-windows-marketplace.zip` | Windows | 原生插件市场包（要求 `PATH` 中有 Python 3.10+ 的 `python`） |
+| `lean-design-system-vX.Y.Z-unix-marketplace.zip` | macOS / Linux | 原生插件市场包（要求 `python3`） |
+| `lean-design-system-vX.Y.Z-skill.zip` | 通用（Claude Code 等） | 独立 Skill 包（不含插件清单，需另行注册 MCP） |
+
+安装步骤（装好后**重启或新开会话**即可使用）：
+
+- **Antigravity**：安装解压根目录下的 `lean-design-system/` 子目录。
+- **Codex**：添加包含 `.agents/plugins/marketplace.json` 的解压根目录作为本地市场，再安装 `lean-design-system`。
+- **ZCode**：添加包含 `marketplace.json` 的解压根目录作为本地市场，再安装 `lean-design-system`。
+
+设计生成、规范检索与基于 Chrome / Edge 的 `verify` 开箱即用；深度交互审查（`review_ui`）需另行按 [审查说明](references/review-guide.md) 安装可选的 Playwright + Pillow 环境。
+
 ## Use
 
 From the skill root:
