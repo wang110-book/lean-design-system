@@ -1,6 +1,6 @@
 ---
 name: lean-design-system
-description: Design, restyle or review web UI with a real design system — palette, typography, spacing, motion tokens, UX rules, shadcn components, micro-interactions, states, contrast/touch/overflow checks, screenshot self-review, optional browser interaction tests (Playwright+Pillow), multi-page consistency, UI repair, via vendored ui-ux-pro-max search, Master+Overrides persistence, rendered verification. Use for 自动视觉审查、真实交互测试、多页面一致性、截图回归、界面修复、做网页、界面设计、设计规范、design system、落地页、仪表盘、后台、Space、配色、排版、间距对齐、去 AI 味、质感、微交互、动效、骨架屏、空状态、暗色模式、响应式、组件选型、无障碍与对比度审查. Not for backend logic, copywriting, SEO or logo design.
+description: Design, restyle or review web UI with a real design system — palette, typography, spacing, motion tokens, UX rules, shadcn components, micro-interactions, states, contrast/touch/overflow checks, screenshot self-review, optional browser interaction tests (Playwright+Pillow), multi-page consistency, UI repair, via vendored ui-ux-pro-max search, Master+Overrides persistence, rendered verification. Use for 自动视觉审查、真实交互测试、多页面一致性、截图回归、界面修复、页面重构、界面改版、界面优化、美化页面、做网页、界面设计、设计规范、design system、落地页、仪表盘、后台、Space、配色、排版、间距对齐、去 AI 味、质感、微交互、动效、骨架屏、空状态、暗色模式、响应式、组件选型、无障碍与对比度审查. Not for backend logic, copywriting, SEO or logo design.
 license: See UPSTREAM.md (MIT/MPL-2.0 vendored)
 compatibility: Requires python3; verify/screenshot need Chromium; review optional Playwright+Pillow. Chinese auto-translates.
 ---
