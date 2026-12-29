@@ -1,21 +1,25 @@
 # Lean Design System
 
-An Agent Skill (agentskills.io format) that lets an agent apply real
-design systems accurately and efficiently, with low token cost, using
-vendored open-source community tooling instead of hand-written rules.
+让 AI 写网页不再凭感觉——**先定统一设计规范，再写界面，最后用真实浏览器验收。**
 
-The purpose is a good-looking front end, not policing the agent: hard
-rules cover only disaster/accessibility guardrails, the rest are
-recommendations, each tool in its role. Default loop: generate,
-screenshot at 390/1280px, self-review, fix, deliver — `verify` is a
-compliance health check, not an aesthetic verdict. Query budget is
-difficulty-adaptive: avoid duplicate queries, no fixed total cap;
-no process reporting. External research or non-registry components are allowed with
-source/licence noted in one line, no overwriting MASTER
-tokens, and a passing verify plus screenshot self-review. Touch
-targets: 24px is the hard WCAG AA floor; 44px is recommended.
+![Lean Design System 概览](assets/showcase.png)
 
-## 快速安装（直接下载插件包）
+## 它能帮你解决什么问题？（人话版）
+
+- **告别“一眼 AI 模板味”**：不靠瞎猜配色和排版，自动生成统一色板、字号、圆角和动效规范（支持中文排版与从品牌色推导 OKLCH 明暗色阶）。
+- **防止手机端乱版和看不清**：写完自动拉起无头浏览器，按 390 / 768 / 1280px 实测对比度、点击热区、元素遮挡和溢出。
+- **多页面越写越统一**：设计规范落盘成 `MASTER.md` 和 CSS 变量，后面再加新页面直接沿用，不会每页一个风格。
+- **省上下文、不拖慢对话**：设计语料和组件库按需检索，不往对话里塞大段规则书。
+
+## 装完怎么用？直接说人话
+
+不用记命令，在你的前端项目里直接这样提需求就行：
+
+- **做新页面**：「做一个社区小家电维修预约页，面向居民，浅色亲和风格，主色 `#2761D3`，手机和桌面都要好用。」
+- **重构 / 美化旧页面**：「重构一下这个页面的界面和交互，保持风格统一，改完用浏览器视觉审查验收。」
+- **体检并修复**：「检查 `index.html` 的对比度、手机适配和交互问题，发现硬伤直接修完复测。」
+
+## 3 步安装（直接下载插件包）
 
 前往 [GitHub Releases](https://github.com/wang110-book/lean-design-system/releases/latest) 下载对应压缩包并解压到稳定目录（**保留 `.agents` / `.codex-plugin` / `.zcode-plugin` 等隐藏目录**）：
 
@@ -32,6 +36,8 @@ targets: 24px is the hard WCAG AA floor; 44px is recommended.
 - **ZCode**：添加包含 `marketplace.json` 的解压根目录作为本地市场，再安装 `lean-design-system`。
 
 设计生成、规范检索与基于 Chrome / Edge 的 `verify` 开箱即用；深度交互审查（`review_ui`）需另行按 [审查说明](references/review-guide.md) 安装可选的 Playwright + Pillow 环境。
+
+---
 
 ## Use
 
