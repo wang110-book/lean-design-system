@@ -1,4 +1,4 @@
-({components, tokens}) => {
+({components, tokens, primary}) => {
   const issues = [], styles = {}, seen = new Set();
   const box = el => {
     const r = el.getBoundingClientRect();
@@ -370,7 +370,25 @@
       anc = anc.parentElement;
     }
   }
+  // Only judge a specific task when the plan names its target. A bright
+  // header button may be unrelated to the intended action.
+  let task = null;
+  if (primary) {
+    const targets = Array.from(document.querySelectorAll(primary)).filter(visible);
+    task = {count: targets.length, state: targets.length ? 'ambiguous' : 'missing'};
+    if (targets.length === 1) {
+      const el = targets[0], r = el.getBoundingClientRect();
+      const x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2;
+      const y = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
+      const hit = document.elementFromPoint(x, y);
+      const state = r.top >= innerHeight || r.bottom <= 0 || r.left >= innerWidth || r.right <= 0
+        ? 'outside' : !hit || !el.contains(hit) ? 'covered'
+        : r.bottom > innerHeight || r.right > innerWidth || r.left < 0 || r.top < 0 ? 'partial' : 'visible';
+      task = {count: 1, state, box: box(el), fill: getComputedStyle(el).backgroundColor};
+    }
+  }
   const aesthetic = {
+    task,
     elementCount,
     bodySize: parseFloat(bodyStyle.fontSize) || 16,
     bodyWeight: Number(bodyStyle.fontWeight) || 400,

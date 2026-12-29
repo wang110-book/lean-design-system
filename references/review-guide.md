@@ -187,3 +187,53 @@ Keep the last working page until the candidate has been checked.
 Verify retries a missing probe once in an isolated browser profile within
 the existing time budget. Exit 2 means coverage is incomplete, even when no
 hard findings are reported. Preserve the first result in acceptance records.
+
+## Continued drafts
+
+Keep the partial draft and the last working version. Ask the host to
+append the exact missing suffix to a copy in the project. Once the copy
+is structurally complete, review it with a plan such as
+
+```json
+{
+  "widths": [390, 1280],
+  "recovery": true,
+  "pages": [{
+    "path": "stage.html",
+    "primary": "#save",
+    "flows": [{
+      "name": "Save changes",
+      "steps": [{"click": "#save"}, {"expect": "#result", "text": "Saved"}]
+    }]
+  }]
+}
+```
+
+Use the same selectors, data and assertions as the original task. Both
+widths and an asserted flow on each page are required in recovery mode.
+Inspect the first review and run verify on the staged file. A runtime or
+interaction failure yields `recovery.state=repair`. Make one focused edit
+on the staged copy using the recorded errors, then repeat review with
+`--previous <original-report.json>`. Keep the plan, MASTER and baseline
+fixed. A failed retest is blocked. The worker rejects chained retries.
+An incomplete check has no passing result. Preserve the failure evidence
+and keep the last working file on any failure. Promote only when the
+report says verified, verify passes on the same bytes and screenshot
+review confirms the intended operation. The host performs the edit
+and promotion. The worker has no model client.
+
+## Inspecting design choices
+
+An optional page-level `primary` selector identifies a single visible
+target. The check records its box, viewport visibility and whether the
+centre can be hit before scrolling. With a plan-level `master` path or
+`tokens`, an opaque RGB fill can be compared with primary, accent and CTA
+tokens. Outline buttons, gradients, deliberate variants and intentional
+below-fold steps need visual judgement. A missing measurement stays
+unmeasured. These findings are advisory.
+
+Read each view's `aesthetics.dimensions` beside its screenshot. Check
+heading emphasis, distinctive brand details, type rhythm, grouping and
+the user's ability to start the task. Background pixel share estimates
+visual density. It does not measure actual margins. Confirm the direction
+from MASTER against the audience and record justified deviations.

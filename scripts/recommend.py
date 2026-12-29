@@ -26,7 +26,7 @@ import unicodedata
 UPSTREAM = Path(__file__).resolve().parents[1] / "upstream/ui-ux-pro-max"
 # Revision is part of the persist fingerprint. Changing a layout must not silently
 # mix old masters and overrides with new ones.
-REVISION = "intent-v6"
+REVISION = "intent-v7"
 
 # Each task supplies a catalog search seed, a default catalog style and a workflow.
 # Industry and visual adjectives alone should never select an application layout.
@@ -304,6 +304,34 @@ def expand_exclusions(negative):
     return out
 
 
+# Audience and presentation cues can guide composition without naming a product.
+# Keep matching on the original brief: translations expand unrelated concepts.
+_DIRECTIONS = (
+    ("editorial", r"\b(?:editorial|typeface|typography|specimen|print inspired|paper texture)\b|字体发布|试字|字形样张|编辑排版|纸张质感|杂志感",
+     "Let the specimen or lead story set the type scale. Use an asymmetric grid, fine rules and a quiet reading column.", "#943A24"),
+    ("refined", r"\b(?:luxury|premium|bespoke|exclusive|understated)\b|高端|奢华|精品|私人定制|低调精致",
+     "Give one signature image or detail room to breathe. Use restrained type contrast and generous margins.", "#72532C"),
+    ("precision", r"\b(?:operators?|technicians?|industrial|high density|control room)\b|操作员|调度员|工程师|工业|高密度|中控",
+     "Align units and tabular figures in compact rows. Reserve strong colour for exceptions and keep actions beside readings.", None),
+    ("assurance", r"\b(?:trusted|reassuring|clinical|accessible|older adults|seniors|patients?)\b|可信|安心|严谨|适老|老年|患者|无障碍",
+     "Use high-contrast labels, spacious controls and plain language. Show the consequence beside each decision.", "#175677"),
+    ("welcoming", r"\b(?:residents?|neighbou?rhood|volunteers?|nonprofit|friendly|welcoming|community service)\b|居民|邻里|志愿者|公益|亲切|温暖|社区服务",
+     "Use open groups and a human headline. Lead with practical details, legible labels and one clear invitation.", "#225842"),
+    ("expressive", r"\b(?:playful|energetic|youthful|festive)\b|俏皮|活泼|富有活力|节庆感",
+     "Build rhythm with bold type and one recurring shape. Keep interactive controls quiet and predictable.", "#663AAA"),
+)
+
+
+def visual_direction(raw, route):
+    text = clean(raw)
+    for name, pattern, guidance, hue in _DIRECTIONS:
+        if any(not NEG.search(text[:m.start()]) for m in re.finditer(pattern, text)):
+            return name, guidance, hue
+    if route in ("monitor", "dashboard", "admin"):
+        return _DIRECTIONS[2][0], _DIRECTIONS[2][2], None
+    return None
+
+
 def decide(raw, translated, lookup):
     positive, negative, signals = _intent(raw)
     # Dictionary expansion only fills gaps. It must never resurrect a negated term.
@@ -345,6 +373,24 @@ def decide(raw, translated, lookup):
             for w in re.findall(r"[a-z]{4,}", clean(text))
         }
 
+    # A shared audience, delivery channel or form field is weak evidence.
+    # A single distinctive product noun (hotel, patient...) still matters.
+    weak = norm_words("social media community online local service public people group team "
+                      "form builder portal website site content form input name field link "
+                      "product project design system tool platform page mobile desktop "
+                      "login sign user screen application landing marketing text editor "
+                      "sample interface personal live data information dashboard management "
+                      "open source update event account detail volunteer resident")
+
+    def grounded(subject, words):
+        best_match, score = None, 0
+        for label in candidates(subject) if subject and words else ():
+            common = words & norm_words(label)
+            strength = len(common - weak)
+            if strength and strength > score:
+                best_match, score = label, strength
+        return best_match
+
     industry = industry_seed(clean(raw))
     evidence = "workflow" if route else "catalog"
     if route:
@@ -379,14 +425,10 @@ def decide(raw, translated, lookup):
                              "data", "search", "filter", "archive", "edit",
                              "booking", "appointment", "reservation", "chat", "messaging"}
             generic_norm = norm_words(" ".join(generic_words))
-            words = norm_words(translated) - generic_norm
             lookup_subject = strip_negated(subject or translated)
-            for candidate in candidates(lookup_subject) if words and lookup_subject else ():
-                if candidate.lower() == seed.lower():
-                    break
-                if words.intersection(norm_words(candidate)):
-                    seed, evidence = candidate, "workflow + catalog"
-                    break
+            candidate = grounded(lookup_subject, norm_words(lookup_subject) - generic_norm)
+            if candidate and candidate.lower() != seed.lower():
+                seed, evidence = candidate, "workflow + catalog"
         elif route == "marketing" and "schedule" in positive:
             seed = WORKFLOWS["schedule"][0]
             evidence = "workflow + time intervals"
@@ -394,7 +436,7 @@ def decide(raw, translated, lookup):
             # Remove delivery format before matching the industry (a website
             # about a dashboard still needs a landing layout).
             subject = strip_negated(vocabulary()["marketing"].sub(" ", clean(translated)))
-            candidate = best(subject) if subject else None
+            candidate = grounded(subject, norm_words(subject))
             if candidate:
                 seed = candidate
                 evidence = "workflow + catalog"
@@ -428,6 +470,20 @@ def decide(raw, translated, lookup):
                 evidence=evidence,
                 mismatch=bool(generic and content and route not in ("settings", "auth", "panel", "editor", "docs")),
                 mode=next(iter(mode), None), avoid=sorted(negative))
+    direction = visual_direction(raw, route)
+    if direction:
+        name, guidance, hue = direction
+        plan["direction"] = f"{name.title()} — {guidance}"
+        # Only colour an unanchored recommendation. A supplied brand, named
+        # style, industry match or colour instruction always wins.
+        if route == "marketing" and not preferred and evidence == "workflow":
+            styles = ("flat-design", "minimalism-and-swiss-style")
+            plan["style"] = next((s for s in styles if s not in negative), None)
+        if (hue and evidence == "workflow" and not preferred and
+                not re.search(r"#[\da-f]{3,8}\b|\b(?:colou?r|palette|red|orange|blue|green|yellow|purple|pink|gold|teal|cyan|indigo|monochrome)\b|配色|红|橙|黄|绿|青|蓝|紫|金色|单色|黑白", raw, re.I)):
+            plan["suggested_ink"] = hue
+            if not plan["mode"]:
+                plan["mode"] = "light"
     if route in ("app", "admin", "schedule", "booking", "commerce", "editor", "chat"):
         tip = _interaction_tip(signals)
         if tip:
@@ -454,6 +510,8 @@ def tune_text(text, plan):
     route = plan["route"]
     # The CLI calls this field Sections, persisted MASTER uses Section Order.
     notes = []
+    if plan.get("direction") and "- **Direction:**" not in text:
+        notes.append("- **Direction:** " + plan["direction"])
     if route and route in FIRST_SCREEN and "- **First Screen:**" not in text:
         notes.append("- **First Screen:** " + FIRST_SCREEN[route])
     if plan.get("interaction") and "- **UX (ux-guidelines.csv):**" not in text:
@@ -540,15 +598,21 @@ def generate(plan, opts, cached=None):
                     if s not in WORKFLOWS and s not in ("dark", "light")]
     if restrictions:
         system["anti_patterns"] = " + ".join(filter(None, [system["anti_patterns"], *restrictions]))
-    if opts.get("brand"):
+    if opts.get("brand") or plan.get("suggested_ink"):
         scripts_dir = str(Path(__file__).resolve().parent)
         if scripts_dir not in sys.path:
             sys.path.insert(0, scripts_dir)
         import color_science
         resolved_mode = mode or ("dark" if ds._palette_is_dark({"Background": colors["background"]}) else "light")
-        derived = color_science.derive_brand_palette(opts["brand"], mode=resolved_mode)
-        system["brand_states"] = derived.pop("states")
-        system["brand_tonal"] = derived.pop("tonal")
+        derived = color_science.derive_brand_palette(opts.get("brand") or plan["suggested_ink"], mode=resolved_mode)
+        states, tonal = derived.pop("states"), derived.pop("tonal")
+        if opts.get("brand"):
+            system["brand_states"], system["brand_tonal"] = states, tonal
+        else:
+            derived["notes"] = "Suggested colours from the visual direction. Keep existing brand tokens."
+            # One brand hue for both links and actions, retaining semantic colours.
+            derived["accent"] = derived["cta"] = derived["primary"]
+            derived["on_accent"] = derived["on_cta"] = derived["on_primary"]
         system["colors"].update(derived)
         system["color_mode"] = resolved_mode
     return ds, system

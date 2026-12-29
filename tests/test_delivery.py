@@ -62,6 +62,28 @@ assert design._probe_result(run,reply(390,[]),390)[0] is None
 
 
 class Transaction(unittest.TestCase):
+    def test_one_targeted_retry_with_independent_replay(self):
+        def probe(html):
+            return {w: dict(checks=[dict(name="submit", passed="saved" in html)],
+                            errors=["undefined"] if "broken" in html else [],
+                            viewport=dict(overflow=0)) for w in ["390","1280"]}
+        calls = []
+        def fix(html, report):
+            calls.append(report)
+            return '{"patches":[{"old":"broken","new":"saved"}]}'
+        def run(fn, code=0):
+            return repair.recover("<html><main>", "CONTINUE\nbroken</main></html>",
+                                  incomplete=_shared.incomplete_html, probe=probe, fix=fn, verify=lambda _: code)
+        html, history = run(fix)
+        self.assertEqual(html, "<html><main>saved</main></html>")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(history), 2)
+        self.assertIsNone(run(fix, 1)[0])
+        self.assertIsNone(run(fix, 2)[0])
+        self.assertEqual(len(calls), 2)
+        self.assertIsNone(run(lambda *_: "NO_CHANGE")[0])
+        self.assertIsNone(run(lambda *_: "invalid")[0])
+
     page = '<html><button>Open</button></html>'
 
     def apply(self, reply, *, draft=None):

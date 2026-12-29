@@ -42,6 +42,38 @@ class Review(unittest.TestCase):
             self.assertEqual(hashlib.sha256(shot).hexdigest(), view["sha256"])
         return report, payload
 
+    def test_recovery_and_task_review(self):
+        page = """<!doctype html><style>
+        :root{--color-primary:#113355}body{background:white;color:black;font:16px Arial}
+        button{margin-top:950px;background:#331155;color:white;width:140px;height:54px}
+        </style><button id="go" onclick="missing();this.innerText='Done'">Start</button>"""
+        self.page.write_text(page, "utf8")
+        (self.root / "MASTER.md").write_text("- **Direction:** Welcoming <test>\n| `#113355` | `--color-primary` |", "utf8")
+        plan = dict(recovery=True, widths=[390,1280], master="MASTER.md",
+                    pages=[dict(path="page.html", primary="#go", flows=[dict(name="start", steps=[
+                        {"click":"#go"}, {"expect":"#go","text":"Done"}])])])
+        self.save(plan)
+        old, broken = self.run_review(1)
+        self.assertEqual(broken["recovery"]["state"], "repair")
+        self.assertIn("Welcoming &lt;test&gt;", (old.parent/"index.html").read_text("utf8"))
+        self.assertIn("task:first-screen", {i["rule"] for i in broken["aesthetics"]["advisories"]})
+        for v in broken["views"]:
+            axes = v["aesthetics"]["dimensions"]
+            self.assertEqual(axes["brand"]["tokenComparison"], "different")
+            self.assertEqual(axes["task"]["state"], "outside")
+        self.page.write_text(page.replace("missing();", "").replace("950px","12px").replace("#331155","#113355"),"utf8")
+        new, fixed = self.run_review(0, "--previous", old)
+        self.assertEqual(fixed["recovery"]["state"], "verified")
+        for v in fixed["views"]:
+            axes = v["aesthetics"]["dimensions"]
+            self.assertEqual(axes["brand"]["tokenComparison"], "matches")
+            self.assertEqual(axes["task"]["state"], "visible")
+        self.run_review(2, "--previous", new)
+        self.save(dict(plan, widths=[390]))
+        self.run_review(2)
+        self.save(dict(plan, pages=[{"path":"page.html"}]))
+        self.run_review(2)
+
     def test_invalid_plans_never_pass(self):
         self.page.write_text("<h1>Test</h1>", encoding="utf8")
         def flow(steps):

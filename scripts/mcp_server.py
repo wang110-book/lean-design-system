@@ -201,6 +201,8 @@ TOOLS = [
             "scripted user flows. Captures screenshots in a new local report directory. "
             "Returns findings, repair instructions and report paths. Fix source files "
             "and repeat the same plan with previous set to the prior report.json. "
+            "Optional page.primary CSS selector checks task visibility and brand colour. "
+            "Use recovery:true on a continued draft with 390/1280 flows for one targeted retest. "
             "Use baseline only for a separately approved passing screenshot reference. "
             "Exit 1 indicates findings, 2 means incomplete. See references/review-guide.md."),
         "inputSchema": _schema({

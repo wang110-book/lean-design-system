@@ -112,3 +112,45 @@ def regressions(before, after):
             problems.append(f"{width} increased horizontal overflow")
     return problems
 
+
+def recover(original, continuation, *, incomplete, probe, fix, verify):
+    """Replay the continued page and at most one exact repair, without promotion.
+
+    The runner owns the isolated browser, immutable observations and model call.
+    Return the HTML only after the same checks and compliance pass. A rejected
+    continuation never becomes the fallback for a failed patch.
+    """
+    history = []
+    if not incomplete(original):
+        raise ValueError("expected a truncated draft")
+    draft = probe(original)
+    if set(draft) != {"390", "1280"}:
+        raise ValueError("expected both mobile and desktop probes")
+    html, _ = candidate(original, continuation, continuation=True, incomplete=incomplete)
+    for attempt in range(2):
+        views = probe(html)
+        problems = regressions(draft, views)
+        if views.keys() != draft.keys():
+            raise ValueError("missing viewport")
+        for width, view in views.items():
+            problems.extend(f"{width} {c['name']}" for c in view["checks"] if not c["passed"])
+            problems.extend(f"{width} {e}" for e in view["errors"][:5])
+            if view["viewport"]["overflow"] > 0:
+                problems.append(f"{width} overflow")
+        code = verify(html)
+        history.append(dict(attempt=attempt, problems=list(dict.fromkeys(problems)), verify=code))
+        if type(code) is not int or code not in (0, 1):
+            return None, history
+        if not problems and code == 0:
+            return html, history
+        if attempt == 0:
+            reply = fix(html, history[-1].copy())
+            try:
+                html, edits = candidate(html, reply, continuation=False, incomplete=incomplete)
+                if not edits:
+                    raise ValueError("empty repair")
+            except ValueError as exc:
+                history.append(dict(attempt=1, rejected=str(exc)))
+                break
+    return None, history
+

@@ -110,6 +110,19 @@ one appearance, then retry. A catalog-only match needs manual layout
 review. Matching is deterministic and rule-based. It does not understand
 all negations or compound briefs. Give separate screens separate names.
 
+Version 1.2.4 adds optional visual direction to the generated pattern
+and MASTER. Include audience, content, tone, and any explicit style or
+brand constraints in the brief. Generic words such as community and form
+alone no longer select an industry for a booking page. A direction can
+supply a default palette when the product is uncertain.
+
+In a review plan, set a page's `primary` CSS selector to inspect its
+position and fill at each width. The report separates hierarchy, brand,
+typography, spacing and task evidence. After a truncated response the host
+can stage a continuation and use `recovery: true` to check one targeted
+repair. See the [recovery workflow](references/review-guide.md#continued-drafts).
+The browser worker reads the project and writes evidence. The host owns edits.
+
 The matching revision is part of the generation fingerprint. Read and
 back up existing work before regenerating an older master. For a safe
 comparison use a new project name. See [persist guide](references/persist-guide.md)

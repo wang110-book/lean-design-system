@@ -232,6 +232,34 @@ def evaluate_view(dom_aesthetic, image_metrics, width):
     return {"metrics": metrics, "advisories": advisories}
 
 
+def assess_direction(result, dom, primary, tokens):
+    """Separate measured evidence from questions that require visual judgement."""
+    m = result["metrics"]
+    task = dom.get("task") or {}
+    state = task.get("state", "unmeasured")
+    if primary and state != "visible":
+        result["advisories"].append(dict(
+            rule="task:first-screen", target=primary, actual=state,
+            expected="one visible main target inside the initial viewport",
+            fix="Check the selector, sticky overlays and space above the primary task."))
+    palette = {tokens[k] for k in ("--color-primary", "--color-accent", "--color-cta") if k in tokens}
+    fill = task.get("fill")
+    match = "unmeasured"
+    if palette and fill and fill.startswith("rgb("):
+        match = "matches" if fill in palette else "different"
+        if match == "different":
+            result["advisories"].append(dict(
+                rule="brand:action-fill", target=primary, actual=fill, expected=sorted(palette),
+                fix="Check the rendered action against the brief. Confirm intentional variants."))
+    result["dimensions"] = {
+        "hierarchy": {"headingRatio": m.get("heading_ratio"), "prominentActions": m["primary_cta_count"]},
+        "brand": {"actionFill": fill, "tokenComparison": match, "hueBands": m.get("chromatic_hues")},
+        "typography": {"sizes": m["distinct_font_sizes"], "families": m["font_family_count"]},
+        "spacing": {"backgroundShare": m.get("whitespace_ratio"), "edges": m.get("edge_density")},
+        "task": {"selector": primary, "state": state, "box": task.get("box")},
+    }
+
+
 def summarize_report(views):
     """Aggregate view metrics and deduplicate advisories by (page, rule, target)."""
     seen = set()

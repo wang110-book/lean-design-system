@@ -405,3 +405,15 @@ accessible states. Generate repeated rows, ticks and labels from shared data
 and use reusable styles. Spend the remaining space on distinctive details
 that clarify the product. Remove redundant layers before dropping required
 controls, interaction feedback or accessibility affordances.
+
+## Choosing a visual direction
+
+Describe who uses the screen, which content matters and how it should
+feel. Preserve explicit layout, mode, brand and style choices. The
+generator may suggest an editorial, refined, precise, reassuring,
+welcoming or expressive treatment when the brief supports one.
+Treat the direction as a starting point for hierarchy and grouping.
+Use a real product detail as the focal point, such as the live specimen
+for a type release or the next action beside an exceptional reading.
+When a generic catalog match is flagged, keep the task layout and
+confirm the proposed palette against the brief before applying it.

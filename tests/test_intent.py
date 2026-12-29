@@ -19,6 +19,49 @@ def decide(text, translated=None):
 
 
 class Intent(unittest.TestCase):
+    def test_incidental_catalog_terms_do_not_decide_palette(self):
+        for q, terms, label in (
+            ("社区小家电维修预约", "social media booking", "Social Media App"),
+            ("填写电器名称，预约", "form name booking", "Survey / Form Builder"),
+            ("Community repair appointment booking with website link", None, "Anonymous Community / Confession"),
+            ("字体发布官网，在线试字", "text editor website", "Wiki / Encyclopedia"),
+        ):
+            plan = recommend.decide(q, terms or q, lambda _: [label])
+            self.assertEqual(plan["seed"], recommend.WORKFLOWS[plan["route"]][0])
+        q = "community hotel booking"
+        plan = recommend.decide(q, q, lambda _: ["Community", "Hotel / Accommodation"])
+        self.assertEqual(plan["seed"], "Hotel / Accommodation")
+
+    def test_direction_and_explicit_preferences(self):
+        for q, name in (("给居民做公益预约", "Welcoming"), ("luxury booking", "Refined"),
+                        ("industrial monitoring", "Precision"), ("安心适老预约", "Assurance"),
+                        ("playful landing page", "Expressive"), ("字体发布官网，纸张质感", "Editorial")):
+            self.assertTrue(decide(q)["direction"].startswith(name))
+        self.assertNotIn("direction", decide("booking without a playful style"))
+        self.assertNotIn("suggested_ink", decide("premium booking with blue palette"))
+        self.assertEqual(decide("premium booking dark")["mode"], "dark")
+        self.assertEqual(decide("editorial landing page flat design")["style"], "flat-design")
+        self.assertNotIn("suggested_ink", decide("editorial landing page flat design"))
+        self.assertEqual(decide("editorial landing page")["style"], "flat-design")
+
+    def test_direction_persist_and_brand_priority(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = [sys.executable, "-I", "-B", "-X", "utf8", str(ROOT / "scripts/design.py"),
+                   "system", "welcoming booking dark", "-p", "Studio"]
+            def run(*args):
+                p = subprocess.run(cmd + list(args), cwd=tmp, capture_output=True, timeout=60, encoding="utf8")
+                self.assertEqual(p.returncode, 0, p.stderr)
+                return p.stdout
+            self.assertIn("**Direction:** Welcoming", run())
+            run("--persist", "-o", tmp)
+            master = (Path(tmp) / "design-system/studio/MASTER.md").read_text("utf8")
+            self.assertEqual(master.count("**Direction:** Welcoming"), 1)
+            plain = json.loads(run("--tokens", "dtcg"))["color"]
+            brand = json.loads(run("--tokens", "dtcg", "--brand", "#C44821"))["color"]
+            self.assertNotEqual(brand["primary"], plain["primary"])
+            self.assertIn("brand", brand)
+            self.assertNotIn("brand", plain)
+
     def test_schedule_across_domains_and_wordings(self):
         for text in (
             "music festival event schedule artist lineup stage timetable personal itinerary conflicts",
