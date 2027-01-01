@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "root": "",
-  "version": "1.2.5",
-  "tag": "v1.2.5",
-  "generatedAt": "2027-01-01T08:19:25Z",
-  "notes": "- 新增界面重构、页面改版与界面优化触发词，覆盖更多日常前端任务表达。\n- 重构三平台配置面板（Antigravity / ZCode / Codex）：支持宿主浅色/深色主题自适应、`ui.surfaces` 原生侧栏声明（ZCode）、高度自适应上报与双路径初始化桥接。\n- 新增插件原地增量更新能力：基于 GitHub 正式版 tag 与 `update-manifest.json` 逐文件 SHA-256 校验、原子替换、失败自动回滚与一次性 HMAC 计划令牌（`check_plugin_update` / `apply_plugin_update`）。\n- 安全加固：`cmd_screenshot` 补齐独立临时浏览器配置目录、断网隔离与 Windows 进程树回收；`install.py` 收紧安装拷贝排除集，避免带入开发/演示文件。\n- 工程化改进：新增 `CI` 工作流与发版前清单/单测校验门禁。",
+  "version": "1.3.0",
+  "tag": "v1.3.0",
+  "generatedAt": "2027-01-01T08:26:44Z",
+  "notes": "- 重构三平台配置面板（Antigravity / ZCode / Codex）：支持宿主浅色/深色主题自适应、`ui.surfaces` 原生侧栏声明（ZCode）、高度自适应上报与双路径初始化桥接。\n- 新增插件原地增量更新能力：基于 GitHub 正式版 tag 与 `update-manifest.json` 逐文件 SHA-256 校验、原子替换、失败自动回滚与一次性 HMAC 计划令牌（`check_plugin_update` / `apply_plugin_update`）。\n- 安全加固：`cmd_screenshot` 补齐独立临时浏览器配置目录、断网隔离与 Windows 进程树回收；`install.py` 收紧安装拷贝排除集，避免带入开发/演示文件。\n- 工程化改进：新增 `CI` 工作流与发版前清单/单测校验门禁。",
   "files": {
     "ACCEPTANCE.md": {
       "sha256": "686f6b17f59a87ea718f75dde6ed8e9be29e2b9b9545f3f20650f71c0f5beb9d",
@@ -71,7 +71,7 @@
       "size": 40739
     },
     "scripts/_shared.py": {
-      "sha256": "ca368e432d9d53412a0b93390ce9271c41c5eca735dcfd44488db0367c3be4e6",
+      "sha256": "152fe0df41fb71723e4dd971849c60c13159446a62c55ebcf75b51121335d64a",
       "size": 13775
     },
     "scripts/aesthetics.py": {
@@ -101,6 +101,10 @@
     "scripts/mcp_server.py": {
       "sha256": "3367bb2308573f108bed2df89db5a7c7aa2ffb8f12e8df197ef758a7c68ba5eb",
       "size": 46381
+    },
+    "scripts/plugin_update.py": {
+      "sha256": "593e297b2aa5373554677184afbae4a46bc2c1d3b0a2b0f0854bc676bfe37e7f",
+      "size": 42962
     },
     "scripts/recommend.py": {
       "sha256": "b3789324b6f7489b511ef958242183244dd37a26b20480b12c09d30ad7127860",

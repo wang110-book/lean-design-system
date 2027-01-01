@@ -1,12 +1,15 @@
 # Changelog
 
-## v1.2.5
+## v1.3.0
 
-- 新增界面重构、页面改版与界面优化触发词，覆盖更多日常前端任务表达。
 - 重构三平台配置面板（Antigravity / ZCode / Codex）：支持宿主浅色/深色主题自适应、`ui.surfaces` 原生侧栏声明（ZCode）、高度自适应上报与双路径初始化桥接。
 - 新增插件原地增量更新能力：基于 GitHub 正式版 tag 与 `update-manifest.json` 逐文件 SHA-256 校验、原子替换、失败自动回滚与一次性 HMAC 计划令牌（`check_plugin_update` / `apply_plugin_update`）。
 - 安全加固：`cmd_screenshot` 补齐独立临时浏览器配置目录、断网隔离与 Windows 进程树回收；`install.py` 收紧安装拷贝排除集，避免带入开发/演示文件。
 - 工程化改进：新增 `CI` 工作流与发版前清单/单测校验门禁。
+
+## v1.2.5
+
+- 新增界面重构、页面改版与界面优化触发词，覆盖更多日常前端任务表达。
 
 ## v1.2.4
 
