@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "root": "",
-  "version": "1.3.2",
-  "tag": "v1.3.2",
-  "generatedAt": "2027-01-01T08:56:48Z",
-  "notes": "- 彻底重构前端设置与更新页面（`scripts/settings.html`）为商业级双栏桌面工作台（对齐 `e2e-suite` 视觉规范）：冷中性灰基底 + 品牌青色（`#0f766e` / Dark `#2dd4bf`）、56px 紧凑顶栏、264px 粘性左轨、移动端凹槽分段导航（`设置` / `版本更新` / `宿主适配`）与 `≥44px` 触控高度。\n- 新增真实诊断工具区：前端可直接调用 `validate_skill`（运行技能自检）与 `get_report`（查看最近报告），并在 `mcp_server.py` 为其声明 `_meta.ui.visibility: [\"model\", \"app\"]`。\n- 通过 `scripts/design.py verify` 全视口校验（390/768/1280/dark/reduced-motion，0 hard failures，0 warnings）。",
+  "version": "1.3.3",
+  "tag": "v1.3.3",
+  "generatedAt": "2027-01-01T09:38:07Z",
+  "notes": "- 精简前端控制台（`scripts/settings.html`）：移除「版本更新」与「宿主适配」两个冗余标签页，收束为聚焦的单栏工作台（「设置与诊断」），保留右上角「检查更新」弹窗入口与全部诊断功能。",
   "files": {
     "ACCEPTANCE.md": {
       "sha256": "686f6b17f59a87ea718f75dde6ed8e9be29e2b9b9545f3f20650f71c0f5beb9d",
@@ -71,7 +71,7 @@
       "size": 40739
     },
     "scripts/_shared.py": {
-      "sha256": "0a10b6670ec1ceaede28fe0a779afdb101b1adeaf171adf4244bcc07d5c613ad",
+      "sha256": "f6fa4ab5dd63cffa6523105f0d72334261a8ef5ec25c402436fa7dee8c967569",
       "size": 13775
     },
     "scripts/aesthetics.py": {
@@ -139,8 +139,8 @@
       "size": 6479
     },
     "scripts/settings.html": {
-      "sha256": "3f9552013fc49b0df3af2f761616e7fac6d9c1ba4b1dafc4e45b281a0eed1168",
-      "size": 77049
+      "sha256": "d74f5e10d32c47442a08b243cce4e66e04f96ad2f668f9a508706fda01b92dfb",
+      "size": 57487
     },
     "scripts/update_corpus.py": {
       "sha256": "84c12d56b46b6774ba82435aeaa41f112d351aec4adaa931113aec283331e9b0",

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>设计系统 · Lean Design System</title>
 <style>
-/* Commercial Refined Workbench — Aligned with e2e-suite Craft Tokens */
+/* Commercial Refined Workbench — Single-Page Focus */
 :root{
   color-scheme:light dark;
   --surface:#f6f7fa;
@@ -93,13 +93,10 @@
   --radius-full:999px;
 
   --shadow-xs:0 1px 2px rgb(16 17 22 / .04);
-  --shadow-sm:0 1px 3px rgb(16 17 22 / .06),0 1px 2px rgb(16 17 22 / .04);
-  --shadow-md:0 6px 16px rgb(16 17 22 / .08),0 2px 4px rgb(16 17 22 / .04);
   --shadow-xl:0 24px 52px rgb(16 17 22 / .20),0 4px 14px rgb(16 17 22 / .08);
 
   --ease:cubic-bezier(0,0,.2,1);
   --t-fast:120ms;
-  --t-base:180ms;
 
   font:14px/1.6 "PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -114,7 +111,6 @@ body{background:var(--surface);color:var(--ink);min-height:100vh;overflow-wrap:b
 button,input{font:inherit}
 svg{display:block;width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none !important}
-.mono{font-family:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 
 /* Top Workbench Bar */
 header{
@@ -124,7 +120,7 @@ header{
   border-bottom:1px solid var(--line);
 }
 .topbar{
-  max-width:1240px;margin:0 auto;min-height:56px;
+  max-width:960px;margin:0 auto;min-height:56px;
   padding:8px clamp(14px,3vw,28px);
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
@@ -180,85 +176,13 @@ header{
   border:1.5px solid var(--paper);
 }
 
-/* Workbench Grid Shell */
+/* Single-Column Balanced Workbench */
 main{
-  max-width:1240px;margin:0 auto;
-  padding:clamp(16px,2.4vw,24px) clamp(14px,3vw,28px) 48px;
+  max-width:960px;margin:0 auto;
+  padding:clamp(18px,2.8vw,28px) clamp(14px,3vw,28px) 48px;
+  display:flex;flex-direction:column;gap:16px;
 }
-.shell{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
-@media(min-width:900px){
-  .shell{grid-template-columns:264px minmax(0,1fr);gap:24px}
-  .rail{position:sticky;top:76px}
-}
-
-/* Left Rail: Workspace Identity Card + Vertical Nav */
-.workspace-card{
-  padding:14px 16px;
-  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-lg);
-  box-shadow:var(--card-hi),var(--shadow-xs);
-}
-.ws-eyebrow{font-size:12px;font-weight:600;color:var(--faint);margin-bottom:4px}
-.ws-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.ws-title{font-size:16px;font-weight:700;color:var(--ink);line-height:1.3}
-.ws-ver{
-  font-size:12px;font-weight:600;color:var(--accent);
-  background:var(--accent-bg);border:1px solid var(--accent-border);
-  border-radius:var(--radius-full);padding:1px 9px;font-variant-numeric:tabular-nums;
-}
-.ws-meta{
-  margin-top:10px;padding:7px 10px;
-  border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  font-size:12px;color:var(--muted);
-}
-.ws-meta strong{color:var(--ink);font-weight:600}
-
-.tablist-wrap{margin-top:12px}
-nav[role=tablist]{
-  display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;
-}
-nav[role=tablist]::-webkit-scrollbar{display:none}
-@media(min-width:900px){
-  nav[role=tablist]{flex-direction:column;gap:3px;overflow:visible}
-}
-@media(max-width:899px){
-  nav[role=tablist]{
-    padding:4px;background:var(--soft);border:1px solid var(--line);
-    border-radius:var(--radius);
-  }
-}
-nav[role=tablist] button{
-  display:flex;align-items:center;gap:9px;
-  min-height:40px;padding:8px 12px;
-  border-radius:var(--radius-sm);border:1px solid transparent;
-  background:transparent;color:var(--muted);
-  font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;flex:none;
-  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease);
-}
-nav[role=tablist] button svg{color:var(--faint)}
-nav[role=tablist] button:hover{background:var(--soft);color:var(--ink)}
-nav[role=tablist] button:active{background:var(--soft-hover);transform:scale(.98)}
-nav[role=tablist] button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-nav[role=tablist] button[aria-selected=true]{
-  background:var(--accent-bg);color:var(--accent);font-weight:600;
-  border-color:var(--accent-border);
-}
-nav[role=tablist] button[aria-selected=true] svg{color:var(--accent)}
-@media(max-width:899px){
-  nav[role=tablist] button{flex:1 1 0;justify-content:center;min-height:44px;padding:6px 8px;gap:5px;font-size:13px}
-  nav[role=tablist] button svg{width:15px;height:15px}
-  nav[role=tablist] button[aria-selected=true]{
-    background:var(--paper);color:var(--ink);border-color:var(--line);
-    box-shadow:var(--shadow-xs);
-  }
-  nav[role=tablist] button[aria-selected=true] svg{color:var(--accent)}
-}
-.tab-dot{width:7px;height:7px;border-radius:50%;background:var(--danger);margin-left:auto;flex:none}
-@media(max-width:899px){.tab-dot{margin-left:2px}}
-
-/* Content Panels */
-.content{display:flex;flex-direction:column;gap:16px}
-.panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .panel-head h1{font-size:20px;font-weight:700;line-height:1.3;color:var(--ink)}
 .panel-head p{font-size:13px;color:var(--muted);margin-top:2px}
 
@@ -288,7 +212,7 @@ nav[role=tablist] button[aria-selected=true] svg{color:var(--accent)}
 }
 .foot-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 
-/* Pills & Badges */
+/* Pills */
 .pill{
   display:inline-flex;align-items:center;gap:5px;
   font-size:12px;font-weight:600;padding:3px 10px;
@@ -302,19 +226,20 @@ nav[role=tablist] button[aria-selected=true] svg{color:var(--accent)}
 .pill.is-danger{color:var(--danger);background:var(--danger-bg);border-color:var(--danger-border)}
 
 /* KPI / Status Strip */
-.stat-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stat-box{
-  padding:13px 15px;background:var(--paper);
+  padding:14px 16px;background:var(--paper);
   border:1px solid var(--line);border-radius:var(--radius);
   box-shadow:var(--card-hi),var(--shadow-xs);
 }
 .stat-label{font-size:12px;color:var(--faint);margin-bottom:4px}
 .stat-val{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
-.stat-hint{font-size:12px;color:var(--muted);margin-top:3px}
+.stat-val.is-compact{font-size:15px}
+.stat-hint{font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 @media(max-width:560px){
   .stat-strip{gap:8px}
   .stat-box{padding:10px 10px}
-  .stat-val{font-size:14px}
+  .stat-val,.stat-val.is-compact{font-size:13.5px}
   .stat-hint{display:none}
 }
 
@@ -369,39 +294,6 @@ fieldset:disabled .mode-card:has(:checked){background:var(--accent-bg);border-co
   font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
   max-height:240px;overflow:auto;color:var(--ink);
 }
-
-/* Host Compatibility Cards */
-.host-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:740px){.host-grid{grid-template-columns:1fr}}
-.host-card{
-  padding:16px;background:var(--paper);
-  border:1px solid var(--line);border-radius:var(--radius-lg);
-  box-shadow:var(--card-hi),var(--shadow-xs);
-  display:flex;flex-direction:column;gap:10px;
-}
-.host-card.is-current{
-  border-color:var(--accent);
-  background:var(--accent-bg);
-}
-.host-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.host-card h3{font-size:14.5px;font-weight:700;color:var(--ink)}
-.host-caps{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted)}
-.host-cap-row{display:flex;align-items:flex-start;gap:7px;line-height:1.45}
-.host-cap-row svg{width:14px;height:14px;color:var(--ok);margin-top:3px}
-.host-cap-row.is-dim svg{color:var(--faint)}
-.host-card-note{font-size:12px;color:var(--faint);padding-top:8px;border-top:1px solid var(--line)}
-
-/* Update Feature List */
-.shield-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-@media(max-width:560px){.shield-grid{grid-template-columns:1fr}}
-.shield-item{
-  display:flex;align-items:flex-start;gap:9px;
-  padding:11px 12px;border-radius:var(--radius-sm);
-  background:var(--surface);border:1px solid var(--line);
-}
-.shield-item svg{width:16px;height:16px;color:var(--accent);margin-top:2px}
-.shield-item strong{display:block;font-size:13px;color:var(--ink)}
-.shield-item span{display:block;font-size:12px;color:var(--muted);line-height:1.45}
 
 /* Notice Callout */
 .callout{
@@ -603,297 +495,127 @@ details.upd-files>summary:focus-visible{outline:2px solid var(--focus);outline-o
 </header>
 
 <main>
-  <div class="shell">
-    <aside class="rail" aria-label="工作台导航">
-      <div class="workspace-card">
-        <div class="ws-eyebrow">运行环境</div>
-        <div class="ws-title-row">
-          <div id="wsHost" class="ws-title">等待宿主连接</div>
-          <span id="wsVer" class="ws-ver">v@@PLUGIN_VERSION@@</span>
-        </div>
-        <div class="ws-meta">
-          <span>安装形态</span>
-          <strong id="wsLayout">—</strong>
-        </div>
-        <div class="ws-meta" style="margin-top:6px">
-          <span>并发上限</span>
-          <strong id="wsConc">1 视图</strong>
-        </div>
-      </div>
+  <div class="panel-head">
+    <div>
+      <h1>设置与诊断</h1>
+      <p id="source">管理无头浏览器并发调度，并随时校验本地设计语料与插件状态。</p>
+    </div>
+    <span id="saved" class="pill">正在读取…</span>
+  </div>
 
-      <div class="tablist-wrap">
-        <nav role="tablist" aria-label="功能分组">
-          <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 12h4m4 0h8M4 17h12"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
-            <span>设置</span>
-          </button>
-          <button type="button" role="tab" id="tab-update" data-tab="update" aria-controls="panel-update" aria-selected="false" tabindex="-1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            <span>版本更新</span>
-            <span id="tabUpdDot" class="tab-dot" hidden aria-hidden="true"></span>
-          </button>
-          <button type="button" role="tab" id="tab-hosts" data-tab="hosts" aria-controls="panel-hosts" aria-selected="false" tabindex="-1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
-            <span>宿主适配</span>
-          </button>
-        </nav>
-      </div>
-    </aside>
-
-    <div class="content">
-      <!-- Panel 1: Settings & Diagnostics -->
-      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="content">
-        <div class="panel-head">
-          <div>
-            <h1>设置与诊断</h1>
-            <p id="source">管理无头浏览器并发调度，并随时校验本地设计语料与插件状态。</p>
-          </div>
-          <span id="saved" class="pill">正在读取…</span>
-        </div>
-
-        <div class="stat-strip">
-          <div class="stat-box">
-            <div class="stat-label">当前并发模式</div>
-            <div id="statMode" class="stat-val">—</div>
-            <div id="statModeHint" class="stat-hint">快速检查与视觉审查共用</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">逻辑处理器</div>
-            <div id="statCpus" class="stat-val">—</div>
-            <div class="stat-hint">≥ 4 核时支持并行检查</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">服务来源</div>
-            <div id="statSource" class="stat-val" style="font-size:15px">—</div>
-            <div id="statService" class="stat-hint">正在核对插件来源</div>
-          </div>
-        </div>
-
-        <div id="standaloneBanner" class="callout is-warn" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-          <div>
-            <strong>当前为独立预览模式</strong>
-            <span>请在反重力（Antigravity）、ZCode 或 Codex 中打开此面板，以读写本机配置并执行插件更新与自检。</span>
-          </div>
-        </div>
-
-        <section class="card" aria-labelledby="browserHeading">
-          <div class="card-head">
-            <div class="card-title-group">
-              <span class="card-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>
-              </span>
-              <div>
-                <h2 id="browserHeading">浏览器检查调度</h2>
-                <div class="card-sub">保存后从下一次 verify / review 开始生效</div>
-              </div>
-            </div>
-            <span id="modeHealthChip" class="pill is-accent">共享用户配置</span>
-          </div>
-          <div class="card-body">
-            <fieldset aria-labelledby="browserHeading" disabled>
-              <label class="mode-card">
-                <div class="mode-top">
-                  <div class="mode-left">
-                    <span class="mode-glyph" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="M4 7h6M10 12h6M14 17h6"/></svg>
-                    </span>
-                    <span class="mode-title">串行检查 <span class="mode-badge">默认</span></span>
-                  </div>
-                  <input type="radio" name="mode" value="serial" checked>
-                </div>
-                <p class="mode-desc">每次渲染并检查一个视口，显著降低 CPU 与内存峰值，适合同时运行 Rhino / IDE 等重型软件。</p>
-                <div class="mode-foot">最多 1 个并发视图 · 低占用</div>
-              </label>
-
-              <label class="mode-card">
-                <div class="mode-top">
-                  <div class="mode-left">
-                    <span class="mode-glyph" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="M4 9h10M16 9h4M4 15h10M16 15h4"/></svg>
-                    </span>
-                    <span class="mode-title">并行检查</span>
-                  </div>
-                  <input type="radio" name="mode" value="parallel">
-                </div>
-                <p class="mode-desc">同时检查最多两个视口，多页审查与合规校验更快完成，需要更多 CPU 与内存资源。</p>
-                <div class="mode-foot">最多 2 个并发视图 · 需 ≥ 4 核</div>
-              </label>
-            </fieldset>
-            <p id="limit" class="limit-note">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-              <span>少于 4 个逻辑处理器时自动串行。切换方式不会减少任何检查项、交互步骤或截图。</span>
-            </p>
-          </div>
-          <div class="card-foot">
-            <span id="message" role="status" aria-live="polite"></span>
-            <div class="foot-actions">
-              <button type="button" id="reset" class="btn btn-ghost" disabled>恢复默认</button>
-              <button type="button" id="save" class="btn btn-primary" disabled>保存设置</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="card" aria-labelledby="diagHeading">
-          <div class="card-head">
-            <div class="card-title-group">
-              <span class="card-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-              </span>
-              <div>
-                <h2 id="diagHeading">快速诊断</h2>
-                <div class="card-sub">直接调用插件内置工具核查语料完整性与最近运行摘要</div>
-              </div>
-            </div>
-            <span id="diagStatus" class="pill">按需运行</span>
-          </div>
-          <div class="card-body">
-            <div class="diag-bar">
-              <div class="diag-actions">
-                <button type="button" id="runValidateBtn" class="btn btn-ghost">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                  <span>运行技能自检</span>
-                </button>
-                <button type="button" id="runReportBtn" class="btn btn-ghost">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-                  <span>查看最近报告</span>
-                </button>
-              </div>
-              <button type="button" id="clearDiagBtn" class="btn btn-subtle" hidden>清空输出</button>
-            </div>
-            <pre id="diagOutput" class="diag-output" hidden></pre>
-          </div>
-        </section>
-      </section>
-
-      <!-- Panel 2: Update & Version -->
-      <section id="panel-update" role="tabpanel" aria-labelledby="tab-update" class="content" hidden>
-        <div class="panel-head">
-          <div>
-            <h1>版本与更新</h1>
-            <p>基于 GitHub 正式版 tag 与 update-manifest.json 增量拉取，逐文件校验并支持失败自动回滚。</p>
-          </div>
-          <span id="updateSummaryChip" class="pill is-accent">正式版通道</span>
-        </div>
-
-        <section class="card" aria-labelledby="updateCardHeading">
-          <div class="card-head">
-            <div class="card-title-group">
-              <span class="card-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              </span>
-              <div>
-                <h2 id="updateCardHeading">增量更新检查</h2>
-                <div id="updateSummary" class="card-sub">尚未执行检查 · 点击右侧按钮连接 GitHub 官方发布源</div>
-              </div>
-            </div>
-            <button type="button" id="checkUpdateCard" class="btn btn-primary">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              <span>检查 GitHub 更新</span>
-            </button>
-          </div>
-          <div class="card-body">
-            <div class="stat-strip">
-              <div class="stat-box">
-                <div class="stat-label">当前版本</div>
-                <div id="metaVersion" class="stat-val">—</div>
-                <div class="stat-hint">单正式版通道</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">宿主平台</div>
-                <div id="metaHost" class="stat-val" style="font-size:15px">—</div>
-                <div id="metaHostHint" class="stat-hint">自动识别当前会话</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">安装模式</div>
-                <div id="metaLayout" class="stat-val" style="font-size:15px">—</div>
-                <div class="stat-hint">源码目录默认只读保护</div>
-              </div>
-            </div>
-
-            <div class="shield-grid">
-              <div class="shield-item">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                <div><strong>SHA-256 逐文件校验</strong><span>文本按 LF 归一化比对哈希，杜绝下载损坏或篡改。</span></div>
-              </div>
-              <div class="shield-item">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                <div><strong>原子写入与失败回滚</strong><span>任意步骤异常立即按逆序还原旧文件并校验完整性。</span></div>
-              </div>
-              <div class="shield-item">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                <div><strong>一次性 HMAC 计划令牌</strong><span>10 分钟有效且绑定目录指纹，防止并发漂移或重放。</span></div>
-              </div>
-              <div class="shield-item">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
-                <div><strong>保留本地数据与路径</strong><span>绝不覆盖项目 MASTER.md、浏览器偏好与本机 MCP Python 路径。</span></div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <!-- Panel 3: Multi-host Matrix -->
-      <section id="panel-hosts" role="tabpanel" aria-labelledby="tab-hosts" class="content" hidden>
-        <div class="panel-head">
-          <div>
-            <h1>三宿主适配</h1>
-            <p>同一套核心代码与设计系统，自动适配反重力（Antigravity）、ZCode 与 Codex 的界面和工具协议。</p>
-          </div>
-          <span class="pill is-ok">3 平台原生打包</span>
-        </div>
-
-        <div class="host-grid">
-          <article class="host-card" data-host-card="antigravity">
-            <div class="host-card-head">
-              <h3>反重力（Antigravity）</h3>
-              <span class="pill" data-host-badge="antigravity">已适配</span>
-            </div>
-            <div class="host-caps">
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>左侧栏全页入口（global）与右侧栏 + 菜单（aux_pane）</span></div>
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>MCP 服务短名 ui，全部工具名长度 ≤ 45 字符</span></div>
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>自动跟随宿主浅色/深色主题与 CSS 变量</span></div>
-            </div>
-            <div class="host-card-note">更新后重启反重力或刷新 MCP 服务生效</div>
-          </article>
-
-          <article class="host-card" data-host-card="zcode">
-            <div class="host-card-head">
-              <h3>ZCode</h3>
-              <span class="pill" data-host-badge="zcode">已适配</span>
-            </div>
-            <div class="host-caps">
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>声明 ui.surfaces 会话侧栏原生入口（设计系统）</span></div>
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>侧栏直开无初始推送时自动拉取配置状态</span></div>
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>自动跟随宿主主题与高度上报</span></div>
-            </div>
-            <div class="host-card-note">更新后重启 ZCode 会话生效</div>
-          </article>
-
-          <article class="host-card" data-host-card="codex">
-            <div class="host-card-head">
-              <h3>Codex</h3>
-              <span class="pill" data-host-badge="codex">已适配</span>
-            </div>
-            <div class="host-caps">
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>完整支持 13 个 stdio MCP 工具与结构化返回</span></div>
-              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>包含 .codex-plugin 清单、图标与 3 条默认提示</span></div>
-              <div class="host-cap-row is-dim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>无内嵌面板时直接通过文本工具完成设置与更新</span></div>
-            </div>
-            <div class="host-card-note">更新后新开 Codex 会话生效</div>
-          </article>
-        </div>
-
-        <div class="callout">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <div>
-            <strong id="hostHintTitle">当前宿主说明</strong>
-            <span id="hostHint">同一系统用户的三个宿主共享 browser-mode 偏好；更新时不会改动各宿主的 MCP 配置路径。</span>
-          </div>
-        </div>
-      </section>
+  <div class="stat-strip">
+    <div class="stat-box">
+      <div class="stat-label">当前并发模式</div>
+      <div id="statMode" class="stat-val">—</div>
+      <div class="stat-hint">快速检查与视觉审查共用</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">逻辑处理器</div>
+      <div id="statCpus" class="stat-val">—</div>
+      <div class="stat-hint">≥ 4 核时支持并行检查</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">运行环境</div>
+      <div id="statSource" class="stat-val is-compact">—</div>
+      <div id="statService" class="stat-hint">正在核对插件来源</div>
     </div>
   </div>
+
+  <div id="standaloneBanner" class="callout is-warn" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div>
+      <strong>当前为独立预览模式</strong>
+      <span>请在反重力（Antigravity）、ZCode 或 Codex 中打开此面板，以读写本机配置并执行插件更新与自检。</span>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="browserHeading">
+    <div class="card-head">
+      <div class="card-title-group">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>
+        </span>
+        <div>
+          <h2 id="browserHeading">浏览器检查调度</h2>
+          <div class="card-sub">保存后从下一次 verify / review 开始生效</div>
+        </div>
+      </div>
+      <span id="modeHealthChip" class="pill is-accent">共享用户配置</span>
+    </div>
+    <div class="card-body">
+      <fieldset aria-labelledby="browserHeading" disabled>
+        <label class="mode-card">
+          <div class="mode-top">
+            <div class="mode-left">
+              <span class="mode-glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 7h6M10 12h6M14 17h6"/></svg>
+              </span>
+              <span class="mode-title">串行检查 <span class="mode-badge">默认</span></span>
+            </div>
+            <input type="radio" name="mode" value="serial" checked>
+          </div>
+          <p class="mode-desc">每次渲染并检查一个视口，显著降低 CPU 与内存峰值，适合同时运行 Rhino / IDE 等重型软件。</p>
+          <div class="mode-foot">最多 1 个并发视图 · 低占用</div>
+        </label>
+
+        <label class="mode-card">
+          <div class="mode-top">
+            <div class="mode-left">
+              <span class="mode-glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 9h10M16 9h4M4 15h10M16 15h4"/></svg>
+              </span>
+              <span class="mode-title">并行检查</span>
+            </div>
+            <input type="radio" name="mode" value="parallel">
+          </div>
+          <p class="mode-desc">同时检查最多两个视口，多页审查与合规校验更快完成，需要更多 CPU 与内存资源。</p>
+          <div class="mode-foot">最多 2 个并发视图 · 需 ≥ 4 核</div>
+        </label>
+      </fieldset>
+      <p id="limit" class="limit-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>少于 4 个逻辑处理器时自动串行。切换方式不会减少任何检查项、交互步骤或截图。</span>
+      </p>
+    </div>
+    <div class="card-foot">
+      <span id="message" role="status" aria-live="polite"></span>
+      <div class="foot-actions">
+        <button type="button" id="reset" class="btn btn-ghost" disabled>恢复默认</button>
+        <button type="button" id="save" class="btn btn-primary" disabled>保存设置</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="diagHeading">
+    <div class="card-head">
+      <div class="card-title-group">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        </span>
+        <div>
+          <h2 id="diagHeading">快速诊断</h2>
+          <div class="card-sub">直接调用插件内置工具核查语料完整性与最近运行摘要</div>
+        </div>
+      </div>
+      <span id="diagStatus" class="pill">按需运行</span>
+    </div>
+    <div class="card-body">
+      <div class="diag-bar">
+        <div class="diag-actions">
+          <button type="button" id="runValidateBtn" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>运行技能自检</span>
+          </button>
+          <button type="button" id="runReportBtn" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <span>查看最近报告</span>
+          </button>
+        </div>
+        <button type="button" id="clearDiagBtn" class="btn btn-subtle" hidden>清空输出</button>
+      </div>
+      <pre id="diagOutput" class="diag-output" hidden></pre>
+    </div>
+  </section>
 </main>
 
 <dialog id="updateDialog" aria-labelledby="updateDialogTitle">
@@ -924,26 +646,14 @@ const message = document.querySelector("#message");
 const saved = document.querySelector("#saved");
 const hostPillText = document.querySelector("#hostPillText");
 const hostDot = document.querySelector("#hostDot");
-const sourceEl = document.querySelector("#source");
 const limitEl = document.querySelector("#limit span");
-const wsHost = document.querySelector("#wsHost");
-const wsVer = document.querySelector("#wsVer");
-const wsLayout = document.querySelector("#wsLayout");
-const wsConc = document.querySelector("#wsConc");
 const statMode = document.querySelector("#statMode");
 const statCpus = document.querySelector("#statCpus");
 const statSource = document.querySelector("#statSource");
 const statService = document.querySelector("#statService");
-const metaVersion = document.querySelector("#metaVersion");
-const metaHost = document.querySelector("#metaHost");
-const metaLayout = document.querySelector("#metaLayout");
-const hostHint = document.querySelector("#hostHint");
 const modeHealthChip = document.querySelector("#modeHealthChip");
 const standaloneBanner = document.querySelector("#standaloneBanner");
-const updateSummary = document.querySelector("#updateSummary");
-const updateSummaryChip = document.querySelector("#updateSummaryChip");
 const updBadge = document.querySelector("#updBadge");
-const tabUpdDot = document.querySelector("#tabUpdDot");
 const updateDialog = document.querySelector("#updateDialog");
 const updateBody = document.querySelector("#updateBody");
 const updateFootNote = document.querySelector("#updateFootNote");
@@ -996,32 +706,6 @@ const ICONS = {
   info: () => makeSvg(["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 16v-4", "M12 8h.01"]),
 };
 
-const tabs = [...document.querySelectorAll('nav[role="tablist"] button[role="tab"]')];
-function switchTab(id) {
-  for (const btn of tabs) {
-    const active = btn.dataset.tab === id;
-    btn.setAttribute("aria-selected", active ? "true" : "false");
-    btn.tabIndex = active ? 0 : -1;
-    const panel = document.getElementById("panel-" + btn.dataset.tab);
-    if (panel) panel.hidden = !active;
-  }
-}
-for (const btn of tabs) {
-  btn.onclick = () => switchTab(btn.dataset.tab);
-  btn.onkeydown = e => {
-    const idx = tabs.indexOf(btn);
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      const next = tabs[(idx + 1) % tabs.length];
-      switchTab(next.dataset.tab); next.focus();
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
-      switchTab(prev.dataset.tab); prev.focus();
-    }
-  };
-}
-
 function formatBytes(bytes) {
   const n = Number(bytes) || 0;
   if (n < 1024) return n + " B";
@@ -1043,7 +727,6 @@ function setStatus(text, isErr = false) {
 
 function setUpdateBadge(hasUpdate) {
   updBadge.hidden = !hasUpdate;
-  tabUpdDot.hidden = !hasUpdate;
 }
 
 function clearUpdateTimers() {
@@ -1149,19 +832,6 @@ const LAYOUT_LABELS = {
   unknown: "未识别布局",
 };
 
-function highlightActiveHost(hostKey) {
-  for (const card of document.querySelectorAll("[data-host-card]")) {
-    const key = card.dataset.hostCard;
-    const isCur = key === hostKey;
-    card.classList.toggle("is-current", isCur);
-    const badge = document.querySelector('[data-host-badge="' + key + '"]');
-    if (badge) {
-      badge.textContent = isCur ? "当前宿主" : "已适配";
-      badge.className = isCur ? "pill is-accent" : "pill";
-    }
-  }
-}
-
 function showSettings(result, written = false) {
   const state = unpackResult(result);
   if (result?.isError || !["parallel", "serial"].includes(state?.mode) ||
@@ -1175,30 +845,18 @@ function showSettings(result, written = false) {
   const origin = state.source;
   const hi = state.hostInfo || {};
   const ver = hi.version || origin?.version || "—";
-  const hostKey = hi.host || origin?.host || "standalone";
   const hostName = hi.displayName || (origin?.host ? origin.host : "独立 MCP");
   const layoutName = LAYOUT_LABELS[hi.layout] || (origin?.kind === "plugin" ? "原生插件包" : "独立 MCP");
 
   hostDot.className = "host-dot is-live";
   hostPillText.textContent = hostName + (ver !== "—" ? " · v" + ver : "");
-  wsHost.textContent = hostName;
-  wsVer.textContent = ver !== "—" ? "v" + ver : "v—";
-  wsLayout.textContent = layoutName;
-  wsConc.textContent = (state.maxConcurrent === 2 ? "2" : "1") + " 视图";
 
   statMode.textContent = state.maxConcurrent === 2 ? "并行 2x" : "串行 1x";
   statCpus.textContent = state.cpus + " 核";
-  statSource.textContent = origin?.kind === "plugin" ? "原生插件" : origin?.kind === "standalone" ? "独立服务" : "未确认";
+  statSource.textContent = layoutName;
   statService.textContent = origin?.kind === "plugin"
     ? origin.host + " / " + origin.service + " · v" + origin.version
     : origin?.kind === "standalone" ? "stdio MCP · v" + origin.version : "来源校验未通过";
-
-  sourceEl.textContent = "管理无头浏览器并发调度，并随时校验本地设计语料与插件状态。";
-  metaVersion.textContent = ver !== "—" ? "v" + ver : "—";
-  metaHost.textContent = hostName;
-  metaLayout.textContent = layoutName;
-  if (hi.hint) hostHint.textContent = hi.hint;
-  highlightActiveHost(hostKey);
 
   current = state.mode;
   broken = Boolean(state.broken);
@@ -1336,9 +994,6 @@ function renderUpdateError(msg) {
     desc: msg || "网络或目录校验异常，请稍后重试。",
     actions: [retry],
   }));
-  updateSummary.textContent = "上次检查未完成，请稍后重试";
-  updateSummaryChip.textContent = "检查失败";
-  updateSummaryChip.className = "pill is-warn";
   setUpdateFooter({ note: "本地文件未受影响", laterText: "关闭", apply: null });
 }
 
@@ -1361,11 +1016,6 @@ function renderUpdateUpToDate(res) {
       : "已安装文件与 GitHub 最新正式版一致，无需更新。",
     actions: [retry],
   }));
-  updateSummary.textContent = isSource
-    ? "源码目录已保护，请通过 Git 拉取更新"
-    : "已是最新正式版 v" + (res.currentVersion || "");
-  updateSummaryChip.textContent = isSource ? "源码只读" : "已是最新";
-  updateSummaryChip.className = "pill is-ok";
   setUpdateFooter({ note: "来源：github.com/wang110-book/lean-design-system", laterText: "完成", apply: null });
 }
 
@@ -1430,9 +1080,6 @@ function renderUpdateAvailable(res) {
     updateBody.append(details);
   }
 
-  updateSummary.textContent = "发现新版本 v" + res.latestVersion + "（共 " + formatBytes(c.totalBytes || 0) + "）";
-  updateSummaryChip.textContent = "有可用更新";
-  updateSummaryChip.className = "pill is-warn";
   setUpdateFooter({
     note: "仅更新插件代码，个人设置与 MASTER.md 完整保留",
     shield: true,
@@ -1514,9 +1161,6 @@ async function runApplyUpdate(res) {
         : null,
       actions: result.applied ? [refreshAction] : [],
     }));
-    updateSummary.textContent = "已更新至 v" + (result.version || res.latestVersion) + "，重启宿主后生效";
-    updateSummaryChip.textContent = "待重启生效";
-    updateSummaryChip.className = "pill is-ok";
     setUpdateFooter({ note: "个人设置与本地项目文件已完整保留", shield: true, laterText: "完成", apply: null });
   } catch (err) {
     clearUpdateTimers();
@@ -1614,7 +1258,6 @@ clearDiagBtn.onclick = () => {
 };
 
 document.querySelector("#checkUpdateTop").onclick = () => openUpdateModal();
-document.querySelector("#checkUpdateCard").onclick = () => openUpdateModal();
 refreshBtn.onclick = () => fetchSettings();
 updateLater.onclick = () => { if (!updatingPlugin) updateDialog.close(); };
 closeUpdateDialog.onclick = () => { if (!updatingPlugin) updateDialog.close(); };
@@ -1684,7 +1327,6 @@ window.addEventListener("message", e => {
     if (data && ["parallel", "serial"].includes(data.mode)) {
       showSettings(msg.params);
     } else if (data && ("status" in data || "planToken" in data || data.mode === "incremental")) {
-      switchTab("update");
       openUpdateModal(data);
       if (!loaded) fetchSettings();
     }
@@ -1701,8 +1343,6 @@ function unavailable() {
     saved.className = "pill is-warn";
     hostDot.className = "host-dot is-warn";
     hostPillText.textContent = "预览模式";
-    wsHost.textContent = "预览模式";
-    if (wsVer.textContent.indexOf("@@") !== -1) wsVer.textContent = "本地预览";
     standaloneBanner.hidden = false;
     setStatus("请在 Agent 中打开设置与更新面板。", true);
   }
