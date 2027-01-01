@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.1
+
+- 补齐反重力（Antigravity）左侧栏全页入口（`global`）与侧边栏 `+` 菜单入口（`aux_pane`）声明（`_meta["com.google.antigravity/ui"].entrypoints`，标题均为「设计系统」）。
+- 为 `get_browser_settings`、`set_browser_mode`、`check_plugin_update`、`apply_plugin_update` 显式声明 `_meta.ui.visibility: ["model", "app"]`，并为 UI 资源补充 `prefersBorder: false`。
+
 ## v1.3.0
 
 - 重构三平台配置面板（Antigravity / ZCode / Codex）：支持宿主浅色/深色主题自适应、`ui.surfaces` 原生侧栏声明（ZCode）、高度自适应上报与双路径初始化桥接。

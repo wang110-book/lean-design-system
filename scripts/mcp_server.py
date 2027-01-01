@@ -36,7 +36,8 @@ PROTOCOL = "2025-06-18"
 SUPPORTED = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 SETTINGS_UI = {"uri": "ui://lean-design-system/settings.html",
                "name": "Lean Design System 设置与更新",
-               "mimeType": "text/html;profile=mcp-app"}
+               "mimeType": "text/html;profile=mcp-app",
+               "_meta": {"ui": {"prefersBorder": False}}}
 _CLIENT_INFO = {}
 _CLIENT_CAPABILITIES = {}
 _MOD_CACHE = {}
@@ -287,22 +288,38 @@ TOOLS = [
 TOOLS.extend([
     {"name": "get_browser_settings",
      "description": "Show browser settings, host platform info, and runtime source (检查设置、宿主平台、插件来源).",
-     "inputSchema": _schema({}), "_meta": {"ui": {"resourceUri": SETTINGS_UI["uri"]}},
+     "inputSchema": _schema({}),
+     "_meta": {
+         "ui": {
+             "resourceUri": SETTINGS_UI["uri"],
+             "surface": "settings",
+             "visibility": ["model", "app"],
+         },
+         "com.google.antigravity/ui": {
+             "entrypoints": [
+                 {"type": "aux_pane", "title": "设计系统"},
+                 {"type": "global", "title": "设计系统"},
+             ]
+         },
+     },
      "annotations": {"readOnlyHint": True, "openWorldHint": False}},
     {"name": "set_browser_mode",
      "description": "Save the user's browser check mode only when explicitly requested. Applies to future checks.",
      "inputSchema": _schema({"mode": _str("Scheduling preference", enum=["serial", "parallel"])}, ["mode"]),
+     "_meta": {"ui": {"visibility": ["model", "app"]}},
      "annotations": {"readOnlyHint": False, "destructiveHint": True,
                      "idempotentHint": True, "openWorldHint": False}},
     {"name": "check_plugin_update",
      "description": "Check official GitHub stable releases for incremental plugin updates (检查更新). Read-only: returns version diff, release notes, changed file preview, and a one-time HMAC planToken.",
-     "inputSchema": _schema({}), "_meta": {"ui": {"resourceUri": SETTINGS_UI["uri"]}},
+     "inputSchema": _schema({}),
+     "_meta": {"ui": {"resourceUri": SETTINGS_UI["uri"], "visibility": ["model", "app"]}},
      "annotations": {"readOnlyHint": True, "openWorldHint": True}},
     {"name": "apply_plugin_update",
      "description": "Apply a verified incremental plugin update using the one-time planToken returned by check_plugin_update. Performs SHA-256 verification, atomic writes, and rollback on failure; preserves user settings and project MASTER.md. Call only after explicit user confirmation.",
      "inputSchema": _schema({
          "planToken": _str("One-time HMAC update plan token from check_plugin_update.", maxLength=512),
      }, ["planToken"]),
+     "_meta": {"ui": {"visibility": ["model", "app"]}},
      "annotations": {"readOnlyHint": False, "destructiveHint": True, "openWorldHint": True}},
 ])
 TOOL_MAP = {t["name"]: t for t in TOOLS}
@@ -931,7 +948,8 @@ def main():
                 html = Path(__file__).with_name("settings.html").read_text("utf8").replace(
                     "@@PLUGIN_VERSION@@", VERSION)
                 reply(mid, {"contents": [{"uri": SETTINGS_UI["uri"],
-                        "mimeType": SETTINGS_UI["mimeType"], "text": html}]})
+                        "mimeType": SETTINGS_UI["mimeType"], "text": html,
+                        "_meta": {"ui": {"prefersBorder": False}}}]})
             except OSError:
                 error(mid, -32603, "settings resource unavailable")
         elif method == "tools/list":

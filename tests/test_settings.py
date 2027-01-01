@@ -52,7 +52,9 @@ class Settings(unittest.TestCase):
 
     def test_stdio_settings_and_resource(self):
         calls = [("initialize", {"protocolVersion":"2025-11-25",
-                                 "clientInfo":{"name":"ZCode Desktop","version":"4.2.0"}}), ("resources/list", {}),
+                                 "clientInfo":{"name":"ZCode Desktop","version":"4.2.0"}}),
+                 ("tools/list", {}),
+                 ("resources/list", {}),
                  ("resources/read", {"uri":"file:///not-allowed"}),
                  ("resources/read", {"uri":"ui://lean-design-system/settings.html"})]
         for mode in (None, "other", "parallel", None, "serial"):
@@ -67,8 +69,15 @@ class Settings(unittest.TestCase):
                            encoding="utf8", timeout=20, check=True)
         rows = [json.loads(line) for line in r.stdout.splitlines()]
         self.assertIn("resources",rows[0]["result"]["capabilities"])
-        view = rows[3]["result"]["contents"][0]
-        self.assertEqual(rows[1]["result"]["resources"][0]["uri"], view["uri"])
+        tools = {t["name"]: t for t in rows[1]["result"]["tools"]}
+        entrypoints = tools["get_browser_settings"]["_meta"]["com.google.antigravity/ui"]["entrypoints"]
+        self.assertIn({"type": "aux_pane", "title": "设计系统"}, entrypoints)
+        self.assertIn({"type": "global", "title": "设计系统"}, entrypoints)
+        for tool_name in ("get_browser_settings", "set_browser_mode", "check_plugin_update", "apply_plugin_update"):
+            self.assertIn("app", tools[tool_name]["_meta"]["ui"]["visibility"])
+        view = rows[4]["result"]["contents"][0]
+        self.assertEqual(rows[2]["result"]["resources"][0]["uri"], view["uri"])
+        self.assertEqual(view["_meta"]["ui"]["prefersBorder"], False)
         self.assertIn("ui/initialize", view["text"])
         self.assertIn("ui/notifications/host-context-changed", view["text"])
         self.assertIn("updateDialog", view["text"])
@@ -77,11 +86,11 @@ class Settings(unittest.TestCase):
         self.assertIn('version:"' + rows[0]["result"]["serverInfo"]["version"] + '"', view["text"])
         self.assertNotIn("@@PLUGIN_VERSION@@", view["text"])
         self.assertNotIn("fetch(", view["text"])
-        self.assertEqual(rows[2]["error"]["code"], -32002)
-        self.assertEqual(rows[5]["error"]["code"], -32602)
-        self.assertEqual(rows[4]["result"]["structuredContent"]["source"]["kind"], "standalone")
-        self.assertEqual(rows[4]["result"]["structuredContent"]["hostInfo"]["host"], "zcode")
-        self.assertEqual([rows[i]["result"]["structuredContent"]["mode"] for i in (4,6,7,8)],
+        self.assertEqual(rows[3]["error"]["code"], -32002)
+        self.assertEqual(rows[6]["error"]["code"], -32602)
+        self.assertEqual(rows[5]["result"]["structuredContent"]["source"]["kind"], "standalone")
+        self.assertEqual(rows[5]["result"]["structuredContent"]["hostInfo"]["host"], "zcode")
+        self.assertEqual([rows[i]["result"]["structuredContent"]["mode"] for i in (5,7,8,9)],
                          ["serial","parallel","parallel","serial"])
         legacy = Path(home) / ".config/lean-design-system/browser-mode"
         expected = legacy

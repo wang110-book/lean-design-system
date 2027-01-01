@@ -46,7 +46,7 @@ render the linked `ui://lean-design-system/settings.html` resource in its
 sandbox. The panel uses the [MCP Apps bridge](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
 and adapts across **Antigravity**, **ZCode**, and **Codex**:
 
-- **Antigravity**: Opens inline from `get_browser_settings` / `check_plugin_update` tool responses via `ui` MCP service.
+- **Antigravity**: Declares `_meta["com.google.antigravity/ui"].entrypoints` on `get_browser_settings` with both `global` (left sidebar full-page entry, titled `设计系统`) and `aux_pane` (side pane `+` menu entry, titled `设计系统`), and sets `_meta.ui.visibility: ["model", "app"]` on `get_browser_settings`, `set_browser_mode`, `check_plugin_update`, and `apply_plugin_update` so the panel can invoke them from the sandboxed frame. Also opens inline from tool responses via `ui` MCP service.
 - **ZCode**: Also declares `ui.surfaces` in `.zcode-plugin/plugin.json` (`id: "settings"`, `server: "lean-ui"`, `resourceUri: "ui://lean-design-system/settings.html"`) and fetches state proactively when opened from the session sidebar without an initial `tool-result`.
 - **Codex**: Supports all tools over stdio MCP; hosts without embedded MCP Apps UI use the equivalent text tools directly.
 - **Theme & sizing**: Inherits `hostContext.theme` and `styles.variables` (reacting to `ui/notifications/host-context-changed`) and reports container height via `ui/notifications/size-changed`.

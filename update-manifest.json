@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "root": "",
-  "version": "1.3.0",
-  "tag": "v1.3.0",
-  "generatedAt": "2027-01-01T08:26:44Z",
-  "notes": "- 重构三平台配置面板（Antigravity / ZCode / Codex）：支持宿主浅色/深色主题自适应、`ui.surfaces` 原生侧栏声明（ZCode）、高度自适应上报与双路径初始化桥接。\n- 新增插件原地增量更新能力：基于 GitHub 正式版 tag 与 `update-manifest.json` 逐文件 SHA-256 校验、原子替换、失败自动回滚与一次性 HMAC 计划令牌（`check_plugin_update` / `apply_plugin_update`）。\n- 安全加固：`cmd_screenshot` 补齐独立临时浏览器配置目录、断网隔离与 Windows 进程树回收；`install.py` 收紧安装拷贝排除集，避免带入开发/演示文件。\n- 工程化改进：新增 `CI` 工作流与发版前清单/单测校验门禁。",
+  "version": "1.3.1",
+  "tag": "v1.3.1",
+  "generatedAt": "2027-01-01T08:38:19Z",
+  "notes": "- 补齐反重力（Antigravity）左侧栏全页入口（`global`）与侧边栏 `+` 菜单入口（`aux_pane`）声明（`_meta[\"com.google.antigravity/ui\"].entrypoints`，标题均为「设计系统」）。\n- 为 `get_browser_settings`、`set_browser_mode`、`check_plugin_update`、`apply_plugin_update` 显式声明 `_meta.ui.visibility: [\"model\", \"app\"]`，并为 UI 资源补充 `prefersBorder: false`。",
   "files": {
     "ACCEPTANCE.md": {
       "sha256": "686f6b17f59a87ea718f75dde6ed8e9be29e2b9b9545f3f20650f71c0f5beb9d",
@@ -39,8 +39,8 @@
       "size": 22603
     },
     "references/integration.md": {
-      "sha256": "39dbfdd0a3edd49f59f986b1df1b35ec831daa88e481b47bff5cc5ee468e2697",
-      "size": 6789
+      "sha256": "9d1be4b6a960fbbd2f01ee3c53345c810e55921cb82095433f3cce39a83c5fd5",
+      "size": 7170
     },
     "references/mcp-config.example.json": {
       "sha256": "a832ff9364b0b8805d7831f4ae2a23c360b7720484a6b4c48f88859440fafc2a",
@@ -71,7 +71,7 @@
       "size": 40739
     },
     "scripts/_shared.py": {
-      "sha256": "152fe0df41fb71723e4dd971849c60c13159446a62c55ebcf75b51121335d64a",
+      "sha256": "cb03381184596e71de245328565ae1488450a693142b8058ba6a8911f34da027",
       "size": 13775
     },
     "scripts/aesthetics.py": {
@@ -99,8 +99,8 @@
       "size": 13933
     },
     "scripts/mcp_server.py": {
-      "sha256": "3367bb2308573f108bed2df89db5a7c7aa2ffb8f12e8df197ef758a7c68ba5eb",
-      "size": 46381
+      "sha256": "4432212f190c4fcda0fb9da5d6cd60e520507f0e8e9cfc41e80c59090240d83e",
+      "size": 47006
     },
     "scripts/plugin_update.py": {
       "sha256": "593e297b2aa5373554677184afbae4a46bc2c1d3b0a2b0f0854bc676bfe37e7f",
