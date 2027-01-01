@@ -18,7 +18,7 @@ LOGO_REL = "assets/logo.svg"
 STARTER_PROMPTS = [
     "为当前项目生成一套完整的设计系统规范并输出 MASTER.md",
     "对当前页面运行浏览器视觉自查、合规校验与交互审查",
-    "查看或切换浏览器检查的串行/并行运行模式",
+    "打开插件设置面板，查看运行模式或检查插件更新",
 ]
 
 
@@ -57,7 +57,7 @@ def plugin_files(python):
             "displayName": "Lean Design System",
             "composerIcon": "./" + LOGO_REL,
             "shortDescription": "任务优先设计规范、浏览器视觉合规校验与多页交互审查",
-            "longDescription": "集成 ui-ux-pro-max 设计语料、Master+Overrides 规范持久化、无头 Chromium 视觉/无障碍/遮挡合规检查与 Playwright 多页一致性审查。",
+            "longDescription": "集成 ui-ux-pro-max 设计语料、Master+Overrides 规范持久化、无头 Chromium 视觉/无障碍/遮挡合规检查、Playwright 多页一致性审查、浏览器模式设置与安全增量更新。",
             "developerName": "Lean Design System contributors",
             "category": "Developer Tools",
             "capabilities": ["Interactive", "Write"],
@@ -77,6 +77,21 @@ def plugin_files(python):
         "license": "MIT",
         "skills": "./skills",
         "mcpServers": "./.zcode-plugin/mcp.json",
+        "ui": {
+            "surfaces": [
+                {
+                    "id": "settings",
+                    "title": {
+                        "zh-CN": "设计系统",
+                        "en-US": "Design System",
+                    },
+                    "icon": "palette",
+                    "server": "lean-ui",
+                    "resourceUri": "ui://lean-design-system/settings.html",
+                    "availability": "session",
+                }
+            ]
+        },
     }
 
     return {
@@ -113,7 +128,7 @@ def build(dest, *, plugin=False, marketplace=False, python="python"):
                 "scripts/recommend.py", "scripts/retrieval.py",
                 "scripts/color_science.py", "scripts/aesthetics.py",
                 "scripts/semantic.py", "scripts/feedback.py",
-                "scripts/browser_settings.py", "scripts/_shared.py", "scripts/install.py",
+                "scripts/browser_settings.py", "scripts/plugin_update.py", "scripts/_shared.py", "scripts/install.py",
                "scripts/update_corpus.py", "scripts/registries_fetch.py", "upstream/axe-core/LICENSE", "upstream/ui-ux-pro-max/LICENSE"}
     if not required.issubset(names):
         raise ValueError("Missing runtime files")
@@ -138,14 +153,49 @@ def build(dest, *, plugin=False, marketplace=False, python="python"):
                 raise ValueError(LOGO_REL)
             for path, obj in plugin_files(python).items():
                 put(root + path, (json.dumps(obj, ensure_ascii=False, indent=2)+"\n").encode("utf-8"))
-            put(root + LOGO_REL, logo_path.read_bytes())
+            logo_bytes = logo_path.read_bytes()
+            put(root + LOGO_REL, logo_bytes)
             put(root + "README.md", (ROOT / "README.md").read_bytes())
         prefix = root + ("skills/" if plugin else "") + NAME + "/"
+        upd = runpy.run_path(str(ROOT / "scripts" / "plugin_update.py"))
+        installed_files = {}
         for name in sorted(names):
             path = ROOT / name
             if path.is_symlink() or not path.resolve().is_relative_to(ROOT) or path.suffix in {".pyw", ".lnk", ".pyc"}:
                 raise ValueError(name)
-            put(prefix + name, path.read_bytes())
+            raw = path.read_bytes()
+            put(prefix + name, raw)
+            if plugin:
+                norm = upd["normalized_content"](raw, name)
+                installed_files[f"skills/{NAME}/{name}"] = {
+                    "source": name,
+                    "sha256": upd["_sha256"](norm),
+                    "size": len(norm),
+                }
+        if plugin:
+            norm_logo = upd["normalized_content"](logo_bytes, LOGO_REL)
+            installed_files[LOGO_REL] = {
+                "source": LOGO_REL,
+                "sha256": upd["_sha256"](norm_logo),
+                "size": len(norm_logo),
+            }
+            norm_readme = upd["normalized_content"]((ROOT / "README.md").read_bytes(), "README.md")
+            installed_files["README.md"] = {
+                "source": "README.md",
+                "sha256": upd["_sha256"](norm_readme),
+                "size": len(norm_readme),
+            }
+            installed_manifest = {
+                "schemaVersion": 1,
+                "version": VERSION,
+                "tag": f"v{VERSION}",
+                "layout": "plugin",
+                "files": dict(sorted(installed_files.items())),
+            }
+            put(
+                root + upd["INSTALLED_MANIFEST"],
+                (json.dumps(installed_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
+            )
     print(f"{len(archive.namelist())} files in {dest}")
 
 

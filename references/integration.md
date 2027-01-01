@@ -43,12 +43,29 @@ start web servers or modify host preferences.
 
 Use `get_browser_settings` with empty arguments. An MCP Apps host can
 render the linked `ui://lean-design-system/settings.html` resource in its
-sandbox. The panel uses the [MCP Apps bridge](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx).
+sandbox. The panel uses the [MCP Apps bridge](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
+and adapts across **Antigravity**, **ZCode**, and **Codex**:
+
+- **Antigravity**: Opens inline from `get_browser_settings` / `check_plugin_update` tool responses via `ui` MCP service.
+- **ZCode**: Also declares `ui.surfaces` in `.zcode-plugin/plugin.json` (`id: "settings"`, `server: "lean-ui"`, `resourceUri: "ui://lean-design-system/settings.html"`) and fetches state proactively when opened from the session sidebar without an initial `tool-result`.
+- **Codex**: Supports all tools over stdio MCP; hosts without embedded MCP Apps UI use the equivalent text tools directly.
+- **Theme & sizing**: Inherits `hostContext.theme` and `styles.variables` (reacting to `ui/notifications/host-context-changed`) and reports container height via `ui/notifications/size-changed`.
+
 Plain MCP hosts use the same tools through conversation. Only save on the
 user's request with `set_browser_mode` and `{"mode":"serial"}` or
-`{"mode":"parallel"}`. Both tools return mode, broken, cpus and maxConcurrent.
+`{"mode":"parallel"}`. Both tools return `mode`, `broken`, `cpus`,
+`maxConcurrent`, `source`, and `hostInfo`.
 The preference applies to the OS user on the machine running the plugin.
 A remote host may use a different profile. No host configuration is edited.
+
+## Incremental plugin updates
+
+Two MCP tools mirror the `e2e-suite` safe update flow (stdlib only, no in-page `fetch()`):
+
+- `check_plugin_update` (read-only): Reads GitHub stable release tags (`vX.Y.Z`) and `update-manifest.json`, compares LF-normalized SHA-256 hashes against the installed layout, and returns `status` (`update-available` / `up-to-date` / `check-failed`), `counts`, `notes`, `filePreview`, and a 10-minute one-time HMAC `planToken`. Source checkouts containing `.git` are reported read-only (`reason: "source-repo"`).
+- `apply_plugin_update` (call only after explicit user confirmation): Consumes `planToken`, verifies `planHash` against concurrent directory edits, downloads and verifies each changed file's SHA-256, updates native manifest versions (without overwriting local MCP python paths), writes files atomically with backup and reverse-order rollback on failure, and preserves local edits on removed files plus user settings and project `MASTER.md`.
+
+Generate or verify the release manifest with `python -I -B -X utf8 tools/update_manifest.py [--check]`.
 
 ## Optional automation adapter
 

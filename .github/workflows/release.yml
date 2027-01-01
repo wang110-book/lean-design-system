@@ -57,6 +57,19 @@ jobs:
       - name: Validate skill
         run: python3 -I -B -X utf8 scripts/design.py validate
 
+      - name: Check update manifest
+        run: python3 -I -B -X utf8 tools/update_manifest.py --check
+
+      - name: Run core unit tests
+        run: |
+          python3 -I -B -X utf8 -m unittest discover -s tests -p "test_plugin_update.py" -v
+          python3 -I -B -X utf8 -m unittest discover -s tests -p "test_settings.py" -v
+          python3 -I -B -X utf8 -m unittest discover -s tests -p "test_packaging.py" -v
+          python3 -I -B -X utf8 -m unittest discover -s tests -p "test_aesthetics.py" -v
+          python3 -I -B -X utf8 -m unittest discover -s tests -p "test_intent.py" -v
+          python3 -I -B -X utf8 -m unittest discover -s tests -p "test_retrieval.py" -v
+          python3 -I -B -X utf8 -m unittest discover -s tests -p "test_palette_collision.py" -v
+
       - name: Build release packages
         env:
           TAG: ${{ steps.meta.outputs.tag }}

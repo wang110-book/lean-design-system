@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate skill
+        run: python -I -B -X utf8 scripts/design.py validate
+
+      - name: Check update manifest
+        run: python -I -B -X utf8 tools/update_manifest.py --check
+
+      - name: Run core unit tests
+        run: |
+          python -I -B -X utf8 -m unittest discover -s tests -p "test_plugin_update.py" -v
+          python -I -B -X utf8 -m unittest discover -s tests -p "test_settings.py" -v
+          python -I -B -X utf8 -m unittest discover -s tests -p "test_packaging.py" -v
+          python -I -B -X utf8 -m unittest discover -s tests -p "test_aesthetics.py" -v
+          python -I -B -X utf8 -m unittest discover -s tests -p "test_intent.py" -v
+          python -I -B -X utf8 -m unittest discover -s tests -p "test_retrieval.py" -v
+          python -I -B -X utf8 -m unittest discover -s tests -p "test_palette_collision.py" -v

@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 1,
+  "root": "",
+  "version": "1.2.5",
+  "tag": "v1.2.5",
+  "generatedAt": "2027-01-01T08:19:25Z",
+  "notes": "- 新增界面重构、页面改版与界面优化触发词，覆盖更多日常前端任务表达。\n- 重构三平台配置面板（Antigravity / ZCode / Codex）：支持宿主浅色/深色主题自适应、`ui.surfaces` 原生侧栏声明（ZCode）、高度自适应上报与双路径初始化桥接。\n- 新增插件原地增量更新能力：基于 GitHub 正式版 tag 与 `update-manifest.json` 逐文件 SHA-256 校验、原子替换、失败自动回滚与一次性 HMAC 计划令牌（`check_plugin_update` / `apply_plugin_update`）。\n- 安全加固：`cmd_screenshot` 补齐独立临时浏览器配置目录、断网隔离与 Windows 进程树回收；`install.py` 收紧安装拷贝排除集，避免带入开发/演示文件。\n- 工程化改进：新增 `CI` 工作流与发版前清单/单测校验门禁。",
+  "files": {
+    "ACCEPTANCE.md": {
+      "sha256": "686f6b17f59a87ea718f75dde6ed8e9be29e2b9b9545f3f20650f71c0f5beb9d",
+      "size": 16184
+    },
+    "INSTALL.md": {
+      "sha256": "9380bdd8308428ad282aa8e4ad6c79f2a90839f464ce2079d280533c239ae5f9",
+      "size": 8737
+    },
+    "LICENSE": {
+      "sha256": "f1ce887758cdee03f3bb498002bcfa04e2e8709a8bb72a117ce2bc681a327913",
+      "size": 1440
+    },
+    "README.md": {
+      "sha256": "4867c60ee17ffd3dc13be192490a66f351c14dd6c04dc124c0db064ecef3f60b",
+      "size": 11246
+    },
+    "SKILL.md": {
+      "sha256": "545e6cc326bcab0726576a8c85a64b24d084664cb10ad7a2e7e615916be376af",
+      "size": 5615
+    },
+    "UPSTREAM.md": {
+      "sha256": "2ab70ad4e7a9096bf08a65b3321b04674acfb07f8ddf9645047a0439d474a533",
+      "size": 9949
+    },
+    "assets/logo.svg": {
+      "sha256": "805a58cc67b3fe22339e51d9055ceca234562a2cc11c4c31048ce9debc10e2e6",
+      "size": 606
+    },
+    "references/craft-guide.md": {
+      "sha256": "cc6ac18a6016b3e4b149bc9da9453c39b866f9e6228471da358137f340a55e87",
+      "size": 22603
+    },
+    "references/integration.md": {
+      "sha256": "39dbfdd0a3edd49f59f986b1df1b35ec831daa88e481b47bff5cc5ee468e2697",
+      "size": 6789
+    },
+    "references/mcp-config.example.json": {
+      "sha256": "a832ff9364b0b8805d7831f4ae2a23c360b7720484a6b4c48f88859440fafc2a",
+      "size": 137
+    },
+    "references/persist-guide.md": {
+      "sha256": "08b0fc548babaf9777d62a2600366ccbcfeaea09bdfafefde0c65508793702ea",
+      "size": 8729
+    },
+    "references/prompt-quality.md": {
+      "sha256": "bafe97e4f18975963f725be419632d7f2e85765615718aac782472dfa15d9115",
+      "size": 5123
+    },
+    "references/quick-reference.md": {
+      "sha256": "7f6a7ff42d2b10bf03a01aba0258c20735286f0e812a39b5a54fc3e785213e11",
+      "size": 30389
+    },
+    "references/registries.json": {
+      "sha256": "ef85adf9d4e6371f75949cda7500b6c7b50a918afcaf495f8730ae16926b21c6",
+      "size": 2373
+    },
+    "references/review-guide.md": {
+      "sha256": "f455ed2fd798dee39aeed4c4e36795de8b35c549af10e6435b1a19d88b8d8241",
+      "size": 13005
+    },
+    "references/zh-keywords.json": {
+      "sha256": "38013f10a8d179bf03e546683ff34ba3aa5f636e621bc7d2cdb9154a37f96476",
+      "size": 40739
+    },
+    "scripts/_shared.py": {
+      "sha256": "ca368e432d9d53412a0b93390ce9271c41c5eca735dcfd44488db0367c3be4e6",
+      "size": 13775
+    },
+    "scripts/aesthetics.py": {
+      "sha256": "58505f2f0ca10a907c2743c459ca6a3f6e12f4c158948ed05850df9e8cd32859",
+      "size": 11267
+    },
+    "scripts/browser_settings.py": {
+      "sha256": "41743f7615bc84651d5e83e612d3388e01c8d40c25e733d2d3056bd6c75f4b7e",
+      "size": 2470
+    },
+    "scripts/color_science.py": {
+      "sha256": "f2fcc2ea224a954fc3c87e032d9f0b41b48b6366d8ab28b2905b00bc576984a0",
+      "size": 13289
+    },
+    "scripts/design.py": {
+      "sha256": "b1642ce6a987f3922e7b0a95f77571b0b04a8ff194d19abf1801871019987f72",
+      "size": 362178
+    },
+    "scripts/feedback.py": {
+      "sha256": "0a274887d74f9aff1f722f0427bd3412fe8a37f8e824ef43a7a6a7fc7095b606",
+      "size": 4213
+    },
+    "scripts/install.py": {
+      "sha256": "a257c65a905e4fb01729c3d24648974a439976131d1d4761474660e31fc89038",
+      "size": 13933
+    },
+    "scripts/mcp_server.py": {
+      "sha256": "3367bb2308573f108bed2df89db5a7c7aa2ffb8f12e8df197ef758a7c68ba5eb",
+      "size": 46381
+    },
+    "scripts/recommend.py": {
+      "sha256": "b3789324b6f7489b511ef958242183244dd37a26b20480b12c09d30ad7127860",
+      "size": 41491
+    },
+    "scripts/registries_fetch.py": {
+      "sha256": "6837ee635657f3193c304798ac9e8c57c4118d1f15f27f25c2cbec9072131ed3",
+      "size": 9700
+    },
+    "scripts/retrieval.py": {
+      "sha256": "e3920a5a7b8386bd31def28f6a92b2450e6bcd21a153f63d582533ef6ea32f18",
+      "size": 28182
+    },
+    "scripts/review-requirements.txt": {
+      "sha256": "f696a6b65bb045b1d8791fa98559f3bc34e1ef9d853f9723910b8b57c10446e1",
+      "size": 34
+    },
+    "scripts/review.py": {
+      "sha256": "9f139f358db9b36371456fe6ca46aea11f1c27de03053eede00d68366ae924fd",
+      "size": 51838
+    },
+    "scripts/review_probe.js": {
+      "sha256": "85fb409eb1e4775b7f08adf207fd4fa054787b1b92fc9fbea38175c871156784",
+      "size": 21561
+    },
+    "scripts/review_report.html": {
+      "sha256": "4cee6cc20ffe89db036618fc5dee1f75d8f9b170d126ce4d5a0aa095631881fe",
+      "size": 6053
+    },
+    "scripts/semantic.py": {
+      "sha256": "5590bcf290b08a4cb6d0b95629e69af1f3c3c756a40892c306d356bd5a51afd6",
+      "size": 6479
+    },
+    "scripts/settings.html": {
+      "sha256": "94a883dd1f59f48b1a9f5075202d3cf03a8241de742f07c1aeb45efc9018f110",
+      "size": 50414
+    },
+    "scripts/update_corpus.py": {
+      "sha256": "84c12d56b46b6774ba82435aeaa41f112d351aec4adaa931113aec283331e9b0",
+      "size": 20810
+    },
+    "skill.yaml": {
+      "sha256": "ee56cecff7aff2699a4ed84011b2d40c965bfc7bb9ffad47bb33c9e6c58347b0",
+      "size": 1064
+    },
+    "upstream/axe-core/LICENSE": {
+      "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+      "size": 15921
+    },
+    "upstream/axe-core/axe.min.js": {
+      "sha256": "29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c",
+      "size": 653780
+    },
+    "upstream/ui-ux-pro-max/LICENSE": {
+      "sha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014",
+      "size": 1075
+    },
+    "upstream/ui-ux-pro-max/data/app-interface.csv": {
+      "sha256": "331e7cf2c0b222d80c566c5f255c63cb339f65bfd02e471a720f28e4864a9f08",
+      "size": 11046
+    },
+    "upstream/ui-ux-pro-max/data/catalog-summary.json": {
+      "sha256": "addd9c9b7f24ef67950f2f4a419b054c9a4409eec0634a04db8a2d68f9ba7fdf",
+      "size": 2392
+    },
+    "upstream/ui-ux-pro-max/data/charts.csv": {
+      "sha256": "80045f5793cbeca3b1373831851c992444a38967960cbba900c1472f1420e978",
+      "size": 23682
+    },
+    "upstream/ui-ux-pro-max/data/colors.csv": {
+      "sha256": "f14cc97bc4c3527e6181b2ec3231704271249ca4ad56dcaa9bf562ab795a3dd7",
+      "size": 38488
+    },
+    "upstream/ui-ux-pro-max/data/data-provenance.json": {
+      "sha256": "2e3cfbd927d6101abae5ca5e2449bc082d3bb665b9d9c1445f0e04c4ce2ec52c",
+      "size": 47763
+    },
+    "upstream/ui-ux-pro-max/data/google-font-licenses.json": {
+      "sha256": "35688523f2955795caa1a47c53b83099e60c1708461476f9cc3a050cf3b0148a",
+      "size": 433127
+    },
+    "upstream/ui-ux-pro-max/data/google-fonts.csv": {
+      "sha256": "1c8c3b2ea1faf6a1012da463756def8b3889db33f2226f0343bb4daa80307d03",
+      "size": 747241
+    },
+    "upstream/ui-ux-pro-max/data/icons.csv": {
+      "sha256": "50816c6012030178195a16ee481ebf58b47bd985d70e8ec58886cc83f6eddafc",
+      "size": 57945
+    },
+    "upstream/ui-ux-pro-max/data/landing.csv": {
+      "sha256": "9a2edd3bb676c2a58f00ade7a062e285222d4297bfd847c8d5b056f0dbbf52d0",
+      "size": 25449
+    },
+    "upstream/ui-ux-pro-max/data/motion.csv": {
+      "sha256": "f3fde3b915b2d9eeb7aed034ca728fc0a9cf497421b28ded07154dea69e66933",
+      "size": 22306
+    },
+    "upstream/ui-ux-pro-max/data/phosphor-icons-upstream.json": {
+      "sha256": "2399325233b277b5c97a80e6a5e8941154f5d057beee4e7613db87c87d700236",
+      "size": 823933
+    },
+    "upstream/ui-ux-pro-max/data/products.csv": {
+      "sha256": "cb9406dbdb10f8351d4e99ddcaf4322c425bc71bdc9bf17766680e08f6ae870a",
+      "size": 78424
+    },
+    "upstream/ui-ux-pro-max/data/react-performance.csv": {
+      "sha256": "3d925802539abac5afeb63ae8aa1960b7229ad271b3a47caed40ab2d97ad0734",
+      "size": 15080
+    },
+    "upstream/ui-ux-pro-max/data/stacks/angular.csv": {
+      "sha256": "704be83f2bad30c7e6de01afb113ffa01e0c458762f48b7102f31ba2367b5553",
+      "size": 19863
+    },
+    "upstream/ui-ux-pro-max/data/stacks/astro.csv": {
+      "sha256": "2c2f55fadaafc05e04cc321c8194a1a28b656e6757fe2ba316f41b16428299c6",
+      "size": 14591
+    },
+    "upstream/ui-ux-pro-max/data/stacks/avalonia.csv": {
+      "sha256": "442fca14675a020683473e7e49f08abb27b9df0765c80efe54aef61f1a4ac258",
+      "size": 27327
+    },
+    "upstream/ui-ux-pro-max/data/stacks/flutter.csv": {
+      "sha256": "64dba0ac17349f28bce517a0f5f48c54d9ed2e487ec0c0258303463b382f41a0",
+      "size": 14192
+    },
+    "upstream/ui-ux-pro-max/data/stacks/html-tailwind.csv": {
+      "sha256": "d05a581d20af57b8ca0104a6d31d90a07c437d500662a96c3029fc2f9a4678ee",
+      "size": 16551
+    },
+    "upstream/ui-ux-pro-max/data/stacks/javafx.csv": {
+      "sha256": "2e819b8d5abdd23ad4dae0991650fdb57af497aabd68b37463aa9c442944c869",
+      "size": 33577
+    },
+    "upstream/ui-ux-pro-max/data/stacks/jetpack-compose.csv": {
+      "sha256": "557d6c6e7be9f68184c546655c65c46831d7558325b7f5652f13b3d1985e7b3f",
+      "size": 12315
+    },
+    "upstream/ui-ux-pro-max/data/stacks/laravel.csv": {
+      "sha256": "854ea4daa5fc61292d22235ad33b49ba3fe22423c3de8d3cb03758ffed3b59f9",
+      "size": 20163
+    },
+    "upstream/ui-ux-pro-max/data/stacks/nextjs.csv": {
+      "sha256": "ecd2c27b2ea0127d203ae726060efcdd7335b5e83f96b99e4f3befbbfeebd5a4",
+      "size": 18687
+    },
+    "upstream/ui-ux-pro-max/data/stacks/nuxt-ui.csv": {
+      "sha256": "8d6cea7382b94f762f97f41318875bcface18e35599c1fab620d5675ab5e9aad",
+      "size": 37760
+    },
+    "upstream/ui-ux-pro-max/data/stacks/nuxtjs.csv": {
+      "sha256": "3d9b54ed2d151bd9c86e9e5609b8a6f88a00c4c52fa601a30af96c49b2c4d176",
+      "size": 23014
+    },
+    "upstream/ui-ux-pro-max/data/stacks/pyside6-qss.csv": {
+      "sha256": "95c9f067dc6b250ea0b0eb6175ec41fc1e366524d6971202a4b71267518ea238",
+      "size": 32178
+    },
+    "upstream/ui-ux-pro-max/data/stacks/react-native.csv": {
+      "sha256": "ba31dd9c0c04da6bc02a74448bf121f9c0728ae5ba3b4d47b487778b0a1135b5",
+      "size": 14049
+    },
+    "upstream/ui-ux-pro-max/data/stacks/react.csv": {
+      "sha256": "baa9abc1a8449bcc6ea4a91226548911d7ecbc89d5aa4ec75527aaabb0d91255",
+      "size": 21242
+    },
+    "upstream/ui-ux-pro-max/data/stacks/shadcn.csv": {
+      "sha256": "e56cfde5b74907836ac3582a4779d5b7f3d206a702ab81b8669a1b668c3eeb51",
+      "size": 23184
+    },
+    "upstream/ui-ux-pro-max/data/stacks/svelte.csv": {
+      "sha256": "f6e379ba802941ba26b01d4ffbe3cd39120f2587659a1d93851c707f66bc13db",
+      "size": 15078
+    },
+    "upstream/ui-ux-pro-max/data/stacks/swiftui.csv": {
+      "sha256": "55915ff33036871a64bbf2d2375a01ae26cfdcdb2e7634bdcd56966aaaf055a6",
+      "size": 15329
+    },
+    "upstream/ui-ux-pro-max/data/stacks/threejs.csv": {
+      "sha256": "78972ceb7814f88b14bf4a26594b72ee5b6aced0551a0ab5cc537b3d758e24a4",
+      "size": 47215
+    },
+    "upstream/ui-ux-pro-max/data/stacks/uno.csv": {
+      "sha256": "a0474363e4225b5367214d5675fd3e075f137026f9500f0d04357882ef4f6d48",
+      "size": 30091
+    },
+    "upstream/ui-ux-pro-max/data/stacks/uwp.csv": {
+      "sha256": "c409f08c1fbba1f1029f1acaa554e7b4471cc85517a5751c9f2e62465badcd5c",
+      "size": 24692
+    },
+    "upstream/ui-ux-pro-max/data/stacks/vue.csv": {
+      "sha256": "b655f1ebb9dff2652d15981f31b1784c8a6d4759efd2815a14f3088257569f95",
+      "size": 12813
+    },
+    "upstream/ui-ux-pro-max/data/stacks/winui.csv": {
+      "sha256": "e676dc1c13ee6c205c40b0746f1335150a346c7a49a0616d2545bc3d2c930c85",
+      "size": 27890
+    },
+    "upstream/ui-ux-pro-max/data/stacks/wpf.csv": {
+      "sha256": "9781a9950b20333637b30a02e498b7efca21b618a3eeb8665836f3ac6e974da7",
+      "size": 24158
+    },
+    "upstream/ui-ux-pro-max/data/styles.csv": {
+      "sha256": "a9b6cadbd1cb9e7cb8398a3b445e0691d01e42ed5e5efa60a5d0c08c99c8100d",
+      "size": 152958
+    },
+    "upstream/ui-ux-pro-max/data/typography.csv": {
+      "sha256": "321fc446e89024488ebae96dda93efc4d2307bd8bddb240857ad51364f6782c8",
+      "size": 49997
+    },
+    "upstream/ui-ux-pro-max/data/ui-reasoning.csv": {
+      "sha256": "60b8b1a0fc426d65c8d536fbd348e89e6c6484ab9cb54ddbcfe85b4339d960f9",
+      "size": 78979
+    },
+    "upstream/ui-ux-pro-max/data/ux-guidelines.csv": {
+      "sha256": "03b89ae5e237ab2f23a2e9a7ecebd5d70e42776341d0d7eb7302393fbd79c26a",
+      "size": 41929
+    },
+    "upstream/ui-ux-pro-max/scripts/core.py": {
+      "sha256": "3ac4d2d510e292c08aca33a9d1af6e1a865316075536a9ef944c3f875f9dd994",
+      "size": 59362
+    },
+    "upstream/ui-ux-pro-max/scripts/design_system.py": {
+      "sha256": "16966b089edc381021a012eb4ab2dd1340acae400fc12e8de24df4ccfff56d9d",
+      "size": 98131
+    },
+    "upstream/ui-ux-pro-max/scripts/preview.py": {
+      "sha256": "f6ecb2a5c653162942accced536e5df25d6de3d2b72d7901943981199195d83b",
+      "size": 20712
+    },
+    "upstream/ui-ux-pro-max/scripts/reasoning_contract.py": {
+      "sha256": "b8bac1af82aa280d3e06f00aabaeac4337e632996b07fed874e2b6ee6e9c5913",
+      "size": 5824
+    },
+    "upstream/ui-ux-pro-max/scripts/search.py": {
+      "sha256": "02cd90196fc98691278e01ed34095edb698d774666927cf316a468e48bd3f448",
+      "size": 18089
+    },
+    "upstream/ui-ux-pro-max/scripts/validate_data.py": {
+      "sha256": "324c43b4ab98bd60555b36fff7d91b8050821c9098389384b8dca6a6479df530",
+      "size": 52680
+    }
+  }
+}

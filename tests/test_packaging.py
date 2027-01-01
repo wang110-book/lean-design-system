@@ -78,6 +78,14 @@ class Packaging(unittest.TestCase):
             self.assertIn("zh-CN", zc_meta["description_i18n"])
             self.assertEqual(zc_meta["skills"], "./skills")
             self.assertEqual(zc_meta["mcpServers"], "./.zcode-plugin/mcp.json")
+            zc_surface = zc_meta["ui"]["surfaces"][0]
+            self.assertEqual(zc_surface["server"], "lean-ui")
+            self.assertEqual(zc_surface["resourceUri"], "ui://lean-design-system/settings.html")
+            inst_mf = json.loads((root/".lean-design-system-installed-manifest.json").read_bytes())
+            self.assertEqual(inst_mf["schemaVersion"], 1)
+            self.assertEqual(inst_mf["version"], ag_root["version"])
+            self.assertEqual(inst_mf["layout"], "plugin")
+            self.assertIn("skills/lean-design-system/scripts/plugin_update.py", inst_mf["files"])
             formats = (("codex", ".codex-plugin/mcp.json", "."),
                        ("antigravity", "mcp_config.json", "${PLUGIN_ROOT}"),
                        ("zcode", ".zcode-plugin/mcp.json", "${ZCODE_PLUGIN_ROOT}"))
@@ -103,8 +111,9 @@ class Packaging(unittest.TestCase):
                                           capture_output=True, encoding="utf8", timeout=25, check=True)
                     info, inventory, result = [json.loads(l)["result"] for l in proc.stdout.splitlines()]
                     self.assertEqual(info["serverInfo"]["version"], meta["version"])
-                    self.assertEqual(len(inventory["tools"]), 11)
+                    self.assertEqual(len(inventory["tools"]), 13)
                     self.assertEqual(result["structuredContent"]["mode"], "serial")
+                    self.assertEqual(result["structuredContent"]["hostInfo"]["host"], host)
                     source = result["structuredContent"]["source"]
                     self.assertEqual((source["kind"], source["host"], source["service"]),
                                      ("plugin", host, name))
@@ -113,6 +122,7 @@ class Packaging(unittest.TestCase):
                     spoof = work/"mcp_server.py"
                     spoof.write_bytes(Path(argv[-3]).read_bytes())
                     spoof.with_name("browser_settings.py").write_bytes(Path(argv[-3]).with_name("browser_settings.py").read_bytes())
+                    spoof.with_name("plugin_update.py").write_bytes(Path(argv[-3]).with_name("plugin_update.py").read_bytes())
                     spoof.with_name("_shared.py").write_bytes(Path(argv[-3]).with_name("_shared.py").read_bytes())
                     argv[-3] = str(spoof)
                     replay = subprocess.run([sys.executable,*argv], cwd=work, env=env, input=payload,

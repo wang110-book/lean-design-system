@@ -185,7 +185,8 @@ class Runtime(unittest.TestCase):
                            encoding="utf8", timeout=150, check=True)
         results = {m["id"]: m["result"] for m in map(json.loads, r.stdout.splitlines())}
         self.assertEqual({t["name"] for t in results[2]["tools"]},
-                         {c[0] for c in calls} | {"review_ui", "get_browser_settings", "set_browser_mode", "get_report"})
+                         {c[0] for c in calls} | {"review_ui", "get_browser_settings", "set_browser_mode",
+                                                 "check_plugin_update", "apply_plugin_update", "get_report"})
         self.assertFalse(results[11]["isError"])
         state = results[11]["structuredContent"]
         self.assertEqual(state["status"], "findings")

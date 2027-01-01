@@ -35,7 +35,11 @@ VERSION = _shared.VERSION
 PROTOCOL = "2025-06-18"
 SUPPORTED = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 SETTINGS_UI = {"uri": "ui://lean-design-system/settings.html",
-               "name": "Browser checks", "mimeType": "text/html;profile=mcp-app"}
+               "name": "Lean Design System 设置与更新",
+               "mimeType": "text/html;profile=mcp-app"}
+_CLIENT_INFO = {}
+_CLIENT_CAPABILITIES = {}
+_MOD_CACHE = {}
 MAX_OUT = 12000
 # One protocol message per line; tool arguments are capped far below
 # this, so 1MB is generous for initialize/clientInfo while keeping a
@@ -281,7 +285,8 @@ TOOLS = [
     },
 ]
 TOOLS.extend([
-    {"name": "get_browser_settings", "description": "Show browser settings and runtime source (检查设置、插件来源).",
+    {"name": "get_browser_settings",
+     "description": "Show browser settings, host platform info, and runtime source (检查设置、宿主平台、插件来源).",
      "inputSchema": _schema({}), "_meta": {"ui": {"resourceUri": SETTINGS_UI["uri"]}},
      "annotations": {"readOnlyHint": True, "openWorldHint": False}},
     {"name": "set_browser_mode",
@@ -289,6 +294,16 @@ TOOLS.extend([
      "inputSchema": _schema({"mode": _str("Scheduling preference", enum=["serial", "parallel"])}, ["mode"]),
      "annotations": {"readOnlyHint": False, "destructiveHint": True,
                      "idempotentHint": True, "openWorldHint": False}},
+    {"name": "check_plugin_update",
+     "description": "Check official GitHub stable releases for incremental plugin updates (检查更新). Read-only: returns version diff, release notes, changed file preview, and a one-time HMAC planToken.",
+     "inputSchema": _schema({}), "_meta": {"ui": {"resourceUri": SETTINGS_UI["uri"]}},
+     "annotations": {"readOnlyHint": True, "openWorldHint": True}},
+    {"name": "apply_plugin_update",
+     "description": "Apply a verified incremental plugin update using the one-time planToken returned by check_plugin_update. Performs SHA-256 verification, atomic writes, and rollback on failure; preserves user settings and project MASTER.md. Call only after explicit user confirmation.",
+     "inputSchema": _schema({
+         "planToken": _str("One-time HMAC update plan token from check_plugin_update.", maxLength=512),
+     }, ["planToken"]),
+     "annotations": {"readOnlyHint": False, "destructiveHint": True, "openWorldHint": True}},
 ])
 TOOL_MAP = {t["name"]: t for t in TOOLS}
 
@@ -335,19 +350,108 @@ def runtime_source():
     return source
 
 
+def _load_sibling(filename):
+    """Load and cache a sibling script so stateful modules keep HMAC secrets."""
+    mod = _MOD_CACHE.get(filename)
+    if mod is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            filename.removesuffix(".py"),
+            str(Path(__file__).with_name(filename)),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _MOD_CACHE[filename] = mod
+    return mod
+
+
+def detect_host_info(source=None):
+    src = source if source is not None else runtime_source()
+    client_name = str(_CLIENT_INFO.get("name") or "")
+    exts = _CLIENT_CAPABILITIES.get("extensions")
+    exts = exts if isinstance(exts, dict) else {}
+    host = None
+    if src.get("kind") == "plugin" and src.get("host") in ("antigravity", "zcode", "codex"):
+        host = src["host"]
+    elif len(sys.argv) == 3 and sys.argv[1] == "--plugin-host" and sys.argv[2] in ("antigravity", "zcode", "codex"):
+        host = sys.argv[2]
+    elif "com.google.antigravity/ui" in exts or re.search(r"antigravity", client_name, re.I):
+        host = "antigravity"
+    elif re.search(r"zcode", client_name, re.I) or os.environ.get("ZCODE_PROJECT_DIR"):
+        host = "zcode"
+    elif re.search(r"codex", client_name, re.I) or os.environ.get("CODEX_CI") or os.environ.get("CODEX_SANDBOX"):
+        host = "codex"
+    elif re.search(r"claude", client_name, re.I) or os.environ.get("CLAUDE_PROJECT_DIR"):
+        host = "claude-code"
+    else:
+        host = "standalone"
+
+    upd = _load_sibling("plugin_update.py")
+    install_root = upd.default_install_root()
+    layout = upd.detect_plugin_layout(install_root, host_hint=host)
+    display_map = upd.HOST_DISPLAY
+    mcp_apps_ui = (
+        host in ("antigravity", "zcode")
+        or bool(exts.get("io.modelcontextprotocol/ui"))
+        or bool(exts.get("com.google.antigravity/ui"))
+    )
+    hint_map = {
+        "antigravity": "支持反重力（Antigravity）内嵌面板与工具调用，更新后需重启 Antigravity 加载新版后端。",
+        "zcode": "支持 ZCode 会话侧栏（ui.surfaces）与主题自适应，更新后需重启 ZCode 加载新版后端。",
+        "codex": "支持 Codex MCP 工具调用（无内嵌面板时可直接使用文本工具完成设置与更新），更新后请重启 Codex。",
+        "claude-code": "支持通过 MCP 文本工具完成设置与更新检查。",
+        "standalone": "独立 MCP 服务模式，支持通过 MCP Apps 宿主或文本工具管理设置与更新。",
+    }
+    return {
+        "host": host,
+        "displayName": display_map.get(host, host),
+        "clientName": clean(client_name, 80) if client_name else "",
+        "layout": layout,
+        "updatable": layout not in ("source", "unknown"),
+        "version": VERSION,
+        "mcpAppsUi": mcp_apps_ui,
+        "hostRestartLabel": display_map.get(host, "宿主平台"),
+        "hint": hint_map.get(host, ""),
+    }
+
+
+def _json_tool_result(payload, is_error=False):
+    return {
+        "structuredContent": payload,
+        "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}],
+        "isError": bool(is_error),
+    }
+
+
 def browser_settings(args):
-    config = runpy.run_path(str(Path(__file__).with_name("browser_settings.py")))
-    path = config["preference_path"]()
+    config = _load_sibling("browser_settings.py")
+    path = config.preference_path()
     if "mode" in args:
-        config["save"](path, args["mode"])
-    mode, broken = config["preference"](path)
+        config.save(path, args["mode"])
+    mode, broken = config.preference(path)
     if "mode" in args and (broken or mode != args["mode"]):
         raise ToolError("Saved mode could not be verified. Reload settings.")
     cpus = os.cpu_count() or 1
-    state = dict(mode=mode, broken=broken, cpus=cpus, source=runtime_source(),
-                 maxConcurrent=2 if mode == "parallel" and cpus >= 4 else 1)
-    return {"structuredContent": state, "content": [{"type": "text", "text": json.dumps(state)}],
-            "isError": False}
+    source = runtime_source()
+    state = dict(
+        mode=mode,
+        broken=broken,
+        cpus=cpus,
+        source=source,
+        hostInfo=detect_host_info(source),
+        maxConcurrent=2 if mode == "parallel" and cpus >= 4 else 1,
+    )
+    return _json_tool_result(state)
+
+
+def handle_plugin_update(name, args):
+    upd = _load_sibling("plugin_update.py")
+    host_info = detect_host_info()
+    if name == "check_plugin_update":
+        res = upd.prepare_plugin_update(host_info=host_info)
+        return _json_tool_result(res)
+    res = upd.apply_prepared_update(args["planToken"], host_info=host_info)
+    return _json_tool_result(res)
 
 
 HOMES = _shared.homes()
@@ -780,6 +884,12 @@ def main():
                     break
             else:
                 initialized = True
+                if isinstance(params.get("clientInfo"), dict):
+                    _CLIENT_INFO.clear()
+                    _CLIENT_INFO.update(params["clientInfo"])
+                if isinstance(params.get("capabilities"), dict):
+                    _CLIENT_CAPABILITIES.clear()
+                    _CLIENT_CAPABILITIES.update(params["capabilities"])
                 reply(mid, {
                     "protocolVersion": wanted if wanted in SUPPORTED
                     else PROTOCOL,
@@ -794,7 +904,12 @@ def main():
                                     "Typical path: "
                                     "generate_system as needed, targeted "
                                     "search_design for open concerns, then "
-                                    "verify_page. Use review_ui with a plan for screenshots, interactions and shared components.",
+                                    "verify_page. Use review_ui with a plan "
+                                    "for screenshots, interactions and shared "
+                                    "components. Use get_browser_settings / "
+                                    "set_browser_mode for browser checks and "
+                                    "check_plugin_update / apply_plugin_update "
+                                    "for safe incremental updates.",
                 })
             continue
         if method == "ping":
@@ -844,6 +959,9 @@ def main():
             try:
                 if name in ("get_browser_settings", "set_browser_mode"):
                     reply(mid, browser_settings(args))
+                    continue
+                if name in ("check_plugin_update", "apply_plugin_update"):
+                    reply(mid, handle_plugin_update(name, args))
                     continue
                 text_out, code = call_tool(name, args)
                 is_error = code not in (0, 1) or (

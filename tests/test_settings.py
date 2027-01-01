@@ -51,7 +51,8 @@ class Settings(unittest.TestCase):
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
 
     def test_stdio_settings_and_resource(self):
-        calls = [("initialize", {"protocolVersion":"2025-11-25"}), ("resources/list", {}),
+        calls = [("initialize", {"protocolVersion":"2025-11-25",
+                                 "clientInfo":{"name":"ZCode Desktop","version":"4.2.0"}}), ("resources/list", {}),
                  ("resources/read", {"uri":"file:///not-allowed"}),
                  ("resources/read", {"uri":"ui://lean-design-system/settings.html"})]
         for mode in (None, "other", "parallel", None, "serial"):
@@ -69,12 +70,17 @@ class Settings(unittest.TestCase):
         view = rows[3]["result"]["contents"][0]
         self.assertEqual(rows[1]["result"]["resources"][0]["uri"], view["uri"])
         self.assertIn("ui/initialize", view["text"])
+        self.assertIn("ui/notifications/host-context-changed", view["text"])
+        self.assertIn("updateDialog", view["text"])
+        self.assertIn("check_plugin_update", view["text"])
+        self.assertIn("apply_plugin_update", view["text"])
         self.assertIn('version:"' + rows[0]["result"]["serverInfo"]["version"] + '"', view["text"])
         self.assertNotIn("@@PLUGIN_VERSION@@", view["text"])
         self.assertNotIn("fetch(", view["text"])
         self.assertEqual(rows[2]["error"]["code"], -32002)
         self.assertEqual(rows[5]["error"]["code"], -32602)
         self.assertEqual(rows[4]["result"]["structuredContent"]["source"]["kind"], "standalone")
+        self.assertEqual(rows[4]["result"]["structuredContent"]["hostInfo"]["host"], "zcode")
         self.assertEqual([rows[i]["result"]["structuredContent"]["mode"] for i in (4,6,7,8)],
                          ["serial","parallel","parallel","serial"])
         legacy = Path(home) / ".config/lean-design-system/browser-mode"

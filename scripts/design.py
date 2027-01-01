@@ -6985,6 +6985,7 @@ def cmd_validate():
     for rel in ("SKILL.md", "skill.yaml", "UPSTREAM.md",
                 os.path.join("scripts", "_shared.py"),
                 os.path.join("scripts", "browser_settings.py"),
+                os.path.join("scripts", "plugin_update.py"),
                 os.path.join("scripts", "recommend.py"),
                 os.path.join("scripts", "retrieval.py"),
                 os.path.join("scripts", "color_science.py"),
@@ -7220,21 +7221,37 @@ def cmd_screenshot(args):
     chrome = _find_chrome()
     for width, height in ((390, 844), (1280, 900)):
         out = out_dir / f"{src.stem}-{width}.png"
-        argv = [os.path.abspath(chrome), "--headless", "--no-first-run",
-                "--no-default-browser-check", "--disable-gpu",
-                *([] if os.name == "nt" else ["--no-sandbox"]),
-                "--hide-scrollbars", f"--window-size={width},{height}",
-                f"--screenshot={out}", src.as_uri()]
+        profile = tempfile.TemporaryDirectory(prefix="design-shot-")
         try:
-            r = subprocess.run(argv, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace",
-                               timeout=30)
-        except subprocess.TimeoutExpired:
-            fail(f"screenshot timed out at {width}px")
-        if not out.is_file() or out.stat().st_size == 0:
-            fail(f"screenshot failed at {width}px: "
-                 f"{(r.stderr or '').strip()[-300:]}")
-        print(out)
+            argv = [os.path.abspath(chrome), "--headless", "--no-first-run",
+                    "--no-default-browser-check", "--disable-gpu",
+                    "--disable-background-networking", "--disable-breakpad",
+                    "--disable-logging", "--disable-gpu-shader-disk-cache",
+                    "--disk-cache-size=1", "--disable-extensions",
+                    "--proxy-server=127.0.0.1:9",
+                    "--proxy-bypass-list=<-loopback>",
+                    "--user-data-dir=" + profile.name,
+                    *([] if os.name == "nt" else ["--no-sandbox"]),
+                    "--hide-scrollbars", f"--window-size={width},{height}",
+                    f"--screenshot={out}", src.as_uri()]
+            try:
+                r = subprocess.run(argv, capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace",
+                                   timeout=30)
+            except subprocess.TimeoutExpired:
+                fail(f"screenshot timed out at {width}px")
+            if not out.is_file() or out.stat().st_size == 0:
+                fail(f"screenshot failed at {width}px: "
+                     f"{(r.stderr or '').strip()[-300:]}")
+            print(out)
+        finally:
+            for delay in (0, 0.05, 0.1):
+                time.sleep(delay)
+                try:
+                    profile.cleanup()
+                    break
+                except OSError:
+                    continue
 
 def cmd_review(args):
     opts, paths = parse_args(args, {"previous": ["--previous"], "baseline": ["--baseline"]}, {})
@@ -7290,7 +7307,7 @@ def _main():
             print(__doc__)
         elif len(args) == 2 and args[1] in ("--help", "-h") and args[0] in (
                 "search", "system", "registries", "reference", "verify",
-                "review", "master", "validate", "report", "screenshot"):
+                "review", "master", "validate", "report", "screenshot", "feedback"):
             _doc = __doc__
             _start = _doc.find(f"  design.py {args[0]}")
             if _start < 0:
@@ -7352,7 +7369,7 @@ if __name__ == "__main__":
     _exit_code = 0
     try:
         if os.name == "nt" and len(sys.argv) > 1 and sys.argv[1] in {
-                "search", "system", "verify", "review", "validate"}:
+                "search", "system", "verify", "review", "screenshot", "validate"}:
             _windows_process_tree()
         _main()
     except (OSError, subprocess.TimeoutExpired) as exc:

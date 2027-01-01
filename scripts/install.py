@@ -34,7 +34,15 @@ from pathlib import Path, PureWindowsPath
 
 SKILL_NAME = "lean-design-system"
 SRC = Path(__file__).resolve().parent.parent
-EXCLUDE_DIRS = {"acceptance", "tests", "__pycache__", ".git"}
+EXCLUDE_DIRS = {
+    "acceptance", "tests", "__pycache__", ".git", ".github",
+    "tools", "dist", ".venv", ".pytest_cache",
+}
+EXCLUDE_FILES = {
+    ".gitignore", ".gitattributes", "update-manifest.json",
+    "CHANGELOG.md", "README.zh-CN.md", "DESIGN-GUIDE.md",
+    "showcase.png", "showcase.en.png",
+}
 
 
 _spec = importlib.util.spec_from_file_location("_shared", SRC / "scripts/_shared.py")
@@ -112,7 +120,7 @@ def copy_skill(dest: Path, dry, force):
     if not dry:
         def ignore(_dir, names):
             return [n for n in names
-                    if n in EXCLUDE_DIRS or n.endswith(".pyc")
+                    if n in EXCLUDE_DIRS or n in EXCLUDE_FILES or n.endswith(".pyc")
                     or n.startswith(".corpus-backup-")]
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(SRC, dest, ignore=ignore)
