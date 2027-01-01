@@ -3,379 +3,477 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>设置与更新 · Lean Design System</title>
+<meta name="color-scheme" content="light dark">
+<title>设计系统 · Lean Design System</title>
 <style>
-*{box-sizing:border-box}
+/* Commercial Refined Workbench — Aligned with e2e-suite Craft Tokens */
 :root{
   color-scheme:light dark;
-  --paper:#f4f7f6;
-  --surface:#ffffff;
-  --soft:#e9efed;
-  --ink:#0e1b18;
-  --muted:#475c57;
-  --faint:#5a6e69;
-  --line:#cdd8d4;
-  --line-strong:#a9bab4;
-  --accent:#056352;
-  --accent-hover:#044e41;
+  --surface:#f6f7fa;
+  --paper:#ffffff;
+  --soft:#eef0f6;
+  --soft-hover:#e4e7f0;
+  --ink:#101116;
+  --muted:#53555c;
+  --faint:#636775;
+  --line:#e5e7ef;
+  --line-strong:#cdd1de;
+
+  --accent:#0f766e;
+  --accent-hover:#115e59;
+  --accent-active:#134e4a;
   --on-accent:#ffffff;
-  --accent-bg:#eaf5f1;
-  --accent-border:#9fd0c2;
-  --ok:#116e42;
-  --ok-bg:#e9f6ef;
-  --ok-border:#a2d9be;
-  --warn:#83550d;
-  --warn-bg:#fdf4e3;
-  --warn-border:#e6c485;
-  --danger:#a82419;
-  --danger-bg:#fdeceb;
-  --danger-border:#eab0aa;
-  --focus:#b85412;
-  --radius:14px;
-  --radius-sm:10px;
-  --radius-xs:6px;
-  --radius-full:999px;
-  --shadow:0 4px 18px rgba(14,27,24,.06);
-  --shadow-lg:0 18px 48px rgba(14,27,24,.22);
-  font:15px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  color:var(--ink);
-  background:var(--paper);
+  --ok:#0d6e43;
+  --warn:#8a5508;
+  --danger:#b91c1c;
+  --info:#1d4ed8;
+  --focus:#0f766e;
 }
 @media(prefers-color-scheme:dark){
   :root{
-    --paper:#101716;
-    --surface:#17211f;
-    --soft:#202d2a;
-    --ink:#edf4f2;
-    --muted:#b3c4bf;
-    --faint:#8fa49e;
-    --line:#2b3b37;
-    --line-strong:#3f544e;
-    --accent:#2ea88d;
-    --accent-hover:#43be9f;
-    --on-accent:#06211a;
-    --accent-bg:rgba(46,168,141,.14);
-    --accent-border:rgba(46,168,141,.38);
-    --ok:#4cd08f;
-    --ok-bg:rgba(76,208,143,.13);
-    --ok-border:rgba(76,208,143,.34);
-    --warn:#ebb55a;
-    --warn-bg:rgba(235,181,90,.13);
-    --warn-border:rgba(235,181,90,.34);
-    --danger:#f07f75;
-    --danger-bg:rgba(240,127,117,.14);
-    --danger-border:rgba(240,127,117,.36);
-    --focus:#f09c4d;
-    --shadow:0 4px 20px rgba(0,0,0,.32);
-    --shadow-lg:0 20px 56px rgba(0,0,0,.55);
+    --surface:#0b0d12;
+    --paper:#13161f;
+    --soft:#1b1f2d;
+    --soft-hover:#23283a;
+    --ink:#f3f4f8;
+    --muted:#9ba3b8;
+    --faint:#858da6;
+    --line:#232736;
+    --line-strong:#33384c;
+
+    --accent:#2dd4bf;
+    --accent-hover:#5eead4;
+    --accent-active:#14b8a6;
+    --on-accent:#042f2e;
+    --ok:#34d399;
+    --warn:#fbbf24;
+    --danger:#f87171;
+    --info:#7dd3fc;
+    --focus:#5eead4;
   }
 }
-body,h1,h2,h3,p,fieldset,ul{margin:0}
-body{min-height:100vh;background:var(--paper);color:var(--ink)}
-button,input{font:inherit}
-svg{flex:none}
+@supports(color:light-dark(white,black)){
+  :root{
+    --surface:light-dark(#f6f7fa,#0b0d12);
+    --paper:light-dark(#ffffff,#13161f);
+    --soft:light-dark(#eef0f6,#1b1f2d);
+    --soft-hover:light-dark(#e4e7f0,#23283a);
+    --ink:light-dark(#101116,#f3f4f8);
+    --muted:light-dark(#53555c,#9ba3b8);
+    --faint:light-dark(#636775,#858da6);
+    --line:light-dark(#e5e7ef,#232736);
+    --line-strong:light-dark(#cdd1de,#33384c);
 
-/* Top bar */
-header{
-  background:var(--surface);
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:0;
-  z-index:10;
+    --accent:light-dark(#0f766e,#2dd4bf);
+    --accent-hover:light-dark(#115e59,#5eead4);
+    --accent-active:light-dark(#134e4a,#14b8a6);
+    --on-accent:light-dark(#ffffff,#042f2e);
+    --ok:light-dark(#0d6e43,#34d399);
+    --warn:light-dark(#8a5508,#fbbf24);
+    --danger:light-dark(#b91c1c,#f87171);
+    --info:light-dark(#1d4ed8,#7dd3fc);
+    --focus:light-dark(#0f766e,#5eead4);
+  }
 }
-.nav{
-  width:min(760px,92%);
-  margin:0 auto;
-  min-height:60px;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:8px 0;
-  flex-wrap:wrap;
-}
-.brand{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font-weight:600;
-  font-size:15px;
-  letter-spacing:.01em;
+:root{
+  --accent-bg:color-mix(in oklab,var(--accent) 8%,var(--paper));
+  --accent-border:color-mix(in oklab,var(--accent) 28%,var(--line));
+  --ok-bg:color-mix(in oklab,var(--ok) 10%,var(--paper));
+  --ok-border:color-mix(in oklab,var(--ok) 28%,var(--line));
+  --warn-bg:color-mix(in oklab,var(--warn) 10%,var(--paper));
+  --warn-border:color-mix(in oklab,var(--warn) 30%,var(--line));
+  --danger-bg:color-mix(in oklab,var(--danger) 9%,var(--paper));
+  --danger-border:color-mix(in oklab,var(--danger) 28%,var(--line));
+  --card-hi:light-dark(0 0 0 0 transparent,inset 0 1px 0 rgb(255 255 255 / .05));
+
+  --radius-xs:6px;
+  --radius-sm:8px;
+  --radius:12px;
+  --radius-lg:16px;
+  --radius-full:999px;
+
+  --shadow-xs:0 1px 2px rgb(16 17 22 / .04);
+  --shadow-sm:0 1px 3px rgb(16 17 22 / .06),0 1px 2px rgb(16 17 22 / .04);
+  --shadow-md:0 6px 16px rgb(16 17 22 / .08),0 2px 4px rgb(16 17 22 / .04);
+  --shadow-xl:0 24px 52px rgb(16 17 22 / .20),0 4px 14px rgb(16 17 22 / .08);
+
+  --ease:cubic-bezier(0,0,.2,1);
+  --t-fast:120ms;
+  --t-base:180ms;
+
+  font:14px/1.6 "PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
   color:var(--ink);
+  background:var(--surface);
+  accent-color:var(--accent);
 }
-.brand svg{width:24px;height:24px;color:var(--accent)}
+
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,h3,p,ul,ol,fieldset,pre{margin:0}
+body{background:var(--surface);color:var(--ink);min-height:100vh;overflow-wrap:break-word}
+button,input{font:inherit}
+svg{display:block;width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none !important}
+.mono{font-family:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* Top Workbench Bar */
+header{
+  position:sticky;top:0;z-index:20;
+  min-height:56px;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
+.topbar{
+  max-width:1240px;margin:0 auto;min-height:56px;
+  padding:8px clamp(14px,3vw,28px);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap}
+.brand-mark{
+  width:28px;height:28px;border-radius:var(--radius-sm);
+  background:var(--accent);color:var(--on-accent);
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-xs);flex:none;
+}
+.brand-mark svg{width:15px;height:15px;stroke-width:2.3}
+.brand-sep{
+  font-size:12.5px;font-weight:500;color:var(--muted);
+  border-left:1px solid var(--line-strong);
+  padding-left:10px;margin-left:1px;
+}
+.topbar-right{display:flex;align-items:center;gap:6px;flex:none}
 .host-pill{
-  font-size:12px;
-  font-weight:500;
-  color:var(--muted);
-  background:var(--soft);
-  border:1px solid var(--line);
-  border-radius:var(--radius-full);
-  padding:3px 10px;
-  white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:500;color:var(--muted);
+  padding:4px 10px;border-radius:var(--radius-full);
+  background:var(--surface);border:1px solid var(--line);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
 }
-.nav-spacer{flex:1}
-#checkUpdateTop{position:relative}
-.upd-badge{
-  position:absolute;
-  top:5px;
-  right:5px;
-  width:8px;
-  height:8px;
-  border-radius:var(--radius-full);
-  background:var(--danger);
-  border:2px solid var(--surface);
-}
-.upd-badge[hidden]{display:none}
-
-/* Main layout */
-main{
-  width:min(760px,92%);
-  margin:0 auto;
-  padding:clamp(20px,4vw,36px) 0 40px;
-  display:flex;
-  flex-direction:column;
-  gap:18px;
-}
-.hero-head{display:flex;flex-direction:column;gap:4px}
-h1{font-size:clamp(24px,3.6vw,30px);line-height:1.25;font-weight:600;letter-spacing:.01em}
-.subtitle{color:var(--muted);font-size:14px}
-
-/* Cards */
-.card{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow);
-  overflow:hidden;
-}
-.card-head{
-  padding:18px clamp(16px,3.5vw,26px) 12px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.card-head h2{font-size:17px;font-weight:600}
-.status-chip{
-  font-size:12.5px;
-  font-weight:600;
-  color:var(--accent);
-  background:var(--accent-bg);
-  border:1px solid var(--accent-border);
-  border-radius:var(--radius-full);
-  padding:3px 10px;
-}
-.status-chip.is-warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-border)}
-.status-chip.is-ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-border)}
-.card-body{padding:4px clamp(16px,3.5vw,26px) 20px}
-.card-foot{
-  border-top:1px solid var(--line);
-  padding:14px clamp(16px,3.5vw,26px);
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:10px;
-  flex-wrap:wrap;
-}
-
-/* Mode radio cards */
-fieldset{border:0;min-width:0;padding:0;display:flex;flex-direction:column;gap:10px}
-fieldset:disabled{opacity:.72}
-fieldset:disabled label{cursor:wait}
-.mode-opt{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:14px 16px;
-  border:1px solid var(--line-strong);
-  border-radius:var(--radius-sm);
-  cursor:pointer;
-  background:var(--surface);
-  transition:background 150ms ease-out,border-color 150ms ease-out,box-shadow 150ms ease-out;
-}
-.mode-opt:hover{border-color:var(--accent);background:var(--accent-bg)}
-.mode-opt:active{background:var(--soft)}
-.mode-opt:has(:checked){
-  border-color:var(--accent);
-  background:var(--accent-bg);
-  box-shadow:inset 0 0 0 1px var(--accent);
-}
-.mode-opt:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
-.mode-opt input{margin:0;width:18px;height:18px;accent-color:var(--accent);flex:none}
-.mode-copy{flex:1;min-width:0}
-.mode-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:15px}
-.mode-tag{
-  font-size:12px;
-  font-weight:600;
-  color:var(--accent);
-  background:var(--surface);
-  border:1px solid var(--accent-border);
-  border-radius:var(--radius-full);
-  padding:1px 8px;
-}
-.mode-desc{display:block;color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.5}
-.mode-opt svg{width:56px;height:34px;color:var(--faint)}
-.mode-opt:has(:checked) svg{color:var(--accent)}
-.limit-note{font-size:13px;color:var(--muted);margin-top:12px}
+.host-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.host-dot.is-live{background:var(--ok)}
+.host-dot.is-warn{background:var(--warn)}
 
 /* Buttons */
 .btn{
-  min-height:44px;
-  padding:9px 16px;
-  border-radius:8px;
-  border:1px solid transparent;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  font-size:14px;
-  font-weight:600;
-  cursor:pointer;
-  transition:background 140ms ease-out,border-color 140ms ease-out,transform 100ms ease-out;
-  white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;padding:6px 13px;
+  border-radius:var(--radius-sm);border:1px solid transparent;
+  font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);
 }
-.btn svg{width:16px;height:16px}
-.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .btn:active:enabled{transform:scale(.98)}
-.btn:disabled{cursor:not-allowed;opacity:.55}
-.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{cursor:not-allowed;opacity:.52}
+.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-xs)}
 .btn-primary:hover:enabled{background:var(--accent-hover)}
-.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
-.btn-ghost:hover:enabled{background:var(--soft);border-color:var(--accent)}
-.btn-sm{min-height:44px;padding:7px 13px;font-size:13px}
-#message{flex:1;min-width:10em;font-size:13.5px;color:var(--accent)}
-#message.error{color:var(--danger)}
+.btn-primary:active:enabled{background:var(--accent-active)}
+.btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover:enabled{background:var(--soft);border-color:var(--line-strong)}
+.btn-subtle{background:transparent;color:var(--muted);border-color:transparent}
+.btn-subtle:hover:enabled{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.btn-icon{width:36px;height:36px;min-height:36px;padding:0;background:var(--paper);color:var(--muted);border-color:var(--line)}
+.btn-icon:hover:enabled{background:var(--soft);color:var(--ink);border-color:var(--line-strong)}
+#checkUpdateTop{position:relative}
+.upd-badge{
+  position:absolute;top:4px;right:4px;width:7px;height:7px;
+  border-radius:var(--radius-full);background:var(--danger);
+  border:1.5px solid var(--paper);
+}
 
-/* Host & update summary grid */
-.meta-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
+/* Workbench Grid Shell */
+main{
+  max-width:1240px;margin:0 auto;
+  padding:clamp(16px,2.4vw,24px) clamp(14px,3vw,28px) 48px;
 }
-.meta-tile{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:var(--radius-sm);
-  padding:12px 14px;
-  min-width:0;
+.shell{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:900px){
+  .shell{grid-template-columns:264px minmax(0,1fr);gap:24px}
+  .rail{position:sticky;top:76px}
 }
-.meta-label{font-size:12px;color:var(--faint);margin-bottom:4px}
-.meta-val{font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.host-hint{
-  margin-top:12px;
-  padding:10px 12px;
-  border-radius:var(--radius-sm);
-  background:var(--paper);
-  border:1px solid var(--line);
-  font-size:13px;
-  color:var(--muted);
-  display:flex;
-  align-items:flex-start;
-  gap:8px;
-}
-.host-hint svg{width:16px;height:16px;color:var(--accent);margin-top:3px}
-.foot-meta{flex:1;min-width:10em;font-size:13px;color:var(--muted)}
-.footnote{font-size:13px;color:var(--muted);padding:0 2px}
 
-/* Update Dialog (mirrors e2e-suite #updateDialog) */
-dialog#updateDialog{
-  width:min(560px,calc(100vw - 24px));
-  max-height:90vh;
-  padding:20px 22px 18px;
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  background:var(--surface);
-  color:var(--ink);
-  box-shadow:var(--shadow-lg);
+/* Left Rail: Workspace Identity Card + Vertical Nav */
+.workspace-card{
+  padding:14px 16px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-lg);
+  box-shadow:var(--card-hi),var(--shadow-xs);
 }
-dialog#updateDialog::backdrop{background:rgba(10,18,16,.52)}
-dialog#updateDialog[open]{display:flex;flex-direction:column;gap:14px}
-.dialog-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding-bottom:12px;
+.ws-eyebrow{font-size:12px;font-weight:600;color:var(--faint);margin-bottom:4px}
+.ws-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ws-title{font-size:16px;font-weight:700;color:var(--ink);line-height:1.3}
+.ws-ver{
+  font-size:12px;font-weight:600;color:var(--accent);
+  background:var(--accent-bg);border:1px solid var(--accent-border);
+  border-radius:var(--radius-full);padding:1px 9px;font-variant-numeric:tabular-nums;
+}
+.ws-meta{
+  margin-top:10px;padding:7px 10px;
+  border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;color:var(--muted);
+}
+.ws-meta strong{color:var(--ink);font-weight:600}
+
+.tablist-wrap{margin-top:12px}
+nav[role=tablist]{
+  display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;
+}
+nav[role=tablist]::-webkit-scrollbar{display:none}
+@media(min-width:900px){
+  nav[role=tablist]{flex-direction:column;gap:3px;overflow:visible}
+}
+@media(max-width:899px){
+  nav[role=tablist]{
+    padding:4px;background:var(--soft);border:1px solid var(--line);
+    border-radius:var(--radius);
+  }
+}
+nav[role=tablist] button{
+  display:flex;align-items:center;gap:9px;
+  min-height:40px;padding:8px 12px;
+  border-radius:var(--radius-sm);border:1px solid transparent;
+  background:transparent;color:var(--muted);
+  font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;flex:none;
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease);
+}
+nav[role=tablist] button svg{color:var(--faint)}
+nav[role=tablist] button:hover{background:var(--soft);color:var(--ink)}
+nav[role=tablist] button:active{background:var(--soft-hover);transform:scale(.98)}
+nav[role=tablist] button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+nav[role=tablist] button[aria-selected=true]{
+  background:var(--accent-bg);color:var(--accent);font-weight:600;
+  border-color:var(--accent-border);
+}
+nav[role=tablist] button[aria-selected=true] svg{color:var(--accent)}
+@media(max-width:899px){
+  nav[role=tablist] button{flex:1 1 0;justify-content:center;min-height:44px;padding:6px 8px;gap:5px;font-size:13px}
+  nav[role=tablist] button svg{width:15px;height:15px}
+  nav[role=tablist] button[aria-selected=true]{
+    background:var(--paper);color:var(--ink);border-color:var(--line);
+    box-shadow:var(--shadow-xs);
+  }
+  nav[role=tablist] button[aria-selected=true] svg{color:var(--accent)}
+}
+.tab-dot{width:7px;height:7px;border-radius:50%;background:var(--danger);margin-left:auto;flex:none}
+@media(max-width:899px){.tab-dot{margin-left:2px}}
+
+/* Content Panels */
+.content{display:flex;flex-direction:column;gap:16px}
+.panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.panel-head h1{font-size:20px;font-weight:700;line-height:1.3;color:var(--ink)}
+.panel-head p{font-size:13px;color:var(--muted);margin-top:2px}
+
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-lg);
+  box-shadow:var(--card-hi),var(--shadow-xs);overflow:hidden;
+}
+.card-head{
+  padding:16px 20px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   border-bottom:1px solid var(--line);
 }
-.dialog-title{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.card-title-group{display:flex;align-items:center;gap:9px}
+.card-icon{
+  width:30px;height:30px;border-radius:var(--radius-sm);
+  background:var(--accent-bg);border:1px solid var(--accent-border);
+  color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+.card-icon svg{width:15px;height:15px}
+.card-head h2{font-size:15px;font-weight:600;color:var(--ink);line-height:1.3}
+.card-sub{font-size:12px;color:var(--muted)}
+.card-body{padding:16px 20px}
+.card-foot{
+  padding:12px 20px;border-top:1px solid var(--line);
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.foot-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+/* Pills & Badges */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:600;padding:3px 10px;
+  border-radius:var(--radius-full);border:1px solid var(--line);
+  background:var(--soft);color:var(--muted);white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.pill.is-ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-border)}
+.pill.is-accent{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-border)}
+.pill.is-warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-border)}
+.pill.is-danger{color:var(--danger);background:var(--danger-bg);border-color:var(--danger-border)}
+
+/* KPI / Status Strip */
+.stat-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat-box{
+  padding:13px 15px;background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--card-hi),var(--shadow-xs);
+}
+.stat-label{font-size:12px;color:var(--faint);margin-bottom:4px}
+.stat-val{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.stat-hint{font-size:12px;color:var(--muted);margin-top:3px}
+@media(max-width:560px){
+  .stat-strip{gap:8px}
+  .stat-box{padding:10px 10px}
+  .stat-val{font-size:14px}
+  .stat-hint{display:none}
+}
+
+/* Mode Selector Grid */
+fieldset{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){fieldset{grid-template-columns:1fr}}
+fieldset:disabled{background:var(--surface);border-radius:var(--radius);color:var(--muted);cursor:not-allowed}
+fieldset:disabled .mode-card{background:var(--soft);border-color:var(--line);cursor:not-allowed}
+fieldset:disabled .mode-card:has(:checked){background:var(--accent-bg);border-color:var(--accent-border);box-shadow:none}
+.mode-card{
+  position:relative;display:flex;flex-direction:column;gap:10px;
+  padding:16px;border-radius:var(--radius);
+  border:1px solid var(--line-strong);background:var(--paper);
+  cursor:pointer;
+  transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);
+}
+.mode-card:hover{background:var(--surface);border-color:var(--accent)}
+.mode-card:has(:checked){
+  background:var(--accent-bg);border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+.mode-card:has(:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.mode-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mode-left{display:flex;align-items:center;gap:10px}
+.mode-glyph{
+  width:34px;height:34px;border-radius:var(--radius-sm);
+  background:var(--soft);color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+.mode-card:has(:checked) .mode-glyph{background:var(--paper);color:var(--accent);border:1px solid var(--accent-border)}
+.mode-title{font-size:14.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mode-badge{
+  font-size:12px;font-weight:600;color:var(--accent);
+  background:var(--paper);border:1px solid var(--accent-border);
+  border-radius:var(--radius-full);padding:0 7px;line-height:1.5;
+}
+.mode-card input{margin:0;width:18px;height:18px;accent-color:var(--accent);flex:none;cursor:pointer}
+.mode-desc{font-size:13px;color:var(--muted);line-height:1.55}
+.mode-foot{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px;padding-top:2px}
+.limit-note{font-size:12.5px;color:var(--muted);margin-top:12px;display:flex;align-items:flex-start;gap:7px}
+.limit-note svg{width:15px;height:15px;color:var(--faint);margin-top:3px}
+#message{font-size:13px;color:var(--accent);flex:1;min-width:10em}
+#message.error{color:var(--danger)}
+
+/* Diagnostics Tool Card */
+.diag-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.diag-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.diag-output{
+  margin-top:12px;padding:12px 14px;
+  border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--line);
+  font-family:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+  font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
+  max-height:240px;overflow:auto;color:var(--ink);
+}
+
+/* Host Compatibility Cards */
+.host-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:740px){.host-grid{grid-template-columns:1fr}}
+.host-card{
+  padding:16px;background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--radius-lg);
+  box-shadow:var(--card-hi),var(--shadow-xs);
+  display:flex;flex-direction:column;gap:10px;
+}
+.host-card.is-current{
+  border-color:var(--accent);
+  background:var(--accent-bg);
+}
+.host-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.host-card h3{font-size:14.5px;font-weight:700;color:var(--ink)}
+.host-caps{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted)}
+.host-cap-row{display:flex;align-items:flex-start;gap:7px;line-height:1.45}
+.host-cap-row svg{width:14px;height:14px;color:var(--ok);margin-top:3px}
+.host-cap-row.is-dim svg{color:var(--faint)}
+.host-card-note{font-size:12px;color:var(--faint);padding-top:8px;border-top:1px solid var(--line)}
+
+/* Update Feature List */
+.shield-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:560px){.shield-grid{grid-template-columns:1fr}}
+.shield-item{
+  display:flex;align-items:flex-start;gap:9px;
+  padding:11px 12px;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px solid var(--line);
+}
+.shield-item svg{width:16px;height:16px;color:var(--accent);margin-top:2px}
+.shield-item strong{display:block;font-size:13px;color:var(--ink)}
+.shield-item span{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+
+/* Notice Callout */
+.callout{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 13px;border-radius:var(--radius-sm);
+  background:var(--accent-bg);border:1px solid var(--accent-border);
+  font-size:12.5px;color:var(--muted);line-height:1.5;
+}
+.callout.is-warn{background:var(--warn-bg);border-color:var(--warn-border)}
+.callout svg{width:16px;height:16px;color:var(--accent);margin-top:2px}
+.callout.is-warn svg{color:var(--warn)}
+.callout strong{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+
+/* Update Dialog (e2e-suite DNA) */
+dialog#updateDialog{
+  width:min(560px,calc(100vw - 24px));max-height:90vh;
+  padding:20px 22px 18px;
+  border:1px solid var(--line);border-radius:var(--radius-lg);
+  background:var(--paper);color:var(--ink);
+  box-shadow:var(--shadow-xl);
+}
+dialog#updateDialog::backdrop{background:rgb(10 12 18 / .54)}
+dialog#updateDialog[open]{display:flex;flex-direction:column;gap:14px}
+.dialog-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+.dialog-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--ink)}
 .dialog-title svg{width:18px;height:18px;color:var(--accent)}
 .icon-close{
-  width:38px;
-  height:38px;
-  padding:0;
-  border-radius:8px;
-  border:1px solid transparent;
-  background:transparent;
-  color:var(--muted);
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
+  width:36px;height:36px;padding:0;border-radius:var(--radius-sm);
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
 }
 .icon-close:hover:enabled{background:var(--soft);color:var(--ink)}
-.icon-close:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.icon-close:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .icon-close:disabled{opacity:.45;cursor:not-allowed}
 
 .upd-body{display:flex;flex-direction:column;gap:12px;min-height:120px;max-height:min(64vh,500px);overflow:auto}
 .upd-body>*{flex:none}
 .upd-footer{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding-top:12px;
-  border-top:1px solid var(--line);
-  flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap;
 }
 .upd-foot-note{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
 .upd-foot-note svg{width:14px;height:14px;color:var(--ok)}
 .upd-foot-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 
 .upd-hero{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:var(--radius-sm);
-  padding:14px 16px;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;display:flex;flex-direction:column;gap:10px;
 }
 .upd-ver-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .upd-ver-pair{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .upd-ver-old{
-  font-size:13.5px;
-  font-weight:600;
-  color:var(--muted);
-  padding:3px 10px;
-  border-radius:var(--radius-xs);
-  background:var(--soft);
-  border:1px solid var(--line);
+  font-size:13.5px;font-weight:600;color:var(--muted);
+  padding:3px 10px;border-radius:var(--radius-xs);
+  background:var(--soft);border:1px solid var(--line);
 }
 .upd-ver-arrow{width:16px;height:16px;color:var(--muted)}
 .upd-ver-new{
-  font-size:13.5px;
-  font-weight:700;
-  color:var(--on-accent);
-  padding:3px 11px;
-  border-radius:var(--radius-xs);
-  background:var(--accent);
+  font-size:13.5px;font-weight:700;color:var(--on-accent);
+  padding:3px 11px;border-radius:var(--radius-xs);background:var(--accent);
 }
 .upd-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .upd-stat{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  font-size:12px;
-  font-weight:600;
-  padding:2px 9px;
-  border-radius:var(--radius-full);
-  border:1px solid transparent;
-  font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;font-weight:600;padding:2px 9px;
+  border-radius:var(--radius-full);border:1px solid transparent;font-variant-numeric:tabular-nums;
 }
 .upd-stat svg{width:13px;height:13px}
-.upd-stat.is-size{color:var(--ink);background:var(--surface);border-color:var(--line-strong)}
+.upd-stat.is-size{color:var(--ink);background:var(--paper);border-color:var(--line-strong)}
 .upd-stat.is-add{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-border)}
 .upd-stat.is-mod{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-border)}
 .upd-stat.is-del{color:var(--danger);background:var(--danger-bg);border-color:var(--danger-border)}
@@ -383,41 +481,24 @@ dialog#updateDialog[open]{display:flex;flex-direction:column;gap:14px}
 .upd-ver-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .upd-meta-item{display:inline-flex;align-items:center;gap:4px}
 .upd-meta-item svg{width:13px;height:13px}
-
 .upd-section-label{font-size:12px;font-weight:600;color:var(--muted)}
 .upd-notes{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:var(--radius-sm);
-  padding:12px 14px;
-  max-height:220px;
-  overflow:auto;
-  display:flex;
-  flex-direction:column;
-  gap:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px 14px;max-height:220px;overflow:auto;
+  display:flex;flex-direction:column;gap:6px;
 }
-.upd-note-h{font-size:13px;font-weight:700;color:var(--ink);line-height:1.4}
+.upd-note-h{font-size:13px;font-weight:700;color:var(--ink)}
 .upd-note-list{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);line-height:1.55}
-.upd-note-list li{overflow-wrap:anywhere}
-.upd-note-p{font-size:13px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.upd-note-p{font-size:13px;color:var(--muted);line-height:1.55}
 .upd-inline-code{
-  font-family:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
-  font-size:12px;
-  background:var(--soft);
-  border:1px solid var(--line);
-  border-radius:4px;
-  padding:0 5px;
-  color:var(--ink);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;
+  background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--ink);
 }
-
 details.upd-files{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:var(--radius-sm);
-  padding:9px 12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 12px;
 }
 details.upd-files>summary{font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
-details.upd-files>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+details.upd-files>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .upd-file-list{display:flex;flex-direction:column;gap:2px;max-height:160px;overflow:auto;margin-top:8px}
 .upd-file-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:var(--radius-xs);font-size:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .upd-file-row:hover{background:var(--soft)}
@@ -425,31 +506,23 @@ details.upd-files>summary:focus-visible{outline:3px solid var(--focus);outline-o
 .upd-ftag.add{background:var(--ok-bg);color:var(--ok)}
 .upd-ftag.mod{background:var(--accent-bg);color:var(--accent)}
 .upd-ftag.del{background:var(--danger-bg);color:var(--danger)}
-.upd-fpath{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.upd-fpath{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .upd-fsize{color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums;flex:none}
 
-/* Skeleton & spinner */
 .upd-skel-wrap{display:flex;flex-direction:column;gap:12px;padding:4px 0}
 .upd-skel-status{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)}
 .upd-spinner{width:15px;height:15px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--accent);animation:spin .8s linear infinite;flex:none}
-.upd-skel-box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.upd-skel-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .upd-skel-line{height:12px;border-radius:var(--radius-full);background:var(--soft);animation:pulse 1.3s ease-in-out infinite}
 .upd-skel-line.h-lg{height:20px;width:48%}
 .upd-skel-line.w-90{width:92%}
 .upd-skel-line.w-75{width:75%}
 .upd-skel-line.w-60{width:60%}
 
-/* State card & progress */
 .upd-state-card{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  text-align:center;
-  gap:9px;
-  padding:20px 16px;
-  border-radius:var(--radius-sm);
-  background:var(--paper);
-  border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:9px;padding:20px 16px;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--line);
 }
 .upd-state-icon{width:44px;height:44px;border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center}
 .upd-state-icon svg{width:22px;height:22px}
@@ -460,43 +533,16 @@ details.upd-files>summary:focus-visible{outline:3px solid var(--focus);outline-o
 .upd-state-card p{font-size:13px;color:var(--muted);max-width:52ch;line-height:1.6}
 .upd-size-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .upd-size-chip{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-size:12px;
-  padding:3px 10px;
-  border-radius:var(--radius-full);
-  background:var(--surface);
-  border:1px solid var(--line);
-  color:var(--muted);
-  font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 10px;
+  border-radius:var(--radius-full);background:var(--paper);border:1px solid var(--line);
+  color:var(--muted);font-variant-numeric:tabular-nums;
 }
 .upd-size-chip strong{color:var(--ink)}
-.upd-callout{
-  width:100%;
-  text-align:left;
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  padding:11px 13px;
-  border-radius:var(--radius-sm);
-  background:var(--accent-bg);
-  border:1px solid var(--accent-border);
-  margin-top:4px;
-}
-.upd-callout svg{width:16px;height:16px;color:var(--accent);margin-top:2px}
-.upd-callout strong{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
-.upd-callout span{display:block;font-size:12.5px;color:var(--muted);line-height:1.5}
 .upd-state-actions{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;flex-wrap:wrap}
 
 .upd-progress{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  padding:14px 16px;
-  border-radius:var(--radius-sm);
-  background:var(--paper);
-  border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:8px;padding:14px 16px;
+  border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);
 }
 .upd-prog-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);padding:4px 0}
 .upd-prog-step.is-active{color:var(--ink);font-weight:600}
@@ -507,147 +553,365 @@ details.upd-files>summary:focus-visible{outline:3px solid var(--focus);outline-o
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.48}}
 
-@media(max-width:560px){
-  .nav{flex-wrap:nowrap}
-  .host-pill{display:none}
-  .meta-grid{grid-template-columns:1fr}
-  .mode-opt svg{display:none}
+/* Mobile & tablet touch-target guarantees (>=44px) */
+@media(max-width:899px){
+  .btn,.btn-icon,.icon-close{min-height:44px}
+  .btn-icon,.icon-close{width:44px;height:44px}
+}
+@media(max-width:600px){
+  .brand-sep,.host-pill{display:none}
   .card-foot{gap:8px}
-  #message,.foot-meta{flex-basis:100%}
-  .card-foot .btn{flex:1}
+  #message{flex-basis:100%}
+  .foot-actions{width:100%;margin-left:0}
+  .foot-actions .btn{flex:1}
   dialog#updateDialog{width:calc(100vw - 16px);padding:16px 14px 14px}
   .upd-footer{flex-direction:column;align-items:stretch}
   .upd-foot-actions{width:100%;margin-left:0}
   .upd-foot-actions .btn{flex:1}
 }
 @media(prefers-reduced-motion:reduce){
-  .btn,.mode-opt{transition:none}
-  .btn:active:enabled{transform:none}
-  .upd-spinner,.upd-skel-line{animation:none}
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}
+  .upd-spinner,.upd-skel-line{animation:none !important}
 }
 </style>
 </head>
 <body>
 <header>
-  <nav class="nav" aria-label="插件导航">
-    <span class="brand">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-        <path d="M3 11V3h8m6 0h8v8m0 6v8h-8m-6 0H3v-8M8 14l4 4 8-9"/>
-      </svg>
-      Lean Design System
-    </span>
-    <span id="hostPill" class="host-pill">正在识别宿主…</span>
-    <span class="nav-spacer"></span>
-    <button type="button" id="checkUpdateTop" class="btn btn-ghost btn-sm" title="检查 GitHub 最新正式版更新">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-        <path d="M3 3v5h5"/>
-        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-        <path d="M16 16h5v5"/>
-      </svg>
-      <span>检查更新</span>
-      <span id="updBadge" class="upd-badge" hidden aria-hidden="true"></span>
-    </button>
-  </nav>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M8 12l3 3 5-6"/></svg>
+      </span>
+      <span>Lean Design System</span>
+      <span class="brand-sep">设计系统</span>
+    </div>
+    <div class="topbar-right">
+      <span id="hostPill" class="host-pill">
+        <span id="hostDot" class="host-dot" aria-hidden="true"></span>
+        <span id="hostPillText">正在连接…</span>
+      </span>
+      <button type="button" id="checkUpdateTop" class="btn btn-subtle" title="检查 GitHub 最新正式版更新">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>检查更新</span>
+        <span id="updBadge" class="upd-badge" hidden aria-hidden="true"></span>
+      </button>
+      <button type="button" id="refreshBtn" class="btn btn-icon" title="刷新状态" aria-label="刷新状态">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>
+      </button>
+    </div>
+  </div>
 </header>
 
 <main>
-  <div class="hero-head">
-    <h1>设置与更新</h1>
-    <p id="source" class="subtitle">正在核对运行来源与宿主平台…</p>
+  <div class="shell">
+    <aside class="rail" aria-label="工作台导航">
+      <div class="workspace-card">
+        <div class="ws-eyebrow">运行环境</div>
+        <div class="ws-title-row">
+          <div id="wsHost" class="ws-title">等待宿主连接</div>
+          <span id="wsVer" class="ws-ver">v@@PLUGIN_VERSION@@</span>
+        </div>
+        <div class="ws-meta">
+          <span>安装形态</span>
+          <strong id="wsLayout">—</strong>
+        </div>
+        <div class="ws-meta" style="margin-top:6px">
+          <span>并发上限</span>
+          <strong id="wsConc">1 视图</strong>
+        </div>
+      </div>
+
+      <div class="tablist-wrap">
+        <nav role="tablist" aria-label="功能分组">
+          <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 12h4m4 0h8M4 17h12"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+            <span>设置</span>
+          </button>
+          <button type="button" role="tab" id="tab-update" data-tab="update" aria-controls="panel-update" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>版本更新</span>
+            <span id="tabUpdDot" class="tab-dot" hidden aria-hidden="true"></span>
+          </button>
+          <button type="button" role="tab" id="tab-hosts" data-tab="hosts" aria-controls="panel-hosts" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+            <span>宿主适配</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="content">
+      <!-- Panel 1: Settings & Diagnostics -->
+      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="content">
+        <div class="panel-head">
+          <div>
+            <h1>设置与诊断</h1>
+            <p id="source">管理无头浏览器并发调度，并随时校验本地设计语料与插件状态。</p>
+          </div>
+          <span id="saved" class="pill">正在读取…</span>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-label">当前并发模式</div>
+            <div id="statMode" class="stat-val">—</div>
+            <div id="statModeHint" class="stat-hint">快速检查与视觉审查共用</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">逻辑处理器</div>
+            <div id="statCpus" class="stat-val">—</div>
+            <div class="stat-hint">≥ 4 核时支持并行检查</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">服务来源</div>
+            <div id="statSource" class="stat-val" style="font-size:15px">—</div>
+            <div id="statService" class="stat-hint">正在核对插件来源</div>
+          </div>
+        </div>
+
+        <div id="standaloneBanner" class="callout is-warn" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <div>
+            <strong>当前为独立预览模式</strong>
+            <span>请在反重力（Antigravity）、ZCode 或 Codex 中打开此面板，以读写本机配置并执行插件更新与自检。</span>
+          </div>
+        </div>
+
+        <section class="card" aria-labelledby="browserHeading">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>
+              </span>
+              <div>
+                <h2 id="browserHeading">浏览器检查调度</h2>
+                <div class="card-sub">保存后从下一次 verify / review 开始生效</div>
+              </div>
+            </div>
+            <span id="modeHealthChip" class="pill is-accent">共享用户配置</span>
+          </div>
+          <div class="card-body">
+            <fieldset aria-labelledby="browserHeading" disabled>
+              <label class="mode-card">
+                <div class="mode-top">
+                  <div class="mode-left">
+                    <span class="mode-glyph" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M4 7h6M10 12h6M14 17h6"/></svg>
+                    </span>
+                    <span class="mode-title">串行检查 <span class="mode-badge">默认</span></span>
+                  </div>
+                  <input type="radio" name="mode" value="serial" checked>
+                </div>
+                <p class="mode-desc">每次渲染并检查一个视口，显著降低 CPU 与内存峰值，适合同时运行 Rhino / IDE 等重型软件。</p>
+                <div class="mode-foot">最多 1 个并发视图 · 低占用</div>
+              </label>
+
+              <label class="mode-card">
+                <div class="mode-top">
+                  <div class="mode-left">
+                    <span class="mode-glyph" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M4 9h10M16 9h4M4 15h10M16 15h4"/></svg>
+                    </span>
+                    <span class="mode-title">并行检查</span>
+                  </div>
+                  <input type="radio" name="mode" value="parallel">
+                </div>
+                <p class="mode-desc">同时检查最多两个视口，多页审查与合规校验更快完成，需要更多 CPU 与内存资源。</p>
+                <div class="mode-foot">最多 2 个并发视图 · 需 ≥ 4 核</div>
+              </label>
+            </fieldset>
+            <p id="limit" class="limit-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <span>少于 4 个逻辑处理器时自动串行。切换方式不会减少任何检查项、交互步骤或截图。</span>
+            </p>
+          </div>
+          <div class="card-foot">
+            <span id="message" role="status" aria-live="polite"></span>
+            <div class="foot-actions">
+              <button type="button" id="reset" class="btn btn-ghost" disabled>恢复默认</button>
+              <button type="button" id="save" class="btn btn-primary" disabled>保存设置</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="diagHeading">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+              </span>
+              <div>
+                <h2 id="diagHeading">快速诊断</h2>
+                <div class="card-sub">直接调用插件内置工具核查语料完整性与最近运行摘要</div>
+              </div>
+            </div>
+            <span id="diagStatus" class="pill">按需运行</span>
+          </div>
+          <div class="card-body">
+            <div class="diag-bar">
+              <div class="diag-actions">
+                <button type="button" id="runValidateBtn" class="btn btn-ghost">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span>运行技能自检</span>
+                </button>
+                <button type="button" id="runReportBtn" class="btn btn-ghost">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                  <span>查看最近报告</span>
+                </button>
+              </div>
+              <button type="button" id="clearDiagBtn" class="btn btn-subtle" hidden>清空输出</button>
+            </div>
+            <pre id="diagOutput" class="diag-output" hidden></pre>
+          </div>
+        </section>
+      </section>
+
+      <!-- Panel 2: Update & Version -->
+      <section id="panel-update" role="tabpanel" aria-labelledby="tab-update" class="content" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>版本与更新</h1>
+            <p>基于 GitHub 正式版 tag 与 update-manifest.json 增量拉取，逐文件校验并支持失败自动回滚。</p>
+          </div>
+          <span id="updateSummaryChip" class="pill is-accent">正式版通道</span>
+        </div>
+
+        <section class="card" aria-labelledby="updateCardHeading">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              </span>
+              <div>
+                <h2 id="updateCardHeading">增量更新检查</h2>
+                <div id="updateSummary" class="card-sub">尚未执行检查 · 点击右侧按钮连接 GitHub 官方发布源</div>
+              </div>
+            </div>
+            <button type="button" id="checkUpdateCard" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>检查 GitHub 更新</span>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="stat-strip">
+              <div class="stat-box">
+                <div class="stat-label">当前版本</div>
+                <div id="metaVersion" class="stat-val">—</div>
+                <div class="stat-hint">单正式版通道</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">宿主平台</div>
+                <div id="metaHost" class="stat-val" style="font-size:15px">—</div>
+                <div id="metaHostHint" class="stat-hint">自动识别当前会话</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">安装模式</div>
+                <div id="metaLayout" class="stat-val" style="font-size:15px">—</div>
+                <div class="stat-hint">源码目录默认只读保护</div>
+              </div>
+            </div>
+
+            <div class="shield-grid">
+              <div class="shield-item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <div><strong>SHA-256 逐文件校验</strong><span>文本按 LF 归一化比对哈希，杜绝下载损坏或篡改。</span></div>
+              </div>
+              <div class="shield-item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <div><strong>原子写入与失败回滚</strong><span>任意步骤异常立即按逆序还原旧文件并校验完整性。</span></div>
+              </div>
+              <div class="shield-item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <div><strong>一次性 HMAC 计划令牌</strong><span>10 分钟有效且绑定目录指纹，防止并发漂移或重放。</span></div>
+              </div>
+              <div class="shield-item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                <div><strong>保留本地数据与路径</strong><span>绝不覆盖项目 MASTER.md、浏览器偏好与本机 MCP Python 路径。</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Panel 3: Multi-host Matrix -->
+      <section id="panel-hosts" role="tabpanel" aria-labelledby="tab-hosts" class="content" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>三宿主适配</h1>
+            <p>同一套核心代码与设计系统，自动适配反重力（Antigravity）、ZCode 与 Codex 的界面和工具协议。</p>
+          </div>
+          <span class="pill is-ok">3 平台原生打包</span>
+        </div>
+
+        <div class="host-grid">
+          <article class="host-card" data-host-card="antigravity">
+            <div class="host-card-head">
+              <h3>反重力（Antigravity）</h3>
+              <span class="pill" data-host-badge="antigravity">已适配</span>
+            </div>
+            <div class="host-caps">
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>左侧栏全页入口（global）与右侧栏 + 菜单（aux_pane）</span></div>
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>MCP 服务短名 ui，全部工具名长度 ≤ 45 字符</span></div>
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>自动跟随宿主浅色/深色主题与 CSS 变量</span></div>
+            </div>
+            <div class="host-card-note">更新后重启反重力或刷新 MCP 服务生效</div>
+          </article>
+
+          <article class="host-card" data-host-card="zcode">
+            <div class="host-card-head">
+              <h3>ZCode</h3>
+              <span class="pill" data-host-badge="zcode">已适配</span>
+            </div>
+            <div class="host-caps">
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>声明 ui.surfaces 会话侧栏原生入口（设计系统）</span></div>
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>侧栏直开无初始推送时自动拉取配置状态</span></div>
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>自动跟随宿主主题与高度上报</span></div>
+            </div>
+            <div class="host-card-note">更新后重启 ZCode 会话生效</div>
+          </article>
+
+          <article class="host-card" data-host-card="codex">
+            <div class="host-card-head">
+              <h3>Codex</h3>
+              <span class="pill" data-host-badge="codex">已适配</span>
+            </div>
+            <div class="host-caps">
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>完整支持 13 个 stdio MCP 工具与结构化返回</span></div>
+              <div class="host-cap-row"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>包含 .codex-plugin 清单、图标与 3 条默认提示</span></div>
+              <div class="host-cap-row is-dim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>无内嵌面板时直接通过文本工具完成设置与更新</span></div>
+            </div>
+            <div class="host-card-note">更新后新开 Codex 会话生效</div>
+          </article>
+        </div>
+
+        <div class="callout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>
+            <strong id="hostHintTitle">当前宿主说明</strong>
+            <span id="hostHint">同一系统用户的三个宿主共享 browser-mode 偏好；更新时不会改动各宿主的 MCP 配置路径。</span>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
-
-  <section class="card" aria-labelledby="browserHeading">
-    <div class="card-head">
-      <h2 id="browserHeading">浏览器运行方式</h2>
-      <span id="saved" class="status-chip">正在读取设置…</span>
-    </div>
-    <div class="card-body">
-      <fieldset aria-labelledby="browserHeading" disabled>
-        <label class="mode-opt">
-          <input type="radio" name="mode" value="serial" checked>
-          <span class="mode-copy">
-            <span class="mode-title">串行检查 <span class="mode-tag">默认</span></span>
-            <span class="mode-desc">每次检查一个视图，降低 CPU 和内存占用。适合同时运行其他软件。</span>
-          </span>
-          <svg viewBox="0 0 68 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M4 10h14m9 10h14m9 10h14"/></svg>
-        </label>
-        <label class="mode-opt">
-          <input type="radio" name="mode" value="parallel">
-          <span class="mode-copy">
-            <span class="mode-title">并行检查</span>
-            <span class="mode-desc">同时检查最多两个视图，可能更快，也会占用更多 CPU 和内存。</span>
-          </span>
-          <svg viewBox="0 0 68 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M4 14h24m12 0h24M4 26h24"/></svg>
-        </label>
-      </fieldset>
-      <p id="limit" class="limit-note">少于 4 个逻辑处理器时自动串行。大型页面的快速检查也会串行运行。</p>
-    </div>
-    <div class="card-foot">
-      <span id="message" role="status" aria-live="polite"></span>
-      <button type="button" id="reset" class="btn btn-ghost" disabled>恢复默认</button>
-      <button type="button" id="save" class="btn btn-primary" disabled>保存设置</button>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="updateHeading">
-    <div class="card-head">
-      <h2 id="updateHeading">插件版本与宿主适配</h2>
-      <span id="updateSummaryChip" class="status-chip">正式版通道</span>
-    </div>
-    <div class="card-body">
-      <div class="meta-grid">
-        <div class="meta-tile">
-          <div class="meta-label">当前版本</div>
-          <div id="metaVersion" class="meta-val">—</div>
-        </div>
-        <div class="meta-tile">
-          <div class="meta-label">宿主平台</div>
-          <div id="metaHost" class="meta-val">—</div>
-        </div>
-        <div class="meta-tile">
-          <div class="meta-label">安装模式</div>
-          <div id="metaLayout" class="meta-val">—</div>
-        </div>
-      </div>
-      <div class="host-hint">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
-        </svg>
-        <span id="hostHint">已适配反重力（Antigravity）、ZCode 与 Codex；支持宿主浅色/深色主题自动同步。</span>
-      </div>
-    </div>
-    <div class="card-foot">
-      <span id="updateSummary" class="foot-meta">逐文件 SHA-256 校验 · 失败自动回滚 · 保留个人设置</span>
-      <button type="button" id="checkUpdateCard" class="btn btn-ghost">检查更新</button>
-    </div>
-  </section>
-
-  <p class="footnote">同一系统用户的插件实例共享设置。切换浏览器模式不会减少检查项、交互步骤或截图；更新插件不会修改项目 MASTER.md 或本机 MCP 路径。</p>
 </main>
 
 <dialog id="updateDialog" aria-labelledby="updateDialogTitle">
   <div class="dialog-head">
     <div id="updateDialogTitle" class="dialog-title">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="7 10 12 15 17 10"/>
-        <line x1="12" y1="15" x2="12" y2="3"/>
-      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span>插件更新</span>
     </div>
     <button type="button" id="closeUpdateDialog" class="icon-close" aria-label="关闭更新窗口">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M18 6 6 18M6 6l12 12"/>
-      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
   </div>
   <div id="updateBody" class="upd-body"></div>
   <div class="upd-footer">
     <span id="updateFootNote" class="upd-foot-note"></span>
     <div class="upd-foot-actions">
-      <button type="button" id="updateLater" class="btn btn-ghost btn-sm">关闭</button>
-      <button type="button" id="updateApply" class="btn btn-primary btn-sm" hidden>立即更新</button>
+      <button type="button" id="updateLater" class="btn btn-ghost">关闭</button>
+      <button type="button" id="updateApply" class="btn btn-primary" hidden>立即更新</button>
     </div>
   </div>
 </dialog>
@@ -658,30 +922,48 @@ const save = document.querySelector("#save");
 const reset = document.querySelector("#reset");
 const message = document.querySelector("#message");
 const saved = document.querySelector("#saved");
-const hostPill = document.querySelector("#hostPill");
+const hostPillText = document.querySelector("#hostPillText");
+const hostDot = document.querySelector("#hostDot");
 const sourceEl = document.querySelector("#source");
-const limitEl = document.querySelector("#limit");
+const limitEl = document.querySelector("#limit span");
+const wsHost = document.querySelector("#wsHost");
+const wsVer = document.querySelector("#wsVer");
+const wsLayout = document.querySelector("#wsLayout");
+const wsConc = document.querySelector("#wsConc");
+const statMode = document.querySelector("#statMode");
+const statCpus = document.querySelector("#statCpus");
+const statSource = document.querySelector("#statSource");
+const statService = document.querySelector("#statService");
 const metaVersion = document.querySelector("#metaVersion");
 const metaHost = document.querySelector("#metaHost");
 const metaLayout = document.querySelector("#metaLayout");
 const hostHint = document.querySelector("#hostHint");
+const modeHealthChip = document.querySelector("#modeHealthChip");
+const standaloneBanner = document.querySelector("#standaloneBanner");
 const updateSummary = document.querySelector("#updateSummary");
 const updateSummaryChip = document.querySelector("#updateSummaryChip");
 const updBadge = document.querySelector("#updBadge");
+const tabUpdDot = document.querySelector("#tabUpdDot");
 const updateDialog = document.querySelector("#updateDialog");
 const updateBody = document.querySelector("#updateBody");
 const updateFootNote = document.querySelector("#updateFootNote");
 const updateLater = document.querySelector("#updateLater");
 const updateApply = document.querySelector("#updateApply");
 const closeUpdateDialog = document.querySelector("#closeUpdateDialog");
+const diagStatus = document.querySelector("#diagStatus");
+const diagOutput = document.querySelector("#diagOutput");
+const clearDiagBtn = document.querySelector("#clearDiagBtn");
+const runValidateBtn = document.querySelector("#runValidateBtn");
+const runReportBtn = document.querySelector("#runReportBtn");
+const refreshBtn = document.querySelector("#refreshBtn");
 
 const selection = () => field.querySelector(":checked").value;
 const appliedHostVars = new Set();
 const pendingCalls = new Map();
 let ready = false, loaded = false, seq = 1, saveSeq = 0;
-let current = "serial", broken = false, lastState = null;
+let current = "serial", broken = false;
 let updatingPlugin = false, updateCheckSeq = 0, updateTimers = [], lastReportedHeight = 0, resizeRaf = 0;
-let fallbackFetchTimer = 0;
+let fallbackTimer = 0;
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -690,15 +972,10 @@ function el(tag, text, cls) {
   return node;
 }
 
-function makeSvg(paths, viewBox = "0 0 24 24", cls = "") {
+function makeSvg(paths, cls = "") {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", viewBox);
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   if (cls) svg.setAttribute("class", cls);
   for (const d of paths) {
@@ -718,6 +995,32 @@ const ICONS = {
   alert: () => makeSvg(["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 8v4", "M12 16h.01"]),
   info: () => makeSvg(["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 16v-4", "M12 8h.01"]),
 };
+
+const tabs = [...document.querySelectorAll('nav[role="tablist"] button[role="tab"]')];
+function switchTab(id) {
+  for (const btn of tabs) {
+    const active = btn.dataset.tab === id;
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+    btn.tabIndex = active ? 0 : -1;
+    const panel = document.getElementById("panel-" + btn.dataset.tab);
+    if (panel) panel.hidden = !active;
+  }
+}
+for (const btn of tabs) {
+  btn.onclick = () => switchTab(btn.dataset.tab);
+  btn.onkeydown = e => {
+    const idx = tabs.indexOf(btn);
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = tabs[(idx + 1) % tabs.length];
+      switchTab(next.dataset.tab); next.focus();
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+      switchTab(prev.dataset.tab); prev.focus();
+    }
+  };
+}
 
 function formatBytes(bytes) {
   const n = Number(bytes) || 0;
@@ -740,6 +1043,7 @@ function setStatus(text, isErr = false) {
 
 function setUpdateBadge(hasUpdate) {
   updBadge.hidden = !hasUpdate;
+  tabUpdDot.hidden = !hasUpdate;
 }
 
 function clearUpdateTimers() {
@@ -752,7 +1056,6 @@ function edit() {
   save.disabled = !changed;
   setStatus(changed ? "有未保存的更改" : "已是当前设置");
 }
-
 field.onchange = edit;
 reset.onclick = () => {
   field.querySelector('[value="serial"]').checked = true;
@@ -799,8 +1102,8 @@ function applyHostContext(ctx) {
   if (vars && typeof vars === "object") {
     const map = {
       "--color-background-primary": "--paper",
-      "--color-background-secondary": "--soft",
-      "--color-background-tertiary": "--surface",
+      "--color-background-secondary": "--surface",
+      "--color-background-tertiary": "--soft",
       "--color-text-primary": "--ink",
       "--color-text-secondary": "--muted",
       "--color-text-tertiary": "--faint",
@@ -846,6 +1149,19 @@ const LAYOUT_LABELS = {
   unknown: "未识别布局",
 };
 
+function highlightActiveHost(hostKey) {
+  for (const card of document.querySelectorAll("[data-host-card]")) {
+    const key = card.dataset.hostCard;
+    const isCur = key === hostKey;
+    card.classList.toggle("is-current", isCur);
+    const badge = document.querySelector('[data-host-badge="' + key + '"]');
+    if (badge) {
+      badge.textContent = isCur ? "当前宿主" : "已适配";
+      badge.className = isCur ? "pill is-accent" : "pill";
+    }
+  }
+}
+
 function showSettings(result, written = false) {
   const state = unpackResult(result);
   if (result?.isError || !["parallel", "serial"].includes(state?.mode) ||
@@ -855,38 +1171,50 @@ function showSettings(result, written = false) {
     return;
   }
   loaded = true;
-  lastState = state;
+  standaloneBanner.hidden = true;
   const origin = state.source;
   const hi = state.hostInfo || {};
   const ver = hi.version || origin?.version || "—";
+  const hostKey = hi.host || origin?.host || "standalone";
   const hostName = hi.displayName || (origin?.host ? origin.host : "独立 MCP");
-  const layoutName = LAYOUT_LABELS[hi.layout] || (origin?.kind === "plugin" ? "原生插件包" : "独立 MCP 服务");
+  const layoutName = LAYOUT_LABELS[hi.layout] || (origin?.kind === "plugin" ? "原生插件包" : "独立 MCP");
 
-  hostPill.textContent = hostName + (ver !== "—" ? " · v" + ver : "");
-  sourceEl.textContent = origin?.kind === "plugin"
-    ? "插件包 · " + origin.host + " · " + origin.service + " · v" + origin.version
-    : origin?.kind === "standalone"
-      ? "独立 MCP 服务 · v" + origin.version
-      : "未确认插件来源";
+  hostDot.className = "host-dot is-live";
+  hostPillText.textContent = hostName + (ver !== "—" ? " · v" + ver : "");
+  wsHost.textContent = hostName;
+  wsVer.textContent = ver !== "—" ? "v" + ver : "v—";
+  wsLayout.textContent = layoutName;
+  wsConc.textContent = (state.maxConcurrent === 2 ? "2" : "1") + " 视图";
+
+  statMode.textContent = state.maxConcurrent === 2 ? "并行 2x" : "串行 1x";
+  statCpus.textContent = state.cpus + " 核";
+  statSource.textContent = origin?.kind === "plugin" ? "原生插件" : origin?.kind === "standalone" ? "独立服务" : "未确认";
+  statService.textContent = origin?.kind === "plugin"
+    ? origin.host + " / " + origin.service + " · v" + origin.version
+    : origin?.kind === "standalone" ? "stdio MCP · v" + origin.version : "来源校验未通过";
+
+  sourceEl.textContent = "管理无头浏览器并发调度，并随时校验本地设计语料与插件状态。";
   metaVersion.textContent = ver !== "—" ? "v" + ver : "—";
   metaHost.textContent = hostName;
   metaLayout.textContent = layoutName;
   if (hi.hint) hostHint.textContent = hi.hint;
+  highlightActiveHost(hostKey);
 
   current = state.mode;
   broken = Boolean(state.broken);
   field.querySelector('[value="' + current + '"]').checked = true;
-  saved.textContent = "当前使用" + (state.maxConcurrent === 2 ? "并行检查" : "串行检查");
-  saved.classList.toggle("is-warn", broken);
-  if (state.cpus < 4) {
-    limitEl.textContent = "本机不足 4 个逻辑处理器，即使选择并行也会按串行运行。";
-  } else {
-    limitEl.textContent = "本机共 " + state.cpus + " 个逻辑处理器；少于 4 个时自动串行。大型页面快速检查也会串行运行。";
-  }
+  saved.textContent = state.maxConcurrent === 2 ? "当前并行检查" : "当前串行检查";
+  saved.className = broken ? "pill is-warn" : "pill is-ok";
+  modeHealthChip.textContent = broken ? "需重新保存" : "配置正常";
+  modeHealthChip.className = broken ? "pill is-warn" : "pill is-accent";
+  limitEl.textContent = state.cpus < 4
+    ? "本机不足 4 个逻辑处理器，即使选择并行也会按串行运行。"
+    : "本机共 " + state.cpus + " 个逻辑处理器；少于 4 个时自动串行。大型页面快速检查也会串行运行。";
+
   field.disabled = reset.disabled = false;
   save.disabled = !broken;
   if (broken) setStatus("设置无效，已按串行运行，请重新保存。", true);
-  else setStatus(written ? "已保存，下次检查生效" : "");
+  else setStatus(written ? "已保存，下次检查生效" : "已是当前设置");
 }
 
 function setUpdateFooter({ note = "", shield = false, laterText = "关闭", laterDisabled = false, apply = null }) {
@@ -958,7 +1286,9 @@ function renderStateCard({ tone, icon, title, chips = [], desc, callout = null, 
   }
   if (desc) card.append(el("p", desc));
   if (callout) {
-    const box = el("div", null, "upd-callout");
+    const box = el("div", null, "callout");
+    box.style.width = "100%";
+    box.style.textAlign = "left";
     box.append(ICONS.info());
     const copy = el("div");
     copy.append(el("strong", callout.title), el("span", callout.text));
@@ -996,21 +1326,19 @@ function renderUpdateChecking() {
 }
 
 function renderUpdateError(msg) {
+  const retry = el("button", "重新检查", "btn btn-primary");
+  retry.type = "button";
+  retry.onclick = () => runCheckUpdate();
   updateBody.replaceChildren(renderStateCard({
     tone: "danger",
     icon: ICONS.alert(),
     title: "暂时无法完成更新操作",
     desc: msg || "网络或目录校验异常，请稍后重试。",
-    actions: [(() => {
-      const b = el("button", "重新检查", "btn btn-primary btn-sm");
-      b.type = "button";
-      b.onclick = () => runCheckUpdate();
-      return b;
-    })()],
+    actions: [retry],
   }));
   updateSummary.textContent = "上次检查未完成，请稍后重试";
   updateSummaryChip.textContent = "检查失败";
-  updateSummaryChip.className = "status-chip is-warn";
+  updateSummaryChip.className = "pill is-warn";
   setUpdateFooter({ note: "本地文件未受影响", laterText: "关闭", apply: null });
 }
 
@@ -1020,7 +1348,7 @@ function renderUpdateUpToDate(res) {
   const chips = [];
   if (res.currentVersion) chips.push(makeSizeChip("当前版本", "v" + res.currentVersion));
   if (res.installedBytes > 0) chips.push(makeSizeChip("安装体积", formatBytes(res.installedBytes)));
-  const retry = el("button", "再次检查", "btn btn-ghost btn-sm");
+  const retry = el("button", "再次检查", "btn btn-ghost");
   retry.type = "button";
   retry.onclick = () => runCheckUpdate();
   updateBody.replaceChildren(renderStateCard({
@@ -1037,7 +1365,7 @@ function renderUpdateUpToDate(res) {
     ? "源码目录已保护，请通过 Git 拉取更新"
     : "已是最新正式版 v" + (res.currentVersion || "");
   updateSummaryChip.textContent = isSource ? "源码只读" : "已是最新";
-  updateSummaryChip.className = "status-chip is-ok";
+  updateSummaryChip.className = "pill is-ok";
   setUpdateFooter({ note: "来源：github.com/wang110-book/lean-design-system", laterText: "完成", apply: null });
 }
 
@@ -1049,13 +1377,13 @@ function renderUpdateAvailable(res) {
   const hero = el("div", null, "upd-hero");
   const verRow = el("div", null, "upd-ver-row");
   const pair = el("div", null, "upd-ver-pair");
+  const arrow = ICONS.arrowRight();
+  arrow.classList.add("upd-ver-arrow");
   pair.append(
     el("span", "v" + (res.currentVersion || "0.0.0"), "upd-ver-old"),
-    ICONS.arrowRight(),
+    arrow,
     el("span", "v" + res.latestVersion, "upd-ver-new"),
   );
-  pair.children[1].classList.add("upd-ver-arrow");
-
   const stats = el("div", null, "upd-stats");
   const sizeChip = el("span", null, "upd-stat is-size");
   sizeChip.append(ICONS.box(), el("span", "更新大小 " + formatBytes(c.totalBytes || 0)));
@@ -1104,7 +1432,7 @@ function renderUpdateAvailable(res) {
 
   updateSummary.textContent = "发现新版本 v" + res.latestVersion + "（共 " + formatBytes(c.totalBytes || 0) + "）";
   updateSummaryChip.textContent = "有可用更新";
-  updateSummaryChip.className = "status-chip is-warn";
+  updateSummaryChip.className = "pill is-warn";
   setUpdateFooter({
     note: "仅更新插件代码，个人设置与 MASTER.md 完整保留",
     shield: true,
@@ -1126,10 +1454,13 @@ function renderApplyProgress(activeIndex) {
   const wrap = el("div", null, "upd-progress");
   for (let i = 0; i < labels.length; i++) {
     const row = el("div", null, "upd-prog-step" + (i < activeIndex ? " is-done" : i === activeIndex ? " is-active" : ""));
-    if (i < activeIndex) row.append(ICONS.check());
-    else if (i === activeIndex) row.append(el("span", null, "upd-spinner"));
-    else row.append(el("span", null, "upd-prog-dot"));
-    if (i < activeIndex) row.firstChild.classList.add("upd-prog-check");
+    if (i < activeIndex) {
+      const ic = ICONS.check(); ic.classList.add("upd-prog-check"); row.append(ic);
+    } else if (i === activeIndex) {
+      row.append(el("span", null, "upd-spinner"));
+    } else {
+      row.append(el("span", null, "upd-prog-dot"));
+    }
     row.append(el("span", labels[i]));
     wrap.append(row);
   }
@@ -1166,9 +1497,9 @@ async function runApplyUpdate(res) {
     const summary = result.applied
       ? "已同步至 v" + (result.version || res.latestVersion) + "：更新 " + c.updated + " 个 · 新增 " + c.added + " 个 · 移除 " + c.deleted + " 个" + (c.keptLocal ? " · 保留本地修改 " + c.keptLocal + " 个" : "") + "。"
       : "当前插件文件与目标版本完全一致，无需重启。";
-    const refreshBtn = el("button", "刷新设置状态", "btn btn-primary btn-sm");
-    refreshBtn.type = "button";
-    refreshBtn.onclick = () => fetchSettings();
+    const refreshAction = el("button", "刷新设置状态", "btn btn-primary");
+    refreshAction.type = "button";
+    refreshAction.onclick = () => fetchSettings();
     updateBody.replaceChildren(renderStateCard({
       tone: "ok",
       icon: ICONS.check(),
@@ -1181,11 +1512,11 @@ async function runApplyUpdate(res) {
             text: "个人设置与项目 MASTER.md 已完整保留；重启宿主后将加载新版后端服务。",
           }
         : null,
-      actions: result.applied ? [refreshBtn] : [],
+      actions: result.applied ? [refreshAction] : [],
     }));
     updateSummary.textContent = "已更新至 v" + (result.version || res.latestVersion) + "，重启宿主后生效";
     updateSummaryChip.textContent = "待重启生效";
-    updateSummaryChip.className = "status-chip is-ok";
+    updateSummaryChip.className = "pill is-ok";
     setUpdateFooter({ note: "个人设置与本地项目文件已完整保留", shield: true, laterText: "完成", apply: null });
   } catch (err) {
     clearUpdateTimers();
@@ -1239,8 +1570,52 @@ function openUpdateModal(prefetched = null) {
   else runCheckUpdate();
 }
 
+async function runDiagnostic(toolName, label) {
+  if (!ready) {
+    diagStatus.textContent = "未连接宿主";
+    diagStatus.className = "pill is-warn";
+    diagOutput.textContent = "请在反重力、ZCode 或 Codex 中打开此面板后再运行" + label + "。";
+    diagOutput.hidden = false;
+    clearDiagBtn.hidden = false;
+    return;
+  }
+  runValidateBtn.disabled = true;
+  runReportBtn.disabled = true;
+  diagStatus.textContent = "运行中…";
+  diagStatus.className = "pill is-accent";
+  diagOutput.textContent = "正在执行 " + toolName + "…";
+  diagOutput.hidden = false;
+  clearDiagBtn.hidden = false;
+  try {
+    const res = await rpc("tools/call", { name: toolName, arguments: {} }, 45000);
+    const text = res?.result?.content?.map?.(c => c.text || "").join("\n") || res?.error?.message || "无输出";
+    const ok = !res?.error && !res?.result?.isError;
+    diagStatus.textContent = ok ? "通过" : "发现异常";
+    diagStatus.className = ok ? "pill is-ok" : "pill is-danger";
+    diagOutput.textContent = text;
+  } catch (err) {
+    diagStatus.textContent = "执行失败";
+    diagStatus.className = "pill is-danger";
+    diagOutput.textContent = String(err.message || err);
+  } finally {
+    runValidateBtn.disabled = false;
+    runReportBtn.disabled = false;
+  }
+}
+
+runValidateBtn.onclick = () => runDiagnostic("validate_skill", "技能自检");
+runReportBtn.onclick = () => runDiagnostic("get_report", "最近报告");
+clearDiagBtn.onclick = () => {
+  diagOutput.hidden = true;
+  diagOutput.textContent = "";
+  clearDiagBtn.hidden = true;
+  diagStatus.textContent = "按需运行";
+  diagStatus.className = "pill";
+};
+
 document.querySelector("#checkUpdateTop").onclick = () => openUpdateModal();
 document.querySelector("#checkUpdateCard").onclick = () => openUpdateModal();
+refreshBtn.onclick = () => fetchSettings();
 updateLater.onclick = () => { if (!updatingPlugin) updateDialog.close(); };
 closeUpdateDialog.onclick = () => { if (!updatingPlugin) updateDialog.close(); };
 updateDialog.addEventListener("cancel", e => { if (updatingPlugin) e.preventDefault(); });
@@ -1304,11 +1679,12 @@ window.addEventListener("message", e => {
     return;
   }
   if (msg.method === "ui/notifications/tool-result" && ready) {
-    if (fallbackFetchTimer) { clearTimeout(fallbackFetchTimer); fallbackFetchTimer = 0; }
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
     const data = unpackResult(msg.params);
     if (data && ["parallel", "serial"].includes(data.mode)) {
       showSettings(msg.params);
     } else if (data && ("status" in data || "planToken" in data || data.mode === "incremental")) {
+      switchTab("update");
       openUpdateModal(data);
       if (!loaded) fetchSettings();
     }
@@ -1322,9 +1698,12 @@ window.addEventListener("message", e => {
 function unavailable() {
   if (!loaded) {
     saved.textContent = "等待宿主";
-    saved.classList.add("is-warn");
-    hostPill.textContent = "预览模式";
-    sourceEl.textContent = "独立打开模式 · 请在反重力（Antigravity）、ZCode 或 Codex 中打开此面板。";
+    saved.className = "pill is-warn";
+    hostDot.className = "host-dot is-warn";
+    hostPillText.textContent = "预览模式";
+    wsHost.textContent = "预览模式";
+    if (wsVer.textContent.indexOf("@@") !== -1) wsVer.textContent = "本地预览";
+    standaloneBanner.hidden = false;
     setStatus("请在 Agent 中打开设置与更新面板。", true);
   }
 }
@@ -1345,9 +1724,8 @@ async function init() {
       applyHostContext(res.result.hostContext);
       send({ method: "ui/notifications/initialized", params: {} });
       observeResize();
-      // Hosts like ZCode sidebar open the resource directly without pushing tool-result.
-      fallbackFetchTimer = setTimeout(() => {
-        fallbackFetchTimer = 0;
+      fallbackTimer = setTimeout(() => {
+        fallbackTimer = 0;
         if (!loaded) fetchSettings();
       }, 150);
       setTimeout(unavailable, 8000);

@@ -271,6 +271,7 @@ TOOLS = [
             "user page (verify_page). Takes no input. Returns ok or "
             "the list of problems."),
         "inputSchema": _schema({}),
+        "_meta": {"ui": {"visibility": ["model", "app"]}},
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
     {
@@ -282,6 +283,7 @@ TOOLS = [
             "a summary or a past result needs explaining. Do not "
             "call it routinely after other tools."),
         "inputSchema": _schema({}),
+        "_meta": {"ui": {"visibility": ["model", "app"]}},
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
 ]

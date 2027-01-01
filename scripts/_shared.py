@@ -10,7 +10,7 @@ import tempfile
 import time
 from pathlib import Path
 
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 
 DOMAINS = ["style", "color", "chart", "landing", "product", "ux",
            "typography", "icons", "gsap", "react", "web", "google-fonts"]

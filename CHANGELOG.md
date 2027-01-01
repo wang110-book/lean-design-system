@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.2
+
+- 彻底重构前端设置与更新页面（`scripts/settings.html`）为商业级双栏桌面工作台（对齐 `e2e-suite` 视觉规范）：冷中性灰基底 + 品牌青色（`#0f766e` / Dark `#2dd4bf`）、56px 紧凑顶栏、264px 粘性左轨、移动端凹槽分段导航（`设置` / `版本更新` / `宿主适配`）与 `≥44px` 触控高度。
+- 新增真实诊断工具区：前端可直接调用 `validate_skill`（运行技能自检）与 `get_report`（查看最近报告），并在 `mcp_server.py` 为其声明 `_meta.ui.visibility: ["model", "app"]`。
+- 通过 `scripts/design.py verify` 全视口校验（390/768/1280/dark/reduced-motion，0 hard failures，0 warnings）。
+
 ## v1.3.1
 
 - 补齐反重力（Antigravity）左侧栏全页入口（`global`）与侧边栏 `+` 菜单入口（`aux_pane`）声明（`_meta["com.google.antigravity/ui"].entrypoints`，标题均为「设计系统」）。
